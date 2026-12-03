@@ -1,0 +1,45 @@
+name: Publicar Android 1.32 verificada
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publicar-1-32-verificada.yml']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Reconstruir exactamente el APK firmado
+        run: python publicacion/1.32/reconstruir.py
+      - name: Comprobar firma original y manifiesto
+        run: |
+          set -euo pipefail
+          target=Finca_San_Nicolas_Android_1_32.apk
+          signer="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -1)"
+          aapt="$(dirname "$signer")/aapt"
+          "$signer" verify --verbose --print-certs Finca_San_Nicolas_Android_1_31.apk | tee /tmp/old-cert
+          "$signer" verify --verbose --print-certs "$target" | tee /tmp/new-cert
+          diff <(grep 'certificate SHA-256 digest:' /tmp/old-cert) <(grep 'certificate SHA-256 digest:' /tmp/new-cert)
+          "$aapt" dump badging "$target" | grep -F "package: name='com.fincasannicolas.avicola' versionCode='202612032' versionName='1.32'"
+          diff <("$aapt" dump permissions Finca_San_Nicolas_Android_1_31.apk) <("$aapt" dump permissions "$target")
+          echo '2a21cb296874e093ec1e7ed0f3c801f9787f76bbd1a3e914c3047442caff7f93  Finca_San_Nicolas_Android_1_32.apk' | sha256sum -c -
+      - name: Publicar APK y manifiesto en un solo commit
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('version.json')
+          assert json.loads(p.read_text())['versionCode']==202612031
+          p.write_text(json.dumps({"versionCode":202612032,"versionName":"1.32","sha256":"2a21cb296874e093ec1e7ed0f3c801f9787f76bbd1a3e914c3047442caff7f93","apkUrl":"https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_32.apk"},indent=2)+"\n")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Finca_San_Nicolas_Android_1_32.apk version.json
+          git commit -m 'Publicar Android 1.32 con firma original verificada'
+          git push origin HEAD:main
