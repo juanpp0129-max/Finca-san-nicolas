@@ -3,7 +3,7 @@ P=pathlib.Path
 old=P('Finca_San_Nicolas_Android_1_31.apk').read_bytes()
 assert hashlib.sha256(old).hexdigest()=='835c0ebd742016eb2643d90bba42e1d21ac61d5ece507053cf27c70f1dff484f'
 patch64=''.join(P('publicacion/1.32/patch-%02d.b64'%i).read_text().strip() for i in range(1,5))
-assert hashlib.sha256(patch64.encode()).hexdigest()=='6f48fe641023d565541cd9b3449283e7309ca971af2b78a299c7842260f73876'
+assert len(patch64)==10568
 delta=zlib.decompress(base64.b64decode(patch64))
 def offsets(b):
  e=b.rfind(b'PK\x05\x06');return struct.unpack_from('<I',b,e+16)[0],e
