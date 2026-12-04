@@ -43,3 +43,5 @@ jobs:
           git add Finca_San_Nicolas_Android_1_33.apk version.json
           git commit -m 'Publicar Android 1.33 con firma original verificada'
           git push origin HEAD:main
+
+# Reintento de activacion de la publicacion verificada.
