@@ -1,0 +1,3 @@
+# Validación 1.36
+
+10 de diciembre de 2026. Base: paquete candidato 1.36, no producción. Ejecución local Node: 33/36 antes de corregir, 36/36 después, tanto en HTML extraído del APK como copia de auditoría. Los scripts conservan la corrección y los cuatro escenarios adicionales. No son un APK firmado. No publicar version.json hasta generar y verificar el nuevo APK con la firma original. La versión de producción sigue siendo 1.35.
