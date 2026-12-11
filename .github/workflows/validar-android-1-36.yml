@@ -25,6 +25,7 @@ jobs:
           "$(dirname "$signer")/aapt" dump badging "$new" | grep -F "package: name='com.fincasannicolas.avicola' versionCode='202612036' versionName='1.36'"
           diff <("$(dirname "$signer")/aapt" dump permissions "$old") <("$(dirname "$signer")/aapt" dump permissions "$new")
           unzip -q "$new" 'assets/*' -d /tmp/finca
+          python3 -m py_compile validacion/1.36/pruebas_android.py
           node validacion/1.36/pruebas_transacciones.cjs /tmp/finca/assets/index.html
       - name: Habilitar aceleracion de emulador
         run: |
