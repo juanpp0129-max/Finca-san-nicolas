@@ -27,17 +27,14 @@ jobs:
             adb shell getprop sys.boot_completed | grep -qx 1
             test -f Finca_San_Nicolas_Android_1_35.apk
             adb install Finca_San_Nicolas_Android_1_35.apk
-            sdk="${ANDROID_HOME}/build-tools"
-            aapt=$(find "$sdk" -name aapt -type f | sort -V | tail -1)
-            pkg=$("$aapt" dump badging Finca_San_Nicolas_Android_1_35.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
-            test -n "$pkg"
-            adb shell pm path "$pkg"
+            adb shell pm path com.fincasannicolas.avicola | grep -q '^package:'
             adb logcat -c
-            adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1
+            adb shell am start -W -n com.fincasannicolas.avicola/.MainActivity | tee android-launch.txt
+            grep -q 'Status: ok' android-launch.txt
             sleep 8
-            adb shell pidof "$pkg"
+            adb shell pidof com.fincasannicolas.avicola
             adb logcat -d -s AndroidRuntime:E > android-runtime.txt
-            if grep -F "Process: $pkg," android-runtime.txt; then exit 1; fi
+            if grep -F 'Process: com.fincasannicolas.avicola,' android-runtime.txt; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
