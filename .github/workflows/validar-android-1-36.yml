@@ -11,15 +11,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Reconstruir exactamente candidato firmado de 60 pruebas
-        run: python3 validacion/1.36/reconstruir_candidato.py validacion/1.36/Finca_San_Nicolas_Android_1_36.apk validacion/1.36/delta_candidato.b64
       - name: Verificar APK, certificado y manifiesto
         shell: bash
         run: |
           set -euo pipefail
           old=Finca_San_Nicolas_Android_1_35.apk
           new=validacion/1.36/Finca_San_Nicolas_Android_1_36.apk
-          echo 'dd1389ee0c7c8c0a4adfd26f7e635f44be1bf95f26f64cec197fb1e3d2f5b406  validacion/1.36/Finca_San_Nicolas_Android_1_36.apk' | sha256sum -c -
+          echo 'e86c527ebb772d374e579237995fece806a695e2e9400bc9dfbf840aef2b2356  validacion/1.36/Finca_San_Nicolas_Android_1_36.apk' | sha256sum -c -
           signer="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -1)"
           "$signer" verify --verbose --print-certs "$old" | tee /tmp/old-cert
           "$signer" verify --verbose --print-certs "$new" | tee /tmp/new-cert
@@ -29,10 +27,19 @@ jobs:
           unzip -q "$new" 'assets/*' -d /tmp/finca
           python3 -m py_compile validacion/1.36/pruebas_android.py
           node validacion/1.36/pruebas_transacciones.cjs /tmp/finca/assets/index.html
+          TZ=America/New_York node validacion/1.36/pruebas_transacciones.cjs /tmp/finca/assets/index.html
+      - name: Comprobar cache y uso sin conexion
+        run: |
+          python3 -m venv /tmp/finca-venv
+          /tmp/finca-venv/bin/pip install playwright
+          /tmp/finca-venv/bin/python -m playwright install --with-deps chromium
+          mkdir -p validacion/apk
+          unzip -q validacion/1.36/Finca_San_Nicolas_Android_1_36.apk 'assets/*' -d validacion/apk
+          /tmp/finca-venv/bin/python validacion/1.36/pruebas_cache.py
       - name: Conservar APK candidato firmado
         uses: actions/upload-artifact@v4
         with:
-          name: finca-1-36-candidato-60
+          name: finca-1-36-cierre-integral
           path: validacion/1.36/Finca_San_Nicolas_Android_1_36.apk
           if-no-files-found: error
       - name: Habilitar aceleracion de emulador
