@@ -96,11 +96,21 @@ def main():
         assert not result['jsErrors'], 'Excepciones JS: '+str(result['jsErrors'])
         assert all(result['bridge'].values()),'Puente nativo incompleto'
         assert result['version']=='202612036'
+        # Use the real client form instead of a synthetic direct localStorage write.
+        sentinel=c.evaluate("""(async()=>{goTab('clientes');const f=document.querySelector('form[data-action="cliente"]');if(!f)throw Error('Formulario de cliente ausente');f.elements.name.value='CI Persistencia Formulario';f.elements.name.dispatchEvent(new Event('input',{bubbles:true}));f.querySelector('button:not([type]),button[type=submit]').click();await new Promise(r=>setTimeout(r,300));const a=db.clients.find(x=>x.name==='CI Persistencia Formulario');if(!a)throw Error('Cliente no guardado');const b=JSON.parse(localStorage.getItem(KEY)).clients.find(x=>x.id===a.id);if(!b||b.name!==a.name)throw Error('Cliente ausente del almacenamiento');return {id:a.id,name:a.name}})()""")
+        result['sentinelBeforeRestart']=sentinel
+        REPORT.write_text(json.dumps(result,ensure_ascii=False,indent=2))
+        # Give Android WebView storage its normal asynchronous disk commit window.
+        time.sleep(6)
+        shell('input','keyevent','KEYCODE_HOME')
+        time.sleep(3)
     finally:
         c.close();session.detach()
     c,session,script=connect(device)
     try:
-        result['persistentAfterRestart']=c.evaluate("JSON.parse(localStorage.getItem(KEY)).clients.some(c=>c.id==='CI_SENTINEL' && c.name==='CI Persistencia Operativa') && db.clients.some(c=>c.id==='CI_SENTINEL')")
+        result['persistentAfterRestart']=c.evaluate("(()=>{const expected="+json.dumps(sentinel)+";const stored=JSON.parse(localStorage.getItem(KEY));return stored.clients.some(x=>x.id===expected.id&&x.name===expected.name)&&db.clients.some(x=>x.id===expected.id&&x.name===expected.name)})()")
+        result['restartDiagnostics']=c.evaluate("({storedClients:JSON.parse(localStorage.getItem(KEY)||'{}').clients?.map(x=>({id:x.id,name:x.name})),memoryClients:db.clients.map(x=>({id:x.id,name:x.name})),loadError:typeof loadError136!=='undefined'&&loadError136})")
+        print(json.dumps(result['restartDiagnostics'],ensure_ascii=False),flush=True)
         REPORT.write_text(json.dumps(result,ensure_ascii=False,indent=2))
         assert result['persistentAfterRestart'], 'Registro sintético perdido al reiniciar'
         print('PASS: recorridos WebView nativo sobre APK de producción, datos persistentes tras reinicio',flush=True)
