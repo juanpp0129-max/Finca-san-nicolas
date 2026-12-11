@@ -1,0 +1,71 @@
+name: Publicacion condicionada Finca 1.36
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publicar-1-36-verificada.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publicar-finca-1-36
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Exigir validacion completa del candidato exacto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 75); do
+            gh api repos/juanpp0129-max/Finca-san-nicolas/actions/runs/48701764011 > /tmp/finca-run.json
+            python3 -c "import json; a=json.load(open('/tmp/finca-run.json')); assert a['head_sha']=='962d76283c7d867885952d6d34c28b533b1480eb'"
+            status=$(jq -r .status /tmp/finca-run.json)
+            if [ "$status" = completed ]; then break; fi
+            sleep 12
+          done
+          jq -e '.status=="completed" and .conclusion=="success"' /tmp/finca-run.json >/dev/null
+          gh api repos/juanpp0129-max/Finca-san-nicolas/actions/runs/48701764011/jobs > /tmp/finca-jobs.json
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/finca-jobs.json'))
+          steps={s['name']:s['conclusion'] for j in a['jobs'] for s in j.get('steps',[])}
+          for name in ['Verificar APK, certificado y manifiesto','Comprobar cache y uso sin conexion','Instalacion Android y conservacion de registros']:
+              assert steps.get(name)=='success',name
+          PY
+      - name: Publicar APK y version juntos
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin 962d76283c7d867885952d6d34c28b533b1480eb
+          git show 962d76283c7d867885952d6d34c28b533b1480eb:validacion/1.36/Finca_San_Nicolas_Android_1_36.apk > /tmp/Finca_San_Nicolas_Android_1_36.apk
+          echo 'e86c527ebb772d374e579237995fece806a695e2e9400bc9dfbf840aef2b2356  /tmp/Finca_San_Nicolas_Android_1_36.apk' | sha256sum -c -
+          test "$(git hash-object /tmp/Finca_San_Nicolas_Android_1_36.apk)" = fc5807ae66ed23a517e50fe04e5b6f6ff898451a
+          git fetch origin main
+          git reset --hard origin/main
+          python3 - <<'PY'
+          import json,pathlib,hashlib,shutil
+          p=pathlib.Path('version.json')
+          old=json.loads(p.read_text())
+          sha='e86c527ebb772d374e579237995fece806a695e2e9400bc9dfbf840aef2b2356'
+          apk='Finca_San_Nicolas_Android_1_36.apk'
+          if old['versionCode']==202612036:
+              assert old['sha256']==sha and hashlib.sha256(pathlib.Path(apk).read_bytes()).hexdigest()==sha
+              raise SystemExit(0)
+          assert old['versionCode']==202612035 and old['sha256']=='e80afcb657355cf18545c118f9754d9625350a8849c70952a039117ad0a044d4', 'La version de produccion cambio; abortar'
+          shutil.copyfile('/tmp/'+apk,apk)
+          p.write_text(json.dumps(dict(versionCode=202612036,versionName='1.36',sha256=sha,apkUrl='https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/'+apk),indent=2)+'\n')
+          PY
+          git add Finca_San_Nicolas_Android_1_36.apk version.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publicar Finca San Nicolas 1.36 verificada'
+          git push origin HEAD:main
