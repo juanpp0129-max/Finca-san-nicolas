@@ -30,7 +30,41 @@ def launch():
 def open_clients():
  a=find(r'(^|\s)Clientes(\s|$)',clazz='android.widget.Button',timeout=5,required=False)
  if a is None:
-  menu=find('Menú de la finca',timeout=7,required=False)
+  menu=find(r'^Menú\s*
+  if menu:tap_node(menu)
+  a=find(r'(^|\s)Clientes(\s|$)',clazz='android.widget.Button',timeout=10,required=False)
+ if a is None:
+  for _ in range(4):
+   shell('input','swipe','540','1450','540','650','400');a=find('Clientes',clazz='android.widget.Button',timeout=4,required=False)
+   if a is not None:break
+ if a is None:a=find('Clientes',timeout=10)
+ tap_node(a);find('Nuevo cliente|Nombre del cliente|Clientes registrados')
+def check_version(code):
+ assert re.search(r'versionCode='+str(code)+r'\b',shell('dumpsys','package',PKG)),str(code)
+
+def main():
+ shell('wm','size','1080x1920');shell('wm','density','320')
+ for k in ('window_animation_scale','transition_animation_scale','animator_duration_scale'):shell('settings','put','global',k,'0')
+ adb('install','Finca_San_Nicolas_Android_1_35.apk',timeout=120);check_version(202612035);launch();open_clients()
+ if not find(NAME,timeout=5,required=False):
+  field=find('Nombre del cliente',clazz='android.widget.EditText',timeout=6,required=False)
+  if field is None:field=find('',clazz='android.widget.EditText')
+  tap_node(field);shell('input','text',NAME);shell('input','keyevent','4');tap('Guardar registro',clazz='android.widget.Button')
+ find(NAME);launch();open_clients();find(NAME)
+ # Install replacement without data deletion. No uninstall or app data reset.
+ adb('install','-r','validacion/1.36/Finca_San_Nicolas_Android_1_36.apk',timeout=120);check_version(202612036);launch();open_clients();find(NAME)
+ launch();open_clients();find(NAME)
+ print('PASS: Android 1.35 → 1.36, signature accepted, app opens, synthetic client retained through upgrade and restart')
+if __name__=='__main__':
+ try:main()
+ except Exception:
+  try:
+   print(ET.tostring(dump(),encoding='unicode'))
+   print(shell('dumpsys','activity','activities')[-3000:])
+  except Exception:pass
+  raise
+,clazz='android.widget.Button',timeout=7,required=False)
+  if menu is None:menu=find('Menú de la finca',timeout=7,required=False)
   if menu:tap_node(menu)
   a=find(r'(^|\s)Clientes(\s|$)',clazz='android.widget.Button',timeout=10,required=False)
  if a is None:a=find('Clientes',timeout=10)
