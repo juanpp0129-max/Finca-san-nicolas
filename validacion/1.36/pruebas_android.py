@@ -17,7 +17,9 @@ def find(pattern,clazz=None,timeout=35,required=True):
  while time.monotonic()<deadline:
   for n in dump().iter('node'):
    a=n.attrib; label=' '.join([a.get('text',''),a.get('content-desc',''),a.get('resource-id','')]);
-   if re.search(pattern,label,re.I) and (clazz is None or a.get('class')==clazz) and len(re.findall(r'\d+',a.get('bounds','')))==4:return a
+   if re.search(pattern,label,re.I) and (clazz is None or a.get('class')==clazz) and len(re.findall(r'\d+',a.get('bounds','')))==4:
+    x,y,x2,y2=map(int,re.findall(r'\d+',a['bounds']));
+    if x2>x and y2>y and a.get('enabled','true')=='true':return a
   time.sleep(.5)
  if required:raise AssertionError('UI element absent: '+pattern)
 def tap_node(a):
@@ -26,9 +28,11 @@ def tap(pattern,clazz=None):tap_node(find(pattern,clazz))
 def launch():
  shell('am','force-stop',PKG);shell('am','start','-W','-n',PKG+'/.MainActivity');find('Menú de la finca|Panel operativo|Finca San Nicolás')
 def open_clients():
- menu=find('Menú de la finca',timeout=7,required=False)
- if menu:tap_node(menu)
- a=find('Clientes',clazz='android.widget.Button',timeout=10,required=False)
+ a=find(r'(^|\s)Clientes(\s|$)',clazz='android.widget.Button',timeout=5,required=False)
+ if a is None:
+  menu=find('Menú de la finca',timeout=7,required=False)
+  if menu:tap_node(menu)
+  a=find(r'(^|\s)Clientes(\s|$)',clazz='android.widget.Button',timeout=10,required=False)
  if a is None:a=find('Clientes',timeout=10)
  tap_node(a);find('Nuevo cliente|Nombre del cliente|Clientes registrados')
 def check_version(code):
@@ -47,4 +51,11 @@ def main():
  adb('install','-r','validacion/1.36/Finca_San_Nicolas_Android_1_36.apk',timeout=120);check_version(202612036);launch();open_clients();find(NAME)
  launch();open_clients();find(NAME)
  print('PASS: Android 1.35 → 1.36, signature accepted, app opens, synthetic client retained through upgrade and restart')
-if __name__=='__main__':main()
+if __name__=='__main__':
+ try:main()
+ except Exception:
+  try:
+   print(ET.tostring(dump(),encoding='unicode'))
+   print(shell('dumpsys','activity','activities')[-3000:])
+  except Exception:pass
+  raise

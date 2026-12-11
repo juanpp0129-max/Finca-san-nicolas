@@ -1,0 +1,15 @@
+from pathlib import Path
+p=Path('apk/assets/index.html');s=p.read_text()
+def rep(a,b):
+ global s
+ assert s.count(a)==1,(a[:180],s.count(a));s=s.replace(a,b)
+start=s.index("  if(m.type==='conciliacion'&&m.direction===1){let left=qty;");end=s.index("  if(!['uso','alimentacion'].includes(m.type)",start)
+s=s[:start]+"  // A30: un pesaje no demuestra que se omitiera una ración. Conservar costos históricos.\n  if(m.type==='conciliacion'&&m.direction===1){available.push({move:m,grams:qty,left:qty,cents:NaN});continue;}\n"+s[end:]
+rep("db.nextReceiptPlan={qty,age,ageMin,ageMax,ageUnknown:!rawAge,arrival:v.arrival,...(source?{sourceLot:source.id}:{})};", "const arrivalTime=String(v.arrivalTime||'');if(arrivalTime&&!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(arrivalTime))throw Error('Hora prevista inválida');db.nextReceiptPlan={qty,age,ageMin,ageMax,ageUnknown:!rawAge,arrival:v.arrival,...(arrivalTime?{arrivalTime}:{}),...(source?{sourceLot:source.id}:{})};")
+rep("const day=advanceDay(p.arrival,d-p.age);feedPortions(d,p.qty).forEach((g,i)=>{const at=day+'T'+String(feedHours(d)[i]).padStart(2,'0')+':00:00-05:00';if(Date.parse(at)>Date.now())active.push({id:'planned-receipt|'+day+'|'+i,lot:'planned-receipt',item:feedStage(d),at,grams:g});});", "const day=advanceDay(p.arrival,d-p.age);const slots=receiptSlots(p,day,d);feedPortions(d,p.qty).forEach((g,i)=>{if(!slots.includes(i))return;const at=new Date(slotAt(p,day,d,i)).toISOString();if(Date.parse(at)>Date.now())active.push({id:'planned-receipt|'+day+'|'+i,lot:'planned-receipt',item:feedStage(d),at,grams:g,estimated:true});});")
+rep("(plan.sourceLot!==undefined&&!candidate.lots?.some(l=>l.id===plan.sourceLot))", "(plan.arrivalTime!==undefined&&(typeof plan.arrivalTime!=='string'||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(plan.arrivalTime)))||(plan.sourceLot!==undefined&&!candidate.lots?.some(l=>l.id===plan.sourceLot))")
+rep("['Fecha prevista',displayDate(p.arrival)],['Aves previstas'", "['Fecha prevista',displayDate(p.arrival)],['Hora prevista',p.arrivalTime?safe(p.arrivalTime):'Por confirmar · estimación día completo'],['Aves previstas'")
+rep("+field('qty','Cantidad prevista de aves','number'", "+'<label>Hora prevista (opcional)<input name=\"arrivalTime\" type=\"time\" value=\"'+safe(p?.arrivalTime||'')+'\"></label>'+field('qty','Cantidad prevista de aves','number'")
+# A13: surface missing records without pretending a physical count proves a meal or double charging stock.
+rep("const due=receiptSlots(l,day,age).filter(i=>countAt(l,slotAt(l,day,age,i))>0&&mealPending(l,day,age,i,now));if(due.length)","const settledMissing=receiptSlots(l,day,age).filter(i=>{const at=slotAt(l,day,age,i);return at<=now&&countAt(l,at)>0&&slotGrams(l,day,age,i)>0&&reconciledSlot(physicalMeal(l,day,age,i),at)&&!Object.hasOwn(log?.mealRecords||{},i);});if(settledMissing.length)rows.push([day,safe(l.name),'Suministro sin documentar antes del pesaje · '+settledMissing.map(i=>timeLabel(feedHours(age)[i])).join(' · ')+' · no descontar otra vez']);const due=receiptSlots(l,day,age).filter(i=>countAt(l,slotAt(l,day,age,i))>0&&mealPending(l,day,age,i,now));if(due.length)")
+p.write_text(s)
