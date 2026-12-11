@@ -12,10 +12,25 @@ def dump():
    return ET.fromstring(shell('cat','/sdcard/finca-ci.xml'))
   except (subprocess.SubprocessError,ET.ParseError):time.sleep(1)
  raise AssertionError('No accessibility tree from Android')
+def dismiss_launcher_anr(root):
+ # Only dismiss a system error for the emulator's launcher, never an error from Finca.
+ nodes=[n.attrib for n in root.iter('node')]
+ title=next((a for a in nodes if a.get('resource-id')=='android:id/alertTitle'),None)
+ if title and re.search(r'Pixel Launcher|Launcher3',title.get('text',''),re.I) and title.get('package')=='android':
+  button=next((a for a in nodes if a.get('resource-id')=='android:id/aerr_close'),None)
+  if button:
+   print('INFRA: emulator launcher ANR dismissed',flush=True)
+   tap_node(button)
+   return True
+ return False
 def find(pattern,clazz=None,timeout=35,required=True):
  deadline=time.monotonic()+timeout
  while time.monotonic()<deadline:
-  for n in dump().iter('node'):
+  root=dump()
+  if dismiss_launcher_anr(root):
+   shell('am','start','-W','-n',PKG+'/.MainActivity',timeout=90)
+   continue
+  for n in root.iter('node'):
    a=n.attrib
    if a.get('package')!=PKG:continue
    label=' '.join([a.get('text',''),a.get('content-desc',''),a.get('resource-id','')]);
@@ -28,12 +43,13 @@ def tap_node(a):
  x,y,x2,y2=map(int,re.findall(r'\d+',a['bounds']));assert x2>x and y2>y, a['bounds'];shell('input','tap',str((x+x2)//2),str((y+y2)//2));time.sleep(.4)
 def tap(pattern,clazz=None):tap_node(find(pattern,clazz))
 def launch():
+ shell('am','force-stop','com.google.android.apps.nexuslauncher')
  shell('am','force-stop',PKG)
  time.sleep(1)
  result=shell('am','start','-W','-n',PKG+'/.MainActivity');print(result,flush=True)
  if not find('Panel operativo|Menú',clazz=None,timeout=20,required=False):
   print(shell('monkey','-p',PKG,'-c','android.intent.category.LAUNCHER','1'),flush=True)
- find('Panel operativo|Menú',timeout=40)
+ find('Panel operativo|Menú',timeout=75)
  assert PKG in shell('dumpsys','activity','activities'), 'Actividad no iniciada'
 def open_clients():
  a=find(r'(^|\s)Clientes(\s|$)',clazz='android.widget.Button',timeout=5,required=False)
