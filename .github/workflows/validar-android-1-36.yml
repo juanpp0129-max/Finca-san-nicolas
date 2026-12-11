@@ -11,13 +11,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Reconstruir exactamente candidato firmado de 60 pruebas
+        run: python3 validacion/1.36/reconstruir_candidato.py validacion/1.36/Finca_San_Nicolas_Android_1_36.apk validacion/1.36/delta_candidato.b64
       - name: Verificar APK, certificado y manifiesto
         shell: bash
         run: |
           set -euo pipefail
           old=Finca_San_Nicolas_Android_1_35.apk
           new=validacion/1.36/Finca_San_Nicolas_Android_1_36.apk
-          echo '01de7fbbbf696289d28c6ac4a214ee9743bd5a55b9ccfee849b3accbdc58eb13  validacion/1.36/Finca_San_Nicolas_Android_1_36.apk' | sha256sum -c -
+          echo 'dd1389ee0c7c8c0a4adfd26f7e635f44be1bf95f26f64cec197fb1e3d2f5b406  validacion/1.36/Finca_San_Nicolas_Android_1_36.apk' | sha256sum -c -
           signer="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -1)"
           "$signer" verify --verbose --print-certs "$old" | tee /tmp/old-cert
           "$signer" verify --verbose --print-certs "$new" | tee /tmp/new-cert
@@ -27,6 +29,12 @@ jobs:
           unzip -q "$new" 'assets/*' -d /tmp/finca
           python3 -m py_compile validacion/1.36/pruebas_android.py
           node validacion/1.36/pruebas_transacciones.cjs /tmp/finca/assets/index.html
+      - name: Conservar APK candidato firmado
+        uses: actions/upload-artifact@v4
+        with:
+          name: finca-1-36-candidato-60
+          path: validacion/1.36/Finca_San_Nicolas_Android_1_36.apk
+          if-no-files-found: error
       - name: Habilitar aceleracion de emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
