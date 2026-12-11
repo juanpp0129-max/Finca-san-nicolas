@@ -74,7 +74,11 @@ def main():
     shell('wm','size','1080x1920');shell('wm','density','320')
     for k in ('window_animation_scale','transition_animation_scale','animator_duration_scale'):shell('settings','put','global',k,'0')
     adb('push','/tmp/frida-server','/data/local/tmp/finca-ci-frida');shell('chmod','755','/data/local/tmp/finca-ci-frida')
-    shell('sh','-c',"'/data/local/tmp/finca-ci-frida -D >/data/local/tmp/finca-ci-frida.log 2>&1'")
+    # Keep the foreground server attached to an independent ADB process; do not wait on a daemon shell.
+    server_log=open('/tmp/finca-frida-host.log','w')
+    server=subprocess.Popen(['adb','shell','/data/local/tmp/finca-ci-frida'],stdin=subprocess.DEVNULL,stdout=server_log,stderr=subprocess.STDOUT)
+    time.sleep(2)
+    assert server.poll() is None, 'Frida server exited: '+pathlib.Path('/tmp/finca-frida-host.log').read_text()
     adb('forward','tcp:27042','tcp:27042')
     device=frida.get_device_manager().add_remote_device('127.0.0.1:27042');retry(lambda:device.enumerate_processes(),40)
     print(adb('install',str(APK),timeout=120),flush=True)
