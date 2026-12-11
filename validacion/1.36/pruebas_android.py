@@ -16,7 +16,9 @@ def find(pattern,clazz=None,timeout=35,required=True):
  deadline=time.monotonic()+timeout
  while time.monotonic()<deadline:
   for n in dump().iter('node'):
-   a=n.attrib; label=' '.join([a.get('text',''),a.get('content-desc',''),a.get('resource-id','')]);
+   a=n.attrib
+   if a.get('package')!=PKG:continue
+   label=' '.join([a.get('text',''),a.get('content-desc',''),a.get('resource-id','')]);
    if re.search(pattern,label,re.I) and (clazz is None or a.get('class')==clazz) and len(re.findall(r'\d+',a.get('bounds','')))==4:
     x,y,x2,y2=map(int,re.findall(r'\d+',a['bounds']));
     if x2>x and y2>y and a.get('enabled','true')=='true':return a
@@ -26,7 +28,13 @@ def tap_node(a):
  x,y,x2,y2=map(int,re.findall(r'\d+',a['bounds']));assert x2>x and y2>y, a['bounds'];shell('input','tap',str((x+x2)//2),str((y+y2)//2));time.sleep(.4)
 def tap(pattern,clazz=None):tap_node(find(pattern,clazz))
 def launch():
- shell('am','force-stop',PKG);shell('am','start','-W','-n',PKG+'/.MainActivity');find('Menú de la finca|Panel operativo|Finca San Nicolás')
+ shell('am','force-stop',PKG)
+ time.sleep(1)
+ result=shell('am','start','-W','-n',PKG+'/.MainActivity');print(result,flush=True)
+ if not find('Panel operativo|Menú',clazz=None,timeout=20,required=False):
+  print(shell('monkey','-p',PKG,'-c','android.intent.category.LAUNCHER','1'),flush=True)
+ find('Panel operativo|Menú',timeout=40)
+ assert PKG in shell('dumpsys','activity','activities'), 'Actividad no iniciada'
 def open_clients():
  a=find(r'(^|\s)Clientes(\s|$)',clazz='android.widget.Button',timeout=5,required=False)
  if a is None:
@@ -51,7 +59,7 @@ def main():
   field=find('Nombre del cliente',clazz='android.widget.EditText',timeout=6,required=False)
   if field is None:field=find('',clazz='android.widget.EditText')
   tap_node(field);shell('input','text',NAME);shell('input','keyevent','4');tap('Guardar registro',clazz='android.widget.Button')
- find(NAME);launch();open_clients();find(NAME)
+ find(NAME);print('PASS: cliente creado en 1.35',flush=True);launch();open_clients();find(NAME);print('PASS: cliente persistente en 1.35',flush=True)
  # Install replacement without data deletion. No uninstall or app data reset.
  adb('install','-r','validacion/1.36/Finca_San_Nicolas_Android_1_36.apk',timeout=120);check_version(202612036);launch();open_clients();find(NAME)
  launch();open_clients();find(NAME)
