@@ -1,0 +1,49 @@
+name: Auditoria operativa Android APK publicado
+on:
+  push:
+    branches: [validacion-1-36-cierre]
+    paths: ['.github/workflows/auditar-operaciones-android.yml','validacion/1.36/recorridos*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recorridos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obtener exactamente el APK publicado
+        run: |
+          git fetch origin main
+          git show origin/main:Finca_San_Nicolas_Android_1_36.apk > Finca_San_Nicolas_Android_1_36.apk
+          echo 'e86c527ebb772d374e579237995fece806a695e2e9400bc9dfbf840aef2b2356  Finca_San_Nicolas_Android_1_36.apk' | sha256sum -c -
+      - name: Preparar automatizacion del WebView
+        run: |
+          python3 -m venv /tmp/finca-ci
+          /tmp/finca-ci/bin/pip install 'frida==16.7.19' websocket-client
+          curl --fail --location --retry 3 https://github.com/frida/frida/releases/download/16.7.19/frida-server-16.7.19-android-x86_64.xz -o /tmp/frida-server.xz
+          xz -d /tmp/frida-server.xz
+          chmod +x /tmp/frida-server
+          /tmp/finca-ci/bin/python -m py_compile validacion/1.36/recorridos_android.py
+      - name: Habilitar aceleracion
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Ejecutar operaciones sobre APK original en Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: /tmp/finca-ci/bin/python validacion/1.36/recorridos_android.py
+      - name: Guardar evidencia operativa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-operativa-android-136
+          path: validacion/1.36/recorridos_android_resultado.json
+          if-no-files-found: warn
