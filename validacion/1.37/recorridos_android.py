@@ -120,8 +120,18 @@ def main():
     c.evaluate("document.querySelector('.dashboard-group-label')?.scrollIntoView()");time.sleep(.4);shot('alertas-android.png')
     c.evaluate("goTab('finanzas');render()");time.sleep(.4);shot('finanzas-android.png')
     print('PASS: menu modal con toques nativos, alertas, saldo negativo, deuda y ancho movil',flush=True)
+    # Isolate visual screenshots and fixture manipulation from the full operational run.
+    c.close();session.detach()
+    c,session,script=connect(device)
     try:
-        result=c.evaluate((HERE.parent/'1.36'/'recorridos.js').read_text(),timeout=300)
+        try:
+            result=c.evaluate((HERE.parent/'1.36'/'recorridos.js').read_text(),timeout=300)
+        except websocket.WebSocketConnectionClosedException:
+            # A lost debugging transport is not a passing test. Restart and run all 25 cases anew.
+            print('Transporte WebView interrumpido; repetir bateria completa en proceso nuevo',flush=True)
+            c.close();session.detach()
+            c,session,script=connect(device)
+            result=c.evaluate((HERE.parent/'1.36'/'recorridos.js').read_text(),timeout=300)
         assert isinstance(result,dict),str(result)
         result['bridge']=c.evaluate("Object.fromEntries(['update','exportFile','print','readThermometer','setHomeIcon'].map(x=>[x,typeof window.FincaAndroid?.[x]==='function']))")
         result['dialogs']=c.dialogs;result['jsErrors']=c.errors
