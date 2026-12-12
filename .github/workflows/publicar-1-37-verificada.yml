@@ -24,13 +24,13 @@ jobs:
         run: |
           set -euo pipefail
           for i in $(seq 1 90); do
-            gh api repos/juanpp0129-max/Finca-san-nicolas/actions/runs/48904161710 > /tmp/finca-run.json
-            jq -e '.head_sha=="3bd4bf8fc04ba06cbed1b2d7e3ca06e5c35327b8"' /tmp/finca-run.json >/dev/null
+            gh api repos/juanpp0129-max/Finca-san-nicolas/actions/runs/48904853353 > /tmp/finca-run.json
+            jq -e '.head_sha=="a82d1acbc47e46d45dd1de4b397fcebb3160a0c7"' /tmp/finca-run.json >/dev/null
             if [ "$(jq -r .status /tmp/finca-run.json)" = completed ]; then break; fi
             sleep 12
           done
           jq -e '.status=="completed" and .conclusion=="success"' /tmp/finca-run.json >/dev/null
-          gh api repos/juanpp0129-max/Finca-san-nicolas/actions/runs/48904161710/jobs > /tmp/finca-jobs.json
+          gh api repos/juanpp0129-max/Finca-san-nicolas/actions/runs/48904853353/jobs > /tmp/finca-jobs.json
           python3 - <<'PY'
           import json
           a=json.load(open('/tmp/finca-jobs.json'))
@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin validacion-1-37-visual
-          git show 3bd4bf8fc04ba06cbed1b2d7e3ca06e5c35327b8:validacion/1.37/Finca_San_Nicolas_Android_1_37.apk > /tmp/Finca_San_Nicolas_Android_1_37.apk
+          git show a82d1acbc47e46d45dd1de4b397fcebb3160a0c7:validacion/1.37/Finca_San_Nicolas_Android_1_37.apk > /tmp/Finca_San_Nicolas_Android_1_37.apk
           echo '0935a4ae787dd1f0d62666d859946cc897a994e6e15efea4ec7d28fc4ac842e4  /tmp/Finca_San_Nicolas_Android_1_37.apk' | sha256sum -c -
           test "$(git hash-object /tmp/Finca_San_Nicolas_Android_1_37.apk)" = 777b199d973d261221d943b0126af022d77b4cd0
           git fetch origin main
