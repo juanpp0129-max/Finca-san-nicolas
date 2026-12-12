@@ -1,0 +1,66 @@
+name: Validacion visual Android 1.37
+on:
+  push:
+    branches: [validacion-1-37-visual]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar APK firmado y motor intacto
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 validacion/1.37/verificar.py
+          old=Finca_San_Nicolas_Android_1_36.apk
+          new=validacion/1.37/Finca_San_Nicolas_Android_1_37.apk
+          signer="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -1)"
+          "$signer" verify --verbose --print-certs "$old" | tee /tmp/old-cert
+          "$signer" verify --verbose --print-certs "$new" | tee /tmp/new-cert
+          diff <(grep 'certificate SHA-256 digest:' /tmp/old-cert) <(grep 'certificate SHA-256 digest:' /tmp/new-cert)
+          "$(dirname "$signer")/aapt" dump badging "$new" | grep -F "package: name='com.fincasannicolas.avicola' versionCode='202612037' versionName='1.37'"
+          diff <("$(dirname "$signer")/aapt" dump permissions "$old") <("$(dirname "$signer")/aapt" dump permissions "$new")
+          mkdir -p validacion/apk
+          unzip -q "$new" 'assets/*' -d validacion/apk
+          TZ=America/Bogota node validacion/1.36/pruebas_transacciones.cjs validacion/apk/assets/index.html
+          TZ=Asia/Tokyo node validacion/1.36/pruebas_transacciones.cjs validacion/apk/assets/index.html
+      - name: Comprobar cache y funcionamiento sin conexion
+        run: |
+          python3 -m venv /tmp/finca-venv
+          /tmp/finca-venv/bin/pip install playwright
+          /tmp/finca-venv/bin/python -m playwright install --with-deps chromium
+          /tmp/finca-venv/bin/python validacion/1.37/pruebas_cache.py
+      - name: Preparar automatizacion Android
+        run: |
+          python3 -m venv /tmp/finca-ci
+          /tmp/finca-ci/bin/pip install 'frida==16.7.19' websocket-client
+          curl --fail --location --retry 3 https://github.com/frida/frida/releases/download/16.7.19/frida-server-16.7.19-android-x86_64.xz -o /tmp/frida-server.xz
+          xz -d /tmp/frida-server.xz
+          chmod +x /tmp/frida-server
+          /tmp/finca-ci/bin/python -m py_compile validacion/1.37/recorridos_android.py
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Actualizacion real, diseno visual y 25 recorridos
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: /tmp/finca-ci/bin/python validacion/1.37/recorridos_android.py
+      - name: Guardar evidencia visual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finca-137-evidencia
+          path: |
+            validacion/1.37/*.png
+            validacion/1.37/recorridos_android_resultado.json
+          if-no-files-found: warn
