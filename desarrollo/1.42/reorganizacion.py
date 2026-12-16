@@ -20,6 +20,17 @@ def apply(source):
     end=source.index('\n const records=',start)
     old=source[start:end]
     source=source[:start]+''' const feedSection=['inicio','engorde'].map(item=>stageDetail142(l,item,forecast)).join('');'''+source[end:]
+    # Reuse the same card in Consumos, preserving inventory actions and historical review.
+    start=source.index('function stageCardR4(l,item,f){')
+    end=source.index('function viewFeedNeeds()',start)
+    source=source[:start]+"""function stageCardR4(l,item,f){
+ const remaining=stageRemaining(l,item,f)+stagePendingPast(l,item);
+ const reserve=f.reserves.some(x=>x.lot===l.id&&x.item===item);
+ return `<div class="stage-block">${stageDetail142(l,item,f)}${alive(l)>0&&remaining?stockCountPanel(item):''}${reserve?`<button class="btn secondary" onclick="goTab('consumos','registro')">Revisar consumos pendientes</button>`:''}</div>`;
+}
+"""+source[end:]
+    # A recorded ration already has its actual grams as the main number.
+    one("${r?(r.correctedAt?'Ajuste: ':r.estimated?'Estimado: ':'Según horario: ')+gramText(r.grams):''}", "${r&&(r.correctedAt||r.estimated)?(r.correctedAt?'Ajuste: ':'Estimado: ')+gramText(r.grams):''}")
     # Group related sections and retain every original child panel and action.
     one("const t=document.createElement('template');t.innerHTML=markup;for(const d of t.content.querySelectorAll('.lot-integral > details'))", "const t=document.createElement('template');t.innerHTML=markup;groupLot142(t.content);for(const d of t.content.querySelectorAll('.lot-integral details.lot-section'))")
     one("d.matches?.('.lot-integral > details')", "d.matches?.('.lot-integral details.lot-section')")

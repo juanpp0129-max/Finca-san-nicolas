@@ -17,7 +17,7 @@ function lotOverview142(l,f){
 function stageDetail142(l,item,f){
  const a=stageSummary(l,item),b=f.budget.lots[l.id]?.[item],actual=f.lots[l.id]?.[item],remaining=stageRemaining(l,item,f)+stagePendingPast(l,item),sub=item==='engorde'?substituteGrams(l):0;
  const today=feedLogs(l.id).filter(m=>stageOf(m)===item&&m.date===date()).reduce((n,m)=>n+Math.round(m.qty*1000),0);
- return `<section class="stage142"><h4>Etapa de ${item==='inicio'?'iniciación':'engorde'}</h4><div class="summary-metrics summary142"><div><small>Restante de etapa</small><b>${gramText(remaining)}</b></div><div class="${b?.deficit?'needs142':'covered142'}"><small>Falta comprar para este lote</small><b>${gramText(b?.deficit||0)}</b></div></div>${rowsR2([['Consumido en la etapa',gramText(a.logged)],...(item==='engorde'?[['Concentrado de engorde',gramText(Math.max(0,a.logged-sub))],['Iniciación usada en engorde',gramText(sub)]]:[]),['Asignación prevista de este alimento al lote',gramText(b?.covered||0)],['Existencia general · todos los lotes',gramText(Math.round(stock(item)*1000))]])}${alive(l)>0&&actual?.need?rowsR2(supplyDeadlineRows(actual)):''}<details class="detail142"><summary>Referencia y cálculo detallado</summary>${rowsR2([['Referencia inicial de etapa',gramText(a.baseline)],['Total registrado + proyectado',gramText(a.logged+remaining)],['Consumo registrado hoy',gramText(today)]])}</details></section>`;
+ return `<section class="stage142"><h4>Etapa de ${item==='inicio'?'iniciación':'engorde'}</h4><div class="summary-metrics summary142"><div><small>Restante de etapa</small><b>${gramText(remaining)}</b></div><div class="${b?.deficit?'needs142':'covered142'}"><small>Por comprar de este alimento</small><b>${gramText(b?.deficit||0)}</b></div></div>${rowsR2([['Consumido en la etapa',gramText(a.logged)],...(item==='engorde'?[['Concentrado de engorde',gramText(Math.max(0,a.logged-sub))],['Iniciación usada en engorde',gramText(sub)]]:[]),['Asignación prevista de este alimento al lote',gramText(b?.covered||0)],['Existencia general · todos los lotes',gramText(Math.round(stock(item)*1000))]])}${alive(l)>0&&actual?.need?rowsR2(supplyDeadlineRows(actual)):''}<details class="detail142"><summary>Referencia y cálculo detallado</summary>${rowsR2([['Referencia inicial de etapa',gramText(a.baseline)],['Total registrado + proyectado',gramText(a.logged+remaining)],['Consumo registrado hoy',gramText(today)]])}</details></section>`;
 }
 function groupLot142(root){
  const panel=root.querySelector('.lot-integral');if(!panel)return;
@@ -33,8 +33,10 @@ function groupLot142(root){
  panel.append(...[feeding,financial,activity,management].filter(Boolean));
  // Unknown future original sections are retained as-is.
 }
+function lotEntries142(f){const entries=Object.entries(f.budget.lots);const order=db.lots.map(l=>l.id);return entries.sort(([a],[b])=>{const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?order.length:ai)-(bi<0?order.length:bi);});}
 function organize142(root){
  if(!root)return;
+ document.body.dataset.screen142=page;
  if(page!=='inicio'){organizeOther142(root);return;}
  const dash=root.querySelector('.dash-shell');if(!dash)return;
  const doc=root.ownerDocument;
@@ -49,8 +51,10 @@ function organize142(root){
  const other=alerts.filter(e=>!supplies.includes(e));
  const f=supplyForecast(),active=db.lots.filter(l=>alive(l)>0);
  const status=doc.createElement('div');status.className='stock-overview142';
- status.innerHTML=['inicio','engorde'].map(item=>{const p=f.products[item],b=f.budget.products[item],name=item==='inicio'?'Iniciación':'Engorde';return `<div class="stock142"><div class="statusline142"><b>${name}</b><small class="${b.deficit?'need-text142':'ok-text142'}">${b.deficit?'Compra pendiente':'Cubierto'}</small></div>${rowsR2([['Existencia general',gramText(p.stock)],['Faltante total',gramText(b.deficit)]])}${p.limit?rowsR2([['Comprar antes de',dateTimeCO(p.limit)]]):''}<div class="lot-stock142">${Object.entries(f.budget.lots).map(([id,products])=>{const a=products[item];return a?.need?`<div><span>${lotLabelR4(id)} · pendiente ${gramText(a.need)}</span><strong>${a.deficit?'Comprar '+gramText(a.deficit):'Cubierto'}</strong></div>`:''}).join('')}</div></div>`}).join('');
+ status.innerHTML=['inicio','engorde'].map(item=>{const p=f.products[item],b=f.budget.products[item],name=item==='inicio'?'Iniciación':'Engorde';return `<div class="stock142"><div class="statusline142"><b>${name}</b><small class="${b.deficit?'need-text142':'ok-text142'}">${b.deficit?'Compra pendiente':'Cubierto'}</small></div>${rowsR2([['Existencia general',gramText(p.stock)],['Faltante total',gramText(b.deficit)]])}${p.limit?rowsR2([['Comprar antes de',dateTimeCO(p.limit)]]):''}<div class="lot-stock142">${lotEntries142(f).map(([id,products])=>{const a=products[item];return a?.need?`<div><span>${lotLabelR4(id)} · pendiente ${gramText(a.need)}</span><strong>${a.deficit?'Comprar '+gramText(a.deficit):'Cubierto'}</strong></div>`:''}).join('')}</div></div>`}).join('');
  const stockSection=section('Abastecimiento general',[status,disclosure('Ver planificación detallada',supplies)]);
+ const feeding=grids[0].querySelector('.module-card');if(feeding){const head=feeding.querySelector('.module-head');const compact=doc.createElement('div');compact.className='feeding142';compact.innerHTML=active.map(l=>{const d=days(l.birth),n=scheduledNext(l,d),stage=feedStage(d)==='inicio'?'Iniciación':'Engorde';return `<div class="feedline142"><div><b>${safe(l.name)}</b><small>${stage} · ${d<=45?gramText(mealTotal(l,d))+' hoy':'Fuera de tabla'}${substitutionAt(l,Date.now())?' · Sustitución activa':''}</small></div><div><small>${n?(n.day===date()?'Próxima hoy':'Mañana'):'Sin próximo turno'}</small><b>${n?timeLabel(n.hour):'—'}</b>${n?'<small>'+gramText(n.grams)+'</small>':''}</div></div>`}).join('')||'<small>Sin lotes activos</small>';feeding.replaceChildren(...[head,compact].filter(Boolean));}
+
  const production=grids[1].querySelector('.module-card')||null;
  const quick=orig.find(e=>e.querySelector(':scope > h2')?.textContent==='Accesos rápidos');
  const expenses=orig.find(e=>e.classList.contains('expense-access'));
@@ -79,7 +83,7 @@ function organizeOther142(root){
    const transition=[...root.children].find(e=>e.querySelector(':scope > h2')?.textContent==='Cambio de alimento por lote');
    if(coverage){
      const overview=doc.createElement('section');overview.className='card section section-card organized142';
-     overview.innerHTML='<h2>Necesidad individual por lote</h2>'+Object.entries(f.budget.lots).map(([id,products])=>{
+     overview.innerHTML='<h2>Necesidad individual por lote</h2>'+lotEntries142(f).map(([id,products])=>{
        const rows=['inicio','engorde'].filter(k=>products[k]?.need).map(k=>{
          const b=products[k];return `<div class="allocation142"><b>${k==='inicio'?'Iniciación':'Engorde'}</b>${rowsR2([['Pendiente',gramText(b.need)],['Cubierto por inventario',gramText(b.covered)],['Por comprar',redQty(b.deficit)]])}</div>`
        }).join('');

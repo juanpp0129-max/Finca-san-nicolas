@@ -59,3 +59,14 @@
 #view .organized142>.stock142{margin-top:8px}
 #view .organized142>.stock142>h3{margin:0 0 8px;font-size:1rem}
 #view .organized142 .stage-block{border:0!important}
+#view .feeding142{display:grid;gap:0;text-align:left}
+#view .feedline142{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;padding:10px 0;align-items:center}
+#view .feedline142+div{border-top:1px solid #dbe5da}
+#view .feedline142>div{display:grid;gap:3px;min-width:0}
+#view .feedline142>div:last-child{text-align:right}
+#view .feedline142>div>b{font-size:.96rem!important;color:#244b35}
+#view .feedline142 small{font-size:.81rem!important;line-height:1.35!important;overflow-wrap:anywhere}
+body[data-screen142]:not([data-screen142="inicio"]):not([data-screen142="ambiente"]) .app-topbar .top-meta{display:none!important}
+body[data-screen142] .app-topbar{padding:13px!important}
+body[data-screen142] .app-topbar .sub{margin-bottom:4px!important}
+#view .meal-row>small:empty{display:none!important}
