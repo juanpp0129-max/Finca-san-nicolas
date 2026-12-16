@@ -1,0 +1,39 @@
+name: Validar reorganizacion 1.42
+on:
+  push:
+    branches: [rediseno-1-42]
+    paths: ['desarrollo/1.42/**', '.github/workflows/validar-ui-142.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruir candidato desde APK exacto
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          unzip -q Finca_San_Nicolas_Android_1_41.apk 'assets/*' -d build
+          python3 desarrollo/1.42/reorganizacion.py Finca_San_Nicolas_Android_1_41.apk build/assets/index.html
+      - name: Pruebas de transacciones
+        run: |
+          set -euo pipefail
+          for f in desarrollo/1.42/pruebas/*.cjs; do node "$f" build/assets/index.html; done
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verificar navegacion y pantallas moviles
+        run: node desarrollo/1.42/prueba_ui.cjs build/assets
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-sinteticas-142
+          path: capturas/
+          retention-days: 7
