@@ -1,12 +1,9 @@
-# Candidato de reorganización 1.42 (NO INSTALABLE)
-Base oficial 1.41, huella SHA-256 verificada por el script. Cambios de presentación, no del motor transaccional. Ningún archivo de datos reales está incluido. Se conserva el APK 1.41 y el manifiesto de actualización en main.
+# Finca San Nicolás 1.42 — reorganización visual
 
-- Inicio: abastecimiento general por producto con desglose individual; prioridades y accesos agrupados.
-- Lotes: cuatro métricas, alimentación por etapa y producto, costos con motivo concreto de valoración pendiente, agrupación de ficha, costos, historial y beneficio.
-- Inventario: necesidades y asignaciones por lote antes del detalle técnico.
-- Consumos: detalle por etapa; navegación consistente mediante selector de sección cuando hay muchas opciones.
-- Resto de módulos: navegación compacta, jerarquía y espaciado comunes; operaciones y formularios existentes conservados.
-
-Validado localmente: cinco programas de regresión heredados (incluyendo 32 pruebas transaccionales) terminan sin error. Los resultados de cálculo del candidato y 1.41 se compararon localmente, sin publicar datos privados.
-
-Pendiente: validación de interfaz en navegador, pruebas de instalación y firma del APK con certificado original. La sincronización automática con Drive es una mejora separada: prueba manual del proveedor y lectura exitosa, integración automática pendiente. No cambiar version.json ni publicar hasta verificar certificado, datos y regresiones.
+- Base 1.41 verificada. Motor transaccional y binarios nativos sin cambios.
+- Inicio: prioridades y abastecimiento general con desglose individual; lotes: indicadores y detalles agrupados; inventario: asignaciones por lote; consumos: detalle por etapa; navegación compacta y consistente en los módulos restantes.
+- 37 vistas en anchuras 320, 360 y 412 px; cinco suites de regresión y 32 pruebas transaccionales; CI visual 49931422737, éxito.
+- APK firmado con certificado original, package y permisos idénticos. APK SHA-256 edaed98d35ad844754465736beb6d4b72cc94bab9f02b572550e48f7f549adc9.
+- CI Android 49932651994, éxito: actualización real 1.41 a 1.42 en emulador; registro de formulario conservado, navegación sin excepciones, persistencia tras reinicio, puente nativo disponible.
+- Publicación atómica mediante version.json y APK en main. Conserva APK 1.41 para trazabilidad. Ningún respaldo real ni material de firma se incluye en el repositorio.
+- Pendiente separado: sincronización automática privada en Drive.
