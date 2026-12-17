@@ -1,0 +1,37 @@
+name: Comparar 1.41 con correccion visual 1.43
+on:
+  push:
+    branches: [correccion-143-base141]
+    paths: ['desarrollo/1.43/**', '.github/workflows/validar-ui-143.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar versiones exactas y ejecutar regresiones
+        run: |
+          set -euo pipefail
+          mkdir -p build/original build/candidate
+          unzip -q Finca_San_Nicolas_Android_1_41.apk 'assets/*' -d build/original
+          cp -r build/original/assets build/candidate/
+          python3 desarrollo/1.43/correccion.py Finca_San_Nicolas_Android_1_41.apk build/candidate/assets/index.html
+          for f in desarrollo/1.42/pruebas/*.cjs; do TZ=America/Bogota node "$f" build/candidate/assets/index.html; done
+      - name: Preparar Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Comparar controles, orden, estilos y pantallas
+        run: node desarrollo/1.43/comparar_ui.cjs build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparacion-141-143
+          path: capturas/
+          retention-days: 14
