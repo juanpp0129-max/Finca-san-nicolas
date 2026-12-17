@@ -17,8 +17,9 @@ with zipfile.ZipFile(base) as z:
  for(const i of root.querySelectorAll('input[type=date]')){
   i.lang='es-CO';
   if(i.nextElementSibling?.classList.contains('date144'))continue;
+  const wrap=document.createElement('span');wrap.className='date144-control';
   const hint=document.createElement('small');hint.className='hint141 date144';hint.id='date-format-'+(++dateHintSeq144);
-  i.after(hint);
+  i.before(wrap);wrap.append(i,hint);
   const describedBy=i.getAttribute('aria-describedby');i.setAttribute('aria-describedby',[describedBy,hint.id].filter(Boolean).join(' '));
   const sync=()=>{hint.textContent=i.value?displayDate(i.value):'DD/MM/AAAA'};
   i.addEventListener('input',sync);i.addEventListener('change',sync);sync();
