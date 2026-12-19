@@ -1,0 +1,34 @@
+name: Auditoría visual 1.44 (solo lectura del APK)
+on:
+  push:
+    branches: [auditoria-144-20261219]
+    paths: ['auditoria/1.44/**', '.github/workflows/auditar-144.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar y extraer el APK publicado sin modificarlo
+        run: |
+          set -euo pipefail
+          echo 'e18703cf82d032b0f84fe26dff12a07308adbce9d48d7a10ba112a9bdacef59b  Finca_San_Nicolas_Android_1_44.apk' | sha256sum -c
+          mkdir -p build
+          unzip -q Finca_San_Nicolas_Android_1_44.apk 'assets/*' -d build
+      - name: Auditar pantallas y transición de etapas con registros ficticios
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node auditoria/1.44/auditar.cjs build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria-visual-144
+          path: evidencia/
+          retention-days: 14
