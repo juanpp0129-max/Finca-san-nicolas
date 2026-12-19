@@ -1,0 +1,30 @@
+/* Scoped presentation refinements; original 1.41/1.44 structure and colors retained. */
+#view .tone145-info{--tone145:#e5f0f6;--edge145:#c7dce7;--ink145:#254d62}
+#view .tone145-ok{--tone145:#e4f0e5;--edge145:#c9ddcc;--ink145:#205839}
+#view .tone145-soon{--tone145:#fff0d7;--edge145:#e8cf9a;--ink145:#765318}
+#view .tone145-danger{--tone145:#fce7e8;--edge145:#efc6c9;--ink145:#942b39}
+#view .stage-overview145{margin:12px 0;display:grid;gap:8px;min-width:0}
+#view .stage-overview145 h4,#view .product-supply145 h4{margin:3px 0;font-size:16px;line-height:1.35}
+#view .stage-mini145,#view .product145{background:var(--tone145)!important;border:1px solid var(--edge145);border-radius:14px;padding:10px;min-width:0}
+#view .stage-title145{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;justify-content:space-between;min-width:0;line-height:1.35}
+#view .stage-title145 b{font-size:15px;overflow-wrap:anywhere}
+#view .stage-title145 span,#view .stage-state145{background:var(--tone145,#e5f0f6);color:var(--ink145,#254d62);font-weight:700;font-size:12px;padding:3px 6px;border-radius:8px;border:1px solid var(--edge145,#c7dce7)}
+#view .stage-product145{display:block;font-size:12px;line-height:1.4;margin:4px 0;color:#365d49;overflow-wrap:anywhere}
+#view .stage-mini145 .module-row,#view .product145 .module-row{padding:7px 0!important;gap:8px;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+#view .stage-mini145 .module-row strong,#view .product145 .module-row strong{font-size:14px;max-width:100%;text-align:right}
+#view .product-supply145{display:grid;gap:9px;margin:12px 0}
+#view .stage143,#view .stage-block{border:1px solid #c9ddcc!important;background:#f3f8f2!important;border-radius:14px;padding:12px!important;margin:9px 0!important}
+#view .stage143-metrics>div,#view .summary-metrics>div:not(.farm-critical){background:#e5f0f6!important;border-color:#c7dce7!important}
+#view .receivable145:not(.farm-critical){background:#fff0d7!important;color:#765318!important}
+#view .state145{background:var(--tone145)!important;color:var(--ink145)!important;border-radius:7px;padding:3px 6px}
+#view .record-card:not(.farm-critical){background:#f0f6f9!important;border:1px solid #d8e6ec!important;border-radius:12px}
+#view .lot-details{border:1px solid #d6e3e9;border-radius:12px;background:#f1f6f8!important;padding:7px 10px}
+#view .stage-transition{background:#e5f0f6!important;border-color:#c7dce7!important}
+#view .feed-hint145{background:var(--tone145);color:var(--ink145);border:1px solid var(--edge145);padding:9px;border-radius:10px;font-size:13px;line-height:1.4;margin:0}
+#view .cash-total145{margin:8px 0;padding:12px;border-radius:12px;background:#e4f0e5;border:1px solid #c9ddcc;display:grid;gap:3px}
+#view .cash-total145 b{font-size:22px}
+#view .cash-total145:has(.shortage){background:#fce7e8;border-color:#efc6c9}
+#view .record-card strong,#view .lot-details strong,#view .module-row strong{min-width:0;overflow-wrap:anywhere}
+#view .stage-mini145 .module-row>span,#view .product145 .module-row>span{min-width:0;overflow-wrap:anywhere}
+#view .farm-critical,#view .farm-critical-value,#view .shortage{color:var(--farm-danger-ink,#942b39)!important}
+#view .farm-critical{background:var(--farm-danger-bg,#fce7e8)!important}
