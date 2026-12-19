@@ -15,7 +15,7 @@ function stageTitle145(item,l){return item==='inicio'?'Iniciación · días 1–
 function stageOverview145(l,f){
  return '<div class="stage-overview145"><h4>Alimentación por etapa</h4>'+['inicio','engorde'].map(item=>{
   const s=stageData145(l,item,f);
-  return '<div class="stage-mini145 tone145-'+s.tone+'" data-stage="'+item+'"><div class="stage-title145"><b>'+stageTitle145(item,l)+'</b><span>'+s.state+'</span></div><small class="stage-product145">Producto habitual: '+safe(feedName(item))+'</small>'+rowsR2([['Consumido de la etapa',gramText(s.logged)],['Falta consumir · futuro',gramText(s.future)],...(s.past?[['Pendiente de registrar (no es consumo futuro)',gramText(s.past)]]:[]),...(s.planned[item==='inicio'?'engorde':'inicio']?[['Futuro con '+(item==='inicio'?'engorde':'iniciación'),gramText(s.planned[item==='inicio'?'engorde':'inicio'])]]:[]),...(s.used[item==='inicio'?'engorde':'inicio']?[['De otro alimento en esta etapa',gramText(s.used[item==='inicio'?'engorde':'inicio'])]]:[]),...(item==='engorde'&&days(l.birth)<22&&alive(l)>0?[['Inicio previsto',displayDate(dayAt(l,22))+' · '+timeLabel(6)]]:[])])+'</div>';
+  return '<div class="stage-mini145 tone145-'+s.tone+'" data-stage="'+item+'"><div class="stage-title145"><b>'+stageTitle145(item,l)+'</b><span>'+s.state+'</span></div><small class="stage-product145">Producto habitual: '+safe(feedName(item))+'</small>'+rowsR2([['Consumido de la etapa',gramText(s.logged)],['Falta consumir · futuro',gramText(s.future)],...(s.past?[['Pendiente de registrar (no es consumo futuro)',gramText(s.past)]]:[]),...(s.planned[item==='inicio'?'engorde':'inicio']?[['Futuro con '+(item==='inicio'?'engorde':'iniciación'),gramText(s.planned[item==='inicio'?'engorde':'inicio'])]]:[]),...(s.used[item==='inicio'?'engorde':'inicio']?[[(item==='inicio'?'Engorde usado en iniciación':'Iniciación usada en engorde'),gramText(s.used[item==='inicio'?'engorde':'inicio'])]]:[]),...(item==='engorde'&&days(l.birth)<22&&alive(l)>0?[['Inicio previsto',displayDate(dayAt(l,22))+' · '+timeLabel(6)]]:[])])+'</div>';
  }).join('')+'</div>';
 }
 function stageDetails145(l,item,f){
@@ -42,6 +42,10 @@ function manualFeed145(root){
   const lotInput=form.elements.lot,dayInput=form.elements.day,itemInput=form.elements.item,slotInput=form.elements.slotHour;
   if(!lotInput||!dayInput||!itemInput||!slotInput)continue;
   const hint=document.createElement('p');hint.className='wide feed-hint145 tone145-info';slotInput.parentElement.after(hint);
+  function setItem(value){
+   itemInput.value=value;
+   const h=itemInput.nextElementSibling;if(h?.classList.contains('hint141')){h.textContent=itemInput.selectedOptions[0]?.textContent||'';h.hidden=h.textContent.length<25;}
+  }
   function sync(defaultSlot){
    const l=lot(lotInput.value),day=dayInput.value;if(!l||!day||day<l.arrival||day>date()){hint.textContent='Selecciona el lote y una fecha válida de suministro.';return;}
    const age=ageOn(l,day);if(age<1||age>45){if(defaultSlot)slotInput.value='';hint.textContent='Fuera de la tabla de raciones. Registra el total excepcional del día.';return;}const hours=feedHours(age),slots=receiptSlots(l,day,age),now=Date.now(),past=slots.filter(i=>slotAt(l,day,age,i)<=now);
@@ -54,10 +58,10 @@ function manualFeed145(root){
    const idx=slotInput.value===''?-1:hours.indexOf(Number(slotInput.value));
    if(idx>=0&&slots.includes(idx)){
     const log=existingLog(l.id,day);
-    itemInput.value=log?.mealRecords?.[idx]?.item||physicalMeal(l,day,age,idx);
+    setItem(log?.mealRecords?.[idx]?.item||physicalMeal(l,day,age,idx));
     hint.textContent=(past.includes(idx)?'Ración seleccionada: ':'Ración futura: ')+timeLabel(hours[idx])+' · '+feedName(itemInput.value);
    }else{
-    const items=[...new Set(slots.map(i=>physicalMeal(l,day,age,i)))];if(items.length===1)itemInput.value=items[0];
+    const items=[...new Set(slots.map(i=>physicalMeal(l,day,age,i)))];if(items.length===1)setItem(items[0]);
     hint.textContent=past.length<slots.length?'El día aún no termina. Selecciona una ración ya suministrada.':items.length>1?'Hay más de un producto en este día. Revisa cada ración.':'Total del día terminado · '+feedName(itemInput.value);
    }
   }

@@ -25,7 +25,7 @@ with zipfile.ZipFile(base) as z:
  s=once(s,"return {kind:'ok',label:'Compra proyectada'};","return {kind:'soon',label:'Compra proyectada'};")
  s=once(s,"|cartera(?: vencida)?|por cobrar|","|cartera vencida|")
  s=once(s,"|saldo por cobrar|","|")
- s=once(s,"enhance141($(\"#view\"))}function submit","enhance141($(\"#view\"));manualFeed145($(\"#view\"));decorate145($(\"#view\"))}function submit")
+ s=once(s,"enhance141($(\"#view\"))}function submit","manualFeed145($(\"#view\"));enhance141($(\"#view\"));decorate145($(\"#view\"))}function submit")
  s=once(s,"function decorate(){","function decorate(){\n   decorate145(view);")
  s=once(s,"['Iniciación restante del lote',","['Raciones futuras de iniciación',")
  s=once(s,"['Engorde previsto del lote',","['Raciones futuras de engorde',")

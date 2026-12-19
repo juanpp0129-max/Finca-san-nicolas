@@ -87,7 +87,7 @@ async function stages(p,name){
     if(v==='finanzas'&&t==='caja'){assert(await p.locator('.cash-total145').isVisible());assert.equal(await p.locator('.cash-total145 b').innerText(),await p.evaluate(()=>money(cash()+nequi())));}
     if(v==='ventas'&&t==='cartera'){assert(await p.locator('.receivable145').count()>0,'Non-overdue receivable unmarked');assert.equal(await p.locator('.receivable145.farm-critical').count(),0);}
     if(v==='lotes'&&t==='corrales'){assert(await p.locator('td.state145.tone145-info').count()>=2,'Occupied corrals need info tone');}
-    if(v==='consumos'&&t==='registro'){const actual=await p.evaluate(()=>{const f=document.querySelector('form[data-action="alimentacion"]');return {item:f.elements.item.value,slot:f.elements.slotHour.value,hint:f.querySelector('.feed-hint145')?.textContent}});assert.equal(actual.item,'engorde');assert.equal(actual.slot,'6');assert(actual.hint.includes('Ración seleccionada'));}
+    if(v==='consumos'&&t==='registro'){const actual=await p.evaluate(()=>{const f=document.querySelector('form[data-action="alimentacion"]');return {item:f.elements.item.value,slot:f.elements.slotHour.value,hint:f.querySelector('.feed-hint145')?.textContent,selected:f.elements.item.selectedOptions[0].textContent,reading:f.elements.item.nextElementSibling.textContent}});assert.equal(actual.item,'engorde');assert.equal(actual.slot,'6');assert(actual.hint.includes('Ración seleccionada'));assert(actual.selected.includes('ENGORDE'));assert.equal(actual.reading,actual.selected);const change=await p.evaluate(()=>{const f=document.querySelector('form[data-action=alimentacion]'),l=f.elements.lot,dirty=f.getAttribute('data-dirty'); l.value='B';l.dispatchEvent(new Event('change',{bubbles:true}));const first=[f.elements.item.value,f.elements.item.nextElementSibling.textContent];l.value='A';l.dispatchEvent(new Event('change',{bubbles:true}));if(dirty===null)f.removeAttribute('data-dirty');else f.setAttribute('data-dirty',dirty);return {first,last:[f.elements.item.value,f.elements.item.nextElementSibling.textContent]};});assert.equal(change.first[0],'inicio');assert(change.first[1].includes('INICIACIÓN'));assert.equal(change.last[0],'engorde');assert(change.last[1].includes('ENGORDE'));}
     const m=await metrics(p);
     if(m.tabs.length&&t&&!m.tabs.some(x=>x.active&&x.ons.includes("\x27"+t+"\x27")))report.errors.push({view:name,width,message:'Pestaña solicitada no activa'});
     if(width===360){await capture(p,name,true);await capture(old,'antes-'+name,true);}
@@ -105,6 +105,7 @@ async function stages(p,name){
   }
   for(const [name,day,sub,gap] of [['dia21','2026-12-19',false,false],['dia22','2026-12-20',false,false],['dia22-sustitucion','2026-12-20',true,false],['dia22-pendiente','2026-12-20',false,true]]){
    const {p,ctx}=await open(browser,360,day,sub,gap,false);const {p:old,ctx:oldCtx}=await open(browser,360,day,sub,gap,false,'original');await goto(p,'lotes','lotes');await goto(old,'lotes','lotes');
+   if(gap){for(const q of [p,old])await q.evaluate(()=>{const m=existingLog('B','2026-12-19');if(m?.mealRecords){const idx=Object.keys(m.mealRecords).find(k=>m.mealRecords[k].hour===11);if(idx!==undefined){delete m.mealRecords[idx];m.qty=Object.values(m.mealRecords).reduce((n,r)=>n+r.grams/1000,0);}}render();});}
    const calc=q=>q.evaluate(()=>{const l=lot('B'),f=supplyForecast();return ['inicio','engorde'].map(item=>({stage:stageSummary(l,item),remaining:stageRemaining(l,item,f),past:stagePendingPast(l,item),product:f.budget.lots[l.id]?.[item]}))});
    assert.deepEqual(await calc(p),await calc(old),name+' motor calculations changed');
    const overview=p.locator('.lot-card').filter({has:p.locator('.lot-identity strong',{hasText:'Lote de prueba B'})}).locator('.stage-overview145');
@@ -112,6 +113,7 @@ async function stages(p,name){
    assert.equal(await overview.locator('.stage-mini145').count(),2);
    const expected=await p.evaluate(()=>{const l=lot('B'),f=supplyForecast();return ['inicio','engorde'].map(item=>({item,logged:gramText(stageSummary(l,item).logged),future:gramText(stageRemaining(l,item,f)),past:stagePendingPast(l,item),data:stageData145(l,item,f)}))});
    for(const x of expected){const box=overview.locator('[data-stage="'+x.item+'"]');assert((await box.innerText()).includes(x.logged));assert((await box.innerText()).includes(x.future));if(x.past)assert((await box.innerText()).includes('Pendiente de registrar'));}
+   if(gap)assert(expected[0].past>0,'Historical gap fixture must actually have a past pending ration');
    if(name==='dia21')assert((await overview.innerText()).includes('Comienza mañana'));
    if(sub){assert(expected[1].data.planned.inicio>0);assert.equal(expected[1].data.planned.engorde,0);assert((await overview.innerText()).includes('Futuro con iniciación'));}
    await overview.screenshot({path:dir+'/'+name+'-visible.png'});
