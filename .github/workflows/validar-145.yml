@@ -21,7 +21,7 @@ jobs:
           set -euo pipefail
           old=Finca_San_Nicolas_Android_1_44.apk
           new=Finca_San_Nicolas_Android_1_45.apk
-          echo '04eb0a5802dd2c10bf1e9921ee6fa1350c798fc94999311a797f5b7fa1dea560  Finca_San_Nicolas_Android_1_45.apk' | sha256sum -c
+          echo '71ffaa3f7387506051d2c90256c2dac7fc0f09101e9dc3e25dd120074c793377  Finca_San_Nicolas_Android_1_45.apk' | sha256sum -c
           signer="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -1)"
           "$signer" verify --verbose --print-certs "$old" | tee /tmp/old-cert
           "$signer" verify --verbose --print-certs "$new" | tee /tmp/new-cert

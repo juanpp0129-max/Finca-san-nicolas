@@ -39,7 +39,7 @@ function productSupply145(l,f){
 function manualFeed145(root){
  for(const form of root.querySelectorAll('form[data-action="alimentacion"]')){
   if(form.dataset.feed145)continue;form.dataset.feed145='1';
-  const lotInput=form.elements.lot,dayInput=form.elements.day,itemInput=form.elements.item,slotInput=form.elements.slotHour;
+  const lotInput=form.elements.lot,dayInput=form.elements.day,itemInput=form.elements.namedItem('item'),slotInput=form.elements.slotHour;
   if(!lotInput||!dayInput||!itemInput||!slotInput)continue;
   const hint=document.createElement('p');hint.className='wide feed-hint145 tone145-info';slotInput.parentElement.after(hint);
   function setItem(value){
