@@ -22,3 +22,5 @@ jobs:
           name: motor-completo-145
           path: fuente145/
           retention-days: 7
+
+# Ejecución de extracción aislada habilitada.
