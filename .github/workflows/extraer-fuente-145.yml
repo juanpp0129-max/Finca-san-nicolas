@@ -1,0 +1,23 @@
+name: Inspeccionar fuente empaquetada 1.45
+on:
+  push:
+    branches: [inspeccion-145-fuente]
+    paths: ['.github/workflows/extraer-fuente-145.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extraer HTML y service worker exactos del APK publicado
+        run: |
+          mkdir -p fuente145
+          unzip -p Finca_San_Nicolas_Android_1_45.apk assets/index.html > fuente145/index.html
+          unzip -p Finca_San_Nicolas_Android_1_45.apk assets/sw.js > fuente145/sw.js
+          sha256sum fuente145/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuente-apk-145
+          path: fuente145/
+          retention-days: 3
