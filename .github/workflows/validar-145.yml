@@ -46,6 +46,8 @@ jobs:
           mkdir -p fuente145
           unzip -p Finca_San_Nicolas_Android_1_45.apk assets/index.html > fuente145/index.html
           unzip -p Finca_San_Nicolas_Android_1_45.apk assets/sw.js > fuente145/sw.js
+          unzip -p Finca_San_Nicolas_Android_1_45.apk assets/abastecimiento.js > fuente145/abastecimiento.js
+          unzip -p Finca_San_Nicolas_Android_1_45.apk assets/qr.js > fuente145/qr.js
           sha256sum fuente145/*
       - uses: actions/upload-artifact@v4
         if: always()
