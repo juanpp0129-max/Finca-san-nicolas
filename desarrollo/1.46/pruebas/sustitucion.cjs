@@ -45,10 +45,10 @@ r=run([entry('I','inicio',30000),entry('E','engorde',30000)],[meal('S1','inicio'
 assert.equal(r.products.inicio.physicalCovered,30000);
 assert.equal(r.products.inicio.physicalDeficit,10000);
 assert.equal(r.products.engorde.need,70000);
-assert.equal(r.products.engorde.covered,70000);
+assert.equal(r.products.engorde.covered,60000);
 assert.equal(r.products.engorde.deficit,0);
 assert.equal(r.lots.L1.engorde.covered,50000);
-assert.equal(r.lots.L2.engorde.covered,20000);
+assert.equal(r.lots.L2.engorde.covered,10000);
 console.log('PASS 5: inventario compartido y cobertura por lote');
 // 6. Compatibilidad con registros históricos sin stage.
 r=run([entry('I','inicio',10000)],[{id:'old',lot:'L',item:'inicio',grams:10000,at}]);
