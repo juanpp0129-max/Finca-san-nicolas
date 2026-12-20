@@ -56,3 +56,12 @@ assert.equal(r.products.inicio.need,10000);
 assert.equal(r.products.inicio.covered,10000);
 assert.equal(r.products.inicio.deficit,0);
 console.log('PASS 6: compatibilidad histórica');
+// 7. Falta iniciación: el déficit de cobertura de engorde también debe reflejarse.
+r=run([entry('I','inicio',0),entry('E','engorde',100000)],[meal('S','inicio','engorde',50000)]);
+assert.equal(r.products.inicio.physicalDeficit,50000);
+assert.equal(r.products.engorde.need,50000);
+assert.equal(r.products.engorde.covered,0);
+assert.equal(r.products.engorde.deficit,50000);
+assert.equal(r.products.engorde.physicalCovered,0);
+assert.equal(r.products.engorde.excess,100000);
+console.log('PASS 7: faltante físico sustituto no oculta faltante de etapa');
