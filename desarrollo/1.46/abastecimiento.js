@@ -42,10 +42,11 @@ function forecast({entries,meals,noticeHours=24}){
    }
   }
   if(substitute){
-   // Planned substitution credits the productive stage; initiation stock remains physical.
+   // Only the quantity physically available and supplied can cover the productive stage.
+   const supplied=m.grams-left;
    const sp=products[stage],sl=lotProduct(m.lot,stage);
-   sp.need+=m.grams;sl.need+=m.grams;sp.covered+=m.grams;sl.covered+=m.grams;
-   allocations.push({meal:m.id,at:m.at,item:stage,physicalItem:physical,stage,lot:m.lot,source:null,sourceLot:null,grams:m.grams,coverageOnly:true});
+   sp.need+=m.grams;sl.need+=m.grams;sp.covered+=supplied;sl.covered+=supplied;
+   if(supplied)allocations.push({meal:m.id,at:m.at,item:stage,physicalItem:physical,stage,lot:m.lot,source:null,sourceLot:null,grams:supplied,coverageOnly:true});
   }
  }
  for(const p of Object.values(products)){p.excess=p.stock-p.physicalCovered;p.physicalDeficit=Math.max(0,p.physicalNeed-p.physicalCovered);}
