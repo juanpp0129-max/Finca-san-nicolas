@@ -13,6 +13,7 @@ jobs:
       - name: Extraer fuentes reales del APK
         run: |
           mkdir -p fuente145
+          cp Finca_San_Nicolas_Android_1_45.apk fuente145/Finca_San_Nicolas_Android_1_45.apk
           unzip -p Finca_San_Nicolas_Android_1_45.apk assets/index.html > fuente145/index.html
           unzip -p Finca_San_Nicolas_Android_1_45.apk assets/abastecimiento.js > fuente145/abastecimiento.js
           unzip -p Finca_San_Nicolas_Android_1_45.apk assets/qr.js > fuente145/qr.js
