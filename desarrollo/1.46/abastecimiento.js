@@ -46,6 +46,7 @@ function forecast({entries,meals,noticeHours=24}){
    const supplied=m.grams-left;
    const sp=products[stage],sl=lotProduct(m.lot,stage);
    sp.need+=m.grams;sl.need+=m.grams;sp.covered+=supplied;sl.covered+=supplied;
+   if(left){const markStage=s=>{s.deficit+=left;if(!s.firstShortage){s.firstShortage={at:m.at,lot:m.lot,meal:m.id,missing:left};s.limit=new Date(Date.parse(m.at)-noticeHours*3600000).toISOString();}if(Date.parse(m.at)<Date.parse(s.firstShortage.at)+86400000)s.firstDayDeficit+=left;};markStage(sp);markStage(sl);}
    if(supplied)allocations.push({meal:m.id,at:m.at,item:stage,physicalItem:physical,stage,lot:m.lot,source:null,sourceLot:null,grams:supplied,coverageOnly:true});
   }
  }
