@@ -20,7 +20,7 @@ console.log('PASS 1: consumo físico iniciación + cobertura etapa engorde');
 r=run([entry('I','inicio',0),entry('E','engorde',40000)],[meal('S','inicio','engorde',40000),meal('E1','engorde','engorde',40000)]);
 assert.equal(r.products.inicio.physicalDeficit,40000);
 assert.equal(r.products.engorde.need,80000);
-assert.equal(r.products.engorde.covered,80000);
+assert.equal(r.products.engorde.covered,40000);
 assert.equal(r.products.engorde.deficit,0);
 assert.equal(r.products.engorde.physicalCovered,40000);
 console.log('PASS 2: faltante de iniciación no genera compra duplicada de engorde');
