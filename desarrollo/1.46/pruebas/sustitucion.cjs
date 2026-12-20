@@ -21,7 +21,7 @@ r=run([entry('I','inicio',0),entry('E','engorde',40000)],[meal('S','inicio','eng
 assert.equal(r.products.inicio.physicalDeficit,40000);
 assert.equal(r.products.engorde.need,80000);
 assert.equal(r.products.engorde.covered,40000);
-assert.equal(r.products.engorde.deficit,0);
+assert.equal(r.products.engorde.deficit,40000);
 assert.equal(r.products.engorde.physicalCovered,40000);
 console.log('PASS 2: faltante de iniciación no genera compra duplicada de engorde');
 // 3. Sin inventario de engorde: la sustitución reduce la compra pendiente.
@@ -46,7 +46,7 @@ assert.equal(r.products.inicio.physicalCovered,30000);
 assert.equal(r.products.inicio.physicalDeficit,10000);
 assert.equal(r.products.engorde.need,70000);
 assert.equal(r.products.engorde.covered,60000);
-assert.equal(r.products.engorde.deficit,0);
+assert.equal(r.products.engorde.deficit,10000);
 assert.equal(r.lots.L1.engorde.covered,50000);
 assert.equal(r.lots.L2.engorde.covered,10000);
 console.log('PASS 5: inventario compartido y cobertura por lote');

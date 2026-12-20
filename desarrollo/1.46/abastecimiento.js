@@ -42,12 +42,14 @@ function forecast({entries,meals,noticeHours=24}){
    }
   }
   if(substitute){
-   // La sustitución programada cubre la demanda biológica de la etapa.
-   // Si falta el producto físico, el déficit se repone en ese producto (inicio),
-   // sin volver a exigir engorde. La cobertura de etapa no descuenta su inventario.
+   // La sustitución solo cubre la etapa por la cantidad físicamente suministrada.
+   // El faltante de iniciación se repone como iniciación y también deja visible
+   // la cobertura de etapa que realmente falta; no se descuenta inventario de engorde.
+   const supplied=m.grams-left;
    const sp=products[stage],sl=lotProduct(m.lot,stage);
-   sp.need+=m.grams;sl.need+=m.grams;sp.covered+=m.grams;sl.covered+=m.grams;
-   allocations.push({meal:m.id,at:m.at,item:stage,physicalItem:physical,stage,lot:m.lot,source:null,sourceLot:null,grams:m.grams,coverageOnly:true});
+   sp.need+=m.grams;sl.need+=m.grams;sp.covered+=supplied;sl.covered+=supplied;
+   if(left){const markStage=s=>{s.deficit+=left;if(!s.firstShortage){s.firstShortage={at:m.at,lot:m.lot,meal:m.id,missing:left};s.limit=new Date(Date.parse(m.at)-noticeHours*3600000).toISOString();}if(Date.parse(m.at)<Date.parse(s.firstShortage.at)+86400000)s.firstDayDeficit+=left;};markStage(sp);markStage(sl);}
+   if(supplied)allocations.push({meal:m.id,at:m.at,item:stage,physicalItem:physical,stage,lot:m.lot,source:null,sourceLot:null,grams:supplied,coverageOnly:true});
   }
  }
  for(const p of Object.values(products)){p.excess=p.stock-p.physicalCovered;p.physicalDeficit=Math.max(0,p.physicalNeed-p.physicalCovered);}
