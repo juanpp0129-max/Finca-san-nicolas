@@ -1,0 +1,38 @@
+name: Validar motor candidato 1.46
+on:
+  push:
+    branches: [candidato-1.46]
+    paths:
+      - 'desarrollo/1.46/**'
+      - '.github/workflows/validar-motor-146.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ejecutar pruebas de sustitución y abastecimiento
+        run: |
+          set -euo pipefail
+          node desarrollo/1.46/pruebas/sustitucion.cjs
+      - name: Comprobar reglas críticas del motor
+        run: |
+          node - <<'NODE'
+          const assert = require('node:assert/strict');
+          const {forecast}=require('./desarrollo/1.46/abastecimiento.js');
+          const at='2026-12-20T17:00:00.000Z';
+          const entries=[{id:'i',item:'inicio',grams:40000,at:'2026-12-20T10:00:00Z'}];
+          const meals=[{id:'m',lot:'L',item:'inicio',stage:'engorde',grams:40000,at}];
+          const r=forecast({entries,meals});
+          assert.equal(r.products.inicio.physicalCovered,40000);
+          assert.equal(r.products.engorde.covered,40000);
+          assert.equal(r.products.engorde.physicalCovered,0);
+          assert.equal(r.products.engorde.deficit,0);
+          assert.equal(r.remaining[0].grams,0);
+          console.log('PASS: iniciación descuenta stock físico y cubre engorde sin descontarlo dos veces');
+          NODE
