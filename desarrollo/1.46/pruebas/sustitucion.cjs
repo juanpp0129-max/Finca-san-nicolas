@@ -1,30 +1,58 @@
 const assert=require('node:assert/strict');
-const {forecast}=require('./abastecimiento.js');
+const {forecast}=require('../abastecimiento.js');
 const at='2026-12-20T17:00:00.000Z';
-const future=(id,item,stage,grams)=>({id,lot:'L',item,stage,grams,at});
-const entry=(id,item,grams)=>({id,item,grams,at:'2026-12-20T10:00:00.000Z'});
-let r=forecast({entries:[entry('I','inicio',40000),entry('E','engorde',40000)],meals:[future('S','inicio','engorde',40000),future('E1','engorde','engorde',40000)]});
-assert.equal(r.products.inicio.need,40000);
-assert.equal(r.products.inicio.covered,40000);
+const meal=(id,item,stage,grams,lot='L')=>({id,lot,item,stage,grams,at});
+const entry=(id,item,grams,lot=null)=>({id,item,grams,lot,at:'2026-12-20T10:00:00.000Z'});
+const run=(entries,meals)=>forecast({entries,meals});
+// 1. Iniciación real consumida; cobertura equivalente de engorde.
+let r=run([entry('I','inicio',40000),entry('E','engorde',40000)],[meal('S','inicio','engorde',40000),meal('E1','engorde','engorde',40000)]);
+assert.equal(r.products.inicio.physicalNeed,40000);
+assert.equal(r.products.inicio.physicalCovered,40000);
+assert.equal(r.products.inicio.physicalDeficit,0);
 assert.equal(r.products.engorde.need,80000);
 assert.equal(r.products.engorde.covered,80000);
 assert.equal(r.products.engorde.physicalCovered,40000);
 assert.equal(r.products.engorde.deficit,0);
 assert.equal(r.allocations.filter(x=>x.coverageOnly).length,1);
-console.log('PASS sustitución: iniciación descontada físicamente y acreditada a engorde');
-r=forecast({entries:[entry('I','inicio',0),entry('E','engorde',40000)],meals:[future('S','inicio','engorde',40000),future('E1','engorde','engorde',40000)]});
-assert.equal(r.products.inicio.deficit,40000);
+assert.equal(r.remaining.find(x=>x.id==='E').grams,0);
+console.log('PASS 1: consumo físico iniciación + cobertura etapa engorde');
+// 2. Falta iniciación: se repone iniciación, no engorde.
+r=run([entry('I','inicio',0),entry('E','engorde',40000)],[meal('S','inicio','engorde',40000),meal('E1','engorde','engorde',40000)]);
+assert.equal(r.products.inicio.physicalDeficit,40000);
+assert.equal(r.products.engorde.need,80000);
 assert.equal(r.products.engorde.covered,80000);
 assert.equal(r.products.engorde.deficit,0);
-console.log('PASS faltante físico: reponer iniciación sin duplicar compra de engorde');
-r=forecast({entries:[entry('I','inicio',40000),entry('E','engorde',0)],meals:[future('S','inicio','engorde',40000),future('E1','engorde','engorde',40000)]});
+assert.equal(r.products.engorde.physicalCovered,40000);
+console.log('PASS 2: faltante de iniciación no genera compra duplicada de engorde');
+// 3. Sin inventario de engorde: la sustitución reduce la compra pendiente.
+r=run([entry('I','inicio',40000),entry('E','engorde',0)],[meal('S','inicio','engorde',40000),meal('E1','engorde','engorde',40000)]);
+assert.equal(r.products.inicio.physicalDeficit,0);
 assert.equal(r.products.engorde.need,80000);
 assert.equal(r.products.engorde.covered,40000);
 assert.equal(r.products.engorde.deficit,40000);
-console.log('PASS faltante de engorde: la sustitución reduce la compra pendiente');
-r=forecast({entries:[entry('I','inicio',40000),entry('E','engorde',80000)],meals:[future('N','inicio','inicio',20000),future('S','inicio','engorde',20000),future('E1','engorde','engorde',20000)]});
-assert.equal(r.products.inicio.need,40000);
-assert.equal(r.products.inicio.covered,40000);
+console.log('PASS 3: sustitución reduce exactamente la compra pendiente de engorde');
+// 4. Etapas mezcladas sin duplicar consumo ni descuento.
+r=run([entry('I','inicio',40000),entry('E','engorde',80000)],[meal('N','inicio','inicio',20000),meal('S','inicio','engorde',20000),meal('E1','engorde','engorde',20000)]);
+assert.equal(r.products.inicio.physicalNeed,40000);
+assert.equal(r.products.inicio.physicalCovered,40000);
 assert.equal(r.products.engorde.need,40000);
 assert.equal(r.products.engorde.covered,40000);
-console.log('PASS mezcla de etapas: sin doble conteo');
+assert.equal(r.products.engorde.physicalCovered,20000);
+assert.equal(r.products.engorde.deficit,0);
+console.log('PASS 4: etapas mezcladas sin doble conteo');
+// 5. Inventario compartido y cobertura segmentada por lote.
+r=run([entry('I','inicio',30000),entry('E','engorde',30000)],[meal('S1','inicio','engorde',20000,'L1'),meal('S2','inicio','engorde',20000,'L2'),meal('E1','engorde','engorde',30000,'L1')]);
+assert.equal(r.products.inicio.physicalCovered,30000);
+assert.equal(r.products.inicio.physicalDeficit,10000);
+assert.equal(r.products.engorde.need,70000);
+assert.equal(r.products.engorde.covered,70000);
+assert.equal(r.products.engorde.deficit,0);
+assert.equal(r.lots.L1.engorde.covered,50000);
+assert.equal(r.lots.L2.engorde.covered,20000);
+console.log('PASS 5: inventario compartido y cobertura por lote');
+// 6. Compatibilidad con registros históricos sin stage.
+r=run([entry('I','inicio',10000)],[{id:'old',lot:'L',item:'inicio',grams:10000,at}]);
+assert.equal(r.products.inicio.need,10000);
+assert.equal(r.products.inicio.covered,10000);
+assert.equal(r.products.inicio.deficit,0);
+console.log('PASS 6: compatibilidad histórica');
