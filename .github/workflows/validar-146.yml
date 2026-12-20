@@ -1,0 +1,27 @@
+name: Validar motor candidato 1.46
+on:
+  push:
+    branches: [candidato-1.46]
+    paths:
+      - 'desarrollo/1.46/**'
+      - '.github/workflows/validar-146.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar sintaxis
+        run: node --check desarrollo/1.46/abastecimiento.js
+      - name: Ejecutar seis pruebas funcionales
+        run: TZ=America/Bogota node desarrollo/1.46/pruebas/sustitucion.cjs
+      - name: Verificar que la rama principal permanece separada
+        run: |
+          test "$(git branch --show-current)" = "candidato-1.46"
+          git status --short
