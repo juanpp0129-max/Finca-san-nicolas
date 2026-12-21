@@ -1,0 +1,67 @@
+name: Validacion integral candidata 1.46
+on:
+  push:
+    branches: [candidato-1.46]
+    paths:
+      - '.github/workflows/validar-integracion-146.yml'
+      - 'desarrollo/1.46/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Obtener base publicada 1.45
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: base
+      - name: Obtener candidato 1.46
+        uses: actions/checkout@v4
+        with:
+          ref: candidato-1.46
+          path: candidato
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Validar motor y pruebas funcionales 1.46
+        run: |
+          set -euo pipefail
+          node --check candidato/desarrollo/1.46/abastecimiento.js
+          node candidato/desarrollo/1.46/pruebas/sustitucion.cjs
+      - name: Preparar copias originales y candidatas aisladas
+        run: |
+          set -euo pipefail
+          mkdir -p build/original build/candidate
+          unzip -q base/Finca_San_Nicolas_Android_1_45.apk -d build/original
+          unzip -q base/Finca_San_Nicolas_Android_1_45.apk -d build/candidate
+          cp candidato/desarrollo/1.46/abastecimiento.js build/candidate/assets/abastecimiento.js
+          cmp build/original/assets/index.html build/candidate/assets/index.html
+          cmp build/original/assets/qr.js build/candidate/assets/qr.js
+          cmp build/original/assets/sw.js build/candidate/assets/sw.js
+          cmp build/original/classes.dex build/candidate/classes.dex
+      - name: Ejecutar suites transaccionales heredadas
+        run: |
+          set -euo pipefail
+          for f in base/desarrollo/1.42/pruebas/*.cjs; do
+            echo "EJECUTANDO $f"
+            node "$f" build/candidate/assets/index.html
+          done
+      - name: Comparar 38 pantallas y tres anchos
+        run: node base/desarrollo/1.45/comparar145.cjs build
+      - name: Guardar evidencia de regresion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-regresion-integral-146
+          path: |
+            evidencia/
+            build/evidencia/
+          if-no-files-found: ignore
+          retention-days: 14
