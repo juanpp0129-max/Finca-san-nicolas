@@ -1,0 +1,25 @@
+name: Recuperar base APK 1.45 para integracion local
+on:
+  push:
+    branches: [candidato-1.46]
+    paths: ['.github/workflows/recuperar-base-apk-145.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verificar y empaquetar APK base
+        run: |
+          set -euo pipefail
+          echo '71ffaa3f7387506051d2c90256c2dac7fc0f09101e9dc3e25dd120074c793377  Finca_San_Nicolas_Android_1_45.apk' | sha256sum -c
+          mkdir -p export
+          cp Finca_San_Nicolas_Android_1_45.apk export/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base-apk-145-verificada
+          path: export/Finca_San_Nicolas_Android_1_45.apk
+          retention-days: 2
