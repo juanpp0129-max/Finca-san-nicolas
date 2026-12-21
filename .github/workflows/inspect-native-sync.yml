@@ -1,0 +1,35 @@
+name: Inspeccionar puente Android
+
+on:
+  push:
+    branches:
+      - codex/drive-sync-investigation
+    paths:
+      - .github/workflows/inspect-native-sync.yml
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Apktool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
+      - name: Recuperar código Android compilado
+        run: |
+          set -euo pipefail
+          apktool d -f Finca_San_Nicolas_Android_1_46_2.apk -o build/apk
+          mkdir -p build/native-inspection
+          cp -R build/apk/smali* build/native-inspection/
+          cp build/apk/AndroidManifest.xml build/native-inspection/
+          find build/native-inspection -type f | sort
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-bridge-inspection
+          path: build/native-inspection/
+          retention-days: 2
