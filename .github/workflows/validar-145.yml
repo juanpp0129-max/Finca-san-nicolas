@@ -57,3 +57,11 @@ jobs:
             evidencia/
             fuente145/
           retention-days: 14
+
+      - name: Exportar APK base verificada para integracion
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-base-145-transferencia
+          path: Finca_San_Nicolas_Android_1_45.apk
+          retention-days: 2
