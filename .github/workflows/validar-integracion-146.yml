@@ -54,7 +54,7 @@ jobs:
             node "$f" build/candidate/assets/index.html
           done
       - name: Comparar 38 pantallas y tres anchos
-        run: node base/desarrollo/1.45/comparar145.cjs build
+        run: node candidato/desarrollo/1.46/comparar_integracion.cjs build
       - name: Guardar evidencia de regresion
         if: always()
         uses: actions/upload-artifact@v4
