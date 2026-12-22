@@ -40,6 +40,11 @@ public final class DriveSync {
         return prefs(context).getBoolean(CONFLICT_KEY, false);
     }
 
+    /** True only after a successful write established a baseline for conflict checks. */
+    public static boolean isInitialized(Context context) {
+        return prefs(context).getString(HASH_KEY, null) != null;
+    }
+
     public static void connect(final Activity activity, final String json) {
         activity.runOnUiThread(new Runnable() {
             @Override public void run() {
@@ -237,16 +242,18 @@ public final class DriveSync {
         @Override public void run() {
             SharedPreferences state = prefs(context);
             try {
-                byte[] current = readBytes(context, uri);
                 String expected = state.getString(HASH_KEY, null);
-                if (expected != null && current == null) {
-                    toast(context, "No se pudo revisar Drive. Verifica la conexión y el permiso; tus datos locales siguen guardados");
-                    return;
-                }
-                if (expected != null && !expected.equals(hash(current))) {
-                    state.edit().putBoolean(CONFLICT_KEY, true).apply();
-                    toast(context, "Drive tiene un cambio pendiente; no lo reemplacé. Revisa la corrección recibida");
-                    return;
+                if (expected != null) {
+                    byte[] current = readBytes(context, uri);
+                    if (current == null) {
+                        toast(context, "No se pudo revisar Drive. Verifica la conexión y el permiso; tus datos locales siguen guardados");
+                        return;
+                    }
+                    if (!expected.equals(hash(current))) {
+                        state.edit().putBoolean(CONFLICT_KEY, true).apply();
+                        toast(context, "Drive tiene un cambio pendiente; no lo reemplacé. Revisa la corrección recibida");
+                        return;
+                    }
                 }
                 byte[] data = json.getBytes(StandardCharsets.UTF_8);
                 try (OutputStream output = context.getContentResolver().openOutputStream(uri, "wt")) {
