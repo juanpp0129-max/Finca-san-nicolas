@@ -39,7 +39,8 @@ jobs:
           test -n "$android_jar" && test -n "$d8" && test -n "$baksmali"
           mkdir -p build/classes build/dex
           javac -source 8 -target 8 -classpath "$android_jar" -d build/classes DriveSync.java
-          "$d8" --release --min-api 23 --lib "$android_jar" --output build/dex build/classes
+          jar cf build/drive-sync-bridge.jar -C build/classes .
+          "$d8" --release --min-api 23 --lib "$android_jar" --output build/dex build/drive-sync-bridge.jar
           java -cp "$baksmali" org.jf.baksmali.Main disassemble build/dex/classes.dex --output build/app/smali_classes2
       - name: Assemble and inspect candidate APK
         run: |
