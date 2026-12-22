@@ -69,9 +69,10 @@ public final class DriveSync {
         }
         Uri uri = result.getData();
         int flags = result.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        if ((flags & Intent.FLAG_GRANT_WRITE_URI_PERMISSION) == 0) {
+        int required = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+        if ((flags & required) != required) {
             pendingData = null;
-            toast(activity, "Drive no concedió permiso para guardar el archivo");
+            toast(activity, "Drive no concedió permiso para leer y guardar el archivo");
             return;
         }
         try {
