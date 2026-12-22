@@ -36,7 +36,7 @@ adb install -r "$new"
 adb shell dumpsys package "$pkg" > "$d/updated-package.txt"
 grep 'versionCode=202612057' "$d/updated-package.txt"
 grep 'versionName=1.48.0' "$d/updated-package.txt"
-for field in firstInstallTime dataDir userId; do
+for field in firstInstallTime dataDir appId; do
   a="$(grep -m1 "$field=" "$d/base-package.txt" | xargs)"
   b="$(grep -m1 "$field=" "$d/updated-package.txt" | xargs)"
   [[ -n "$a" && "$a" == "$b" ]] || { echo "Cambió $field: $a -> $b"; exit 1; }
