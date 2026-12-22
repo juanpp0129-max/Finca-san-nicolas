@@ -1,0 +1,24 @@
+name: Herramientas Android verificables
+on:
+  push:
+    branches: [codex/auditoria-1469-integral]
+    paths: ['.github/workflows/android-tools-1469.yml']
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Locate available Android SDK build tools
+        run: |
+          set -euo pipefail
+          b=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          test -f "$b/lib/apksigner.jar"
+          mkdir -p android-tools
+          cp "$b/lib/apksigner.jar" "$b/zipalign" "$b/aapt" "$b/aapt2" android-tools/
+          sha256sum android-tools/* > android-tools/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-sdk-tools
+          path: android-tools/
+          retention-days: 3
