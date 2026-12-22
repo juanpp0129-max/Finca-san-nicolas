@@ -194,7 +194,11 @@ public final class DriveSync {
             try {
                 byte[] current = readBytes(context, uri);
                 String expected = state.getString(HASH_KEY, null);
-                if (expected != null && (current == null || !expected.equals(hash(current)))) {
+                if (expected != null && current == null) {
+                    toast(context, "No se pudo revisar Drive. Verifica la conexión y el permiso; tus datos locales siguen guardados");
+                    return;
+                }
+                if (expected != null && !expected.equals(hash(current))) {
                     state.edit().putBoolean(CONFLICT_KEY, true).apply();
                     toast(context, "Drive tiene un cambio pendiente; no lo reemplacé. Revisa la corrección recibida");
                     return;
@@ -207,7 +211,6 @@ public final class DriveSync {
                 }
                 state.edit().putString(HASH_KEY, hash(data)).putBoolean(CONFLICT_KEY, false).apply();
             } catch (Exception error) {
-                state.edit().putBoolean(CONFLICT_KEY, true).apply();
                 toast(context, "Drive no pudo actualizar el archivo. Revisa la conexión y el permiso");
             }
         }
