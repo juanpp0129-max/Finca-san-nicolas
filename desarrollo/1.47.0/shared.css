@@ -1,0 +1,20 @@
+/* Shared mobile safety rules; preserve approved palettes and meaningful table scrolling. */
+#view, #view :is(.card,.section-card,.module-card,.record-card,.lot-card,.module-row,.record-line,.summary-metrics,.summary-metrics>div,.f46-control,.f46-status,.inline-edit,form,fieldset,details){min-inline-size:0;max-inline-size:100%}
+#view :is(h1,h2,h3,h4,p,small,summary,label,.module-head,.module-row,.record-line,.alert-detail-row,.lot-details,.f46-status,.f46-control,.meal-row,.stage-title145,.note,.hint,.badge141,.status-warn,.status-ok){overflow-wrap:anywhere;word-break:normal}
+#view :is(.module-row,.record-line,.alert-detail-row,.lot-details,.inventory-line,.result-line,.meal-row,.stage-title145,.f46-status)>*{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+#view .dash-kpi strong,#view .module-tabs button,#view .module-card strong,#view .edit-record,#view .lot-field-edit,#view .btn,#view .f46-actions .btn{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-overflow:clip!important}
+#view :is(.btn,.edit-record,.lot-field-edit,.module-tabs button,.f46-actions button){min-block-size:48px!important;height:auto;max-inline-size:100%;line-height:1.35}
+#view :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+#view :is(.actions,.edit-actions,.f46-actions){min-width:0;flex-wrap:wrap}
+#view .tablewrap{max-width:100%;overflow-x:auto}
+#view .tablewrap :is(th,td){overflow-wrap:anywhere;word-break:normal}
+#view .f46-status:not(.is-on){background:#fff0d7;color:#765318;border:1px solid #e8cf9a}
+#view .f46-status.is-on{background:#e4f0e5;color:#205839;border:1px solid #c9ddcc}
+#view .f46-status>span{font-size:13px;line-height:1.4}
+@media(max-width:380px){#view .dash-kpi strong{font-size:clamp(15px,4.7vw,21px)!important}#view .date144-control .date144{font-size:clamp(11px,3.6vw,15px)!important;white-space:normal}}
+/* Full labels remain readable rather than breaking a long tab into an orphan letter. */
+@media(max-width:480px){#view .module-tabs:has(button:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+#view .module-tabs button{overflow-wrap:normal!important;word-break:normal!important;hyphens:auto}
+#view .summary-metrics b,#view .stage143-metrics b{font-size:clamp(16px,4.5vw,20px)!important;line-height:1.25;overflow-wrap:normal}
+#view .f46-control h4{margin-bottom:4px}
+#view .f46-control .f46-lot-label{display:block;color:#284e37;font-size:14px;font-weight:800;margin-bottom:6px}
