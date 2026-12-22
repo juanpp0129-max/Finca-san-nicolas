@@ -49,9 +49,13 @@ jobs:
           set -euo pipefail
           java -jar build/apktool.jar b build/app -f -o build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk
           test -s build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          aapt="$(find "$sdk/build-tools" -name aapt -type f | sort -V | tail -1)"
+          test -n "$aapt"
+          "$aapt" dump badging build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk > build/badging.txt
+          grep -q "versionCode='202612049'" build/badging.txt
+          grep -q "versionName='1.46.3'" build/badging.txt
           java -jar build/apktool.jar d -f -s build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk -o build/verify
-          grep -q 'android:versionCode="202612049"' build/verify/AndroidManifest.xml
-          grep -q 'android:versionName="1.46.3"' build/verify/AndroidManifest.xml
           grep -q 'Sincronización con Drive' build/verify/assets/index.html
       - uses: actions/upload-artifact@v4
         with:
