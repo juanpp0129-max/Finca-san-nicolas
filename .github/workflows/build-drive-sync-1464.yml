@@ -58,7 +58,7 @@ jobs:
           "$aapt" dump badging build/Finca_San_Nicolas_Android_1_46_4_unsigned.apk > build/badging.txt
           grep -q "versionCode='202612050'" build/badging.txt
           grep -q "versionName='1.46.4'" build/badging.txt
-          java -jar build/apktool.jar d -f -s build/Finca_San_Nicolas_Android_1_46_4_unsigned.apk -o build/verify
+          java -jar build/apktool.jar d -f build/Finca_San_Nicolas_Android_1_46_4_unsigned.apk -o build/verify
           grep -q 'readDriveSyncAsync' build/verify/smali/com/fincasannicolas/avicola/MainActivity\$DeviceActions.smali
           grep -q 'fincaDriveReadResult146' build/verify/assets/index.html
           grep -q 'substitutionAt146(l,Date.now())' build/verify/assets/ui146.js
