@@ -34,4 +34,14 @@ t=once(t,"return packageQuickPanel146('inicio')+packageQuickPanel146('engorde')+
 # Remove misleading legacy instruction from a managed switch; access remains in the guide.
 s=once(s,"available?'Engorde disponible: finalizar sustitución':'Sustitución activa · '+safe(l.name),available?'Abre Alimentación para comenzar a descontar engorde.'",
 "available?'Engorde disponible · '+safe(l.name):'Sustitución activa · '+safe(l.name),available?'Puedes continuar con iniciación o finalizar la sustitución desde Alimentación.'")
+# Label lot-specific controls and avoid overlapping periods on repeated activation.
+t=once(t,'<h4>Iniciación física durante engorde</h4>','<h4>Iniciación física durante engorde</h4><span class="f46-lot-label">${safe(l.name)}</span>')
+t=once(t,"if(on){\n    const startAt=new Date(extensionStart146(l)).toISOString();","if(on){\n    if(old.managed===true&&old.mode==='on'&&periods.some(p=>parseAt146(p.endAt)===null||parseAt146(p.endAt)>Date.now()))return;\n    const startAt=new Date(extensionStart146(l)).toISOString();")
+# Keep each measurement attached to its unit in all layout surfaces, without changing numeric data.
+s=once(s,"parts.push(num(kilos)+' kg');","parts.push(num(kilos)+'\\u00a0kg');")
+s=once(s,"parts.push(num(grams)+' g');","parts.push(num(grams)+'\\u00a0g');")
+# The export checksum namespace is intentionally unchanged for existing backups.
+s=once(s,'<h2>Android 1.46.9</h2>','<h2>Android 1.47.0</h2>')
 h.write_text(s);j.write_text(t)
+sw=out/'assets/sw.js'
+sw.write_text(once(sw.read_text(),"avicola-san-nicolas-v1-46-1-control-continuo","avicola-san-nicolas-v1-47-0-integral"))

@@ -12,3 +12,9 @@
 #view .f46-status.is-on{background:#e4f0e5;color:#205839;border:1px solid #c9ddcc}
 #view .f46-status>span{font-size:13px;line-height:1.4}
 @media(max-width:380px){#view .dash-kpi strong{font-size:clamp(15px,4.7vw,21px)!important}#view .date144-control .date144{font-size:clamp(11px,3.6vw,15px)!important;white-space:normal}}
+/* Full labels remain readable rather than breaking a long tab into an orphan letter. */
+@media(max-width:480px){#view .module-tabs:has(button:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+#view .module-tabs button{overflow-wrap:normal!important;word-break:normal!important;hyphens:auto}
+#view .summary-metrics b,#view .stage143-metrics b{font-size:clamp(16px,4.5vw,20px)!important;line-height:1.25;overflow-wrap:normal}
+#view .f46-control h4{margin-bottom:4px}
+#view .f46-control .f46-lot-label{display:block;color:#284e37;font-size:14px;font-weight:800;margin-bottom:6px}

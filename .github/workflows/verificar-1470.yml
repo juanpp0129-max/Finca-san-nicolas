@@ -1,0 +1,71 @@
+name: Verificación 1.47.0 firmada
+on:
+  push:
+    branches: [codex/auditoria-1469-integral]
+    paths: ['candidato/Finca_San_Nicolas_Android_1_47_0.apk','.github/workflows/verificar-1470.yml']
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify signature, version and unchanged native code
+        run: |
+          set -euo pipefail
+          b=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          apk=candidato/Finca_San_Nicolas_Android_1_47_0.apk
+          echo '368c8e36f7ebded65d02e2ebd6c97731615b852afed11599a40abeb0fd582933  candidato/Finca_San_Nicolas_Android_1_47_0.apk' | sha256sum -c -
+          "$b/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
+          grep -qi '054869c35dc87091d8274f364de19cdfaffd396203c0dd3cf3a82a11f745cb05' signature.txt
+          "$b/zipalign" -c 4 "$apk"
+          "$b/aapt" dump badging "$apk" | tee badging.txt
+          grep -q "name='com.fincasannicolas.avicola' versionCode='202612056' versionName='1.47.0'" badging.txt
+          unzip -q Finca_San_Nicolas_Android_1_46_9.apk -d audit-base
+          unzip -q "$apk" -d audit-signed
+          cmp audit-base/classes.dex audit-signed/classes.dex
+          cmp audit-base/classes2.dex audit-signed/classes2.dex
+          python3 desarrollo/1.46.10/patch.py Finca_San_Nicolas_Android_1_46_9.apk audit-patched
+          diff -qr audit-signed/assets audit-patched/assets
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Recheck all modules of signed APK
+        run: |
+          set -euo pipefail
+          node desarrollo/1.46.10/audit.cjs audit-base/assets evidence/base
+          node desarrollo/1.46.10/audit.cjs audit-signed/assets evidence/candidate
+          python3 desarrollo/1.46.10/compare.py evidence/base/results.json evidence/candidate/results.json | tee evidence/comparison.txt
+          cp signature.txt badging.txt evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-android1470-evidencias
+          path: evidence/
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash desarrollo/1.46.10/android-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-actualizacion-smoke
+          path: android-evidence/
