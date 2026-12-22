@@ -4,9 +4,11 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.OpenableColumns;
 import android.webkit.WebView;
 import android.widget.Toast;
 import org.json.JSONObject;
@@ -25,6 +27,8 @@ public final class DriveSync {
     private static final String CONFLICT_KEY = "external_change";
     private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
     private static volatile String pendingData;
+    private static volatile String pendingReadRequestId;
+    private static volatile WebView pendingReadWeb;
 
     private DriveSync() {}
 
@@ -69,27 +73,58 @@ public final class DriveSync {
     }
 
     public static void onActivityResult(Activity activity, int requestCode, int resultCode, Intent result) {
-        if (requestCode != 3) return;
+        if (requestCode != 3 && requestCode != 4) return;
+        boolean repairing = requestCode == 4;
         if (resultCode != Activity.RESULT_OK || result == null || result.getData() == null) {
-            pendingData = null;
+            if (repairing) finishPendingRead("No se seleccionó el archivo de Drive.");
+            else pendingData = null;
             return;
         }
         Uri uri = result.getData();
+        if (repairing && !"Finca_San_Nicolas_datos.json".equals(displayName(activity, uri))) {
+            finishPendingRead("Selecciona el archivo Finca_San_Nicolas_datos.json.");
+            return;
+        }
         int flags = result.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         int required = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
         if ((flags & required) != required) {
-            pendingData = null;
-            toast(activity, "Drive no concedió permiso para leer y guardar el archivo");
+            if (repairing) finishPendingRead("Drive no concedió permiso para leer y guardar ese archivo.");
+            else {
+                pendingData = null;
+                toast(activity, "Drive no concedió permiso para leer y guardar el archivo");
+            }
             return;
         }
         try {
             activity.getContentResolver().takePersistableUriPermission(uri, flags);
         } catch (RuntimeException error) {
-            pendingData = null;
-            toast(activity, "No se pudo conservar el permiso de Drive; vuelve a conectar");
+            if (repairing) finishPendingRead("Android no pudo conservar el permiso de ese archivo.");
+            else {
+                pendingData = null;
+                toast(activity, "No se pudo conservar el permiso de Drive; vuelve a conectar");
+            }
             return;
         }
+        String previous = prefs(activity).getString(URI_KEY, null);
         prefs(activity).edit().putString(URI_KEY, uri.toString()).apply();
+        if (repairing) {
+            if (previous != null && !previous.equals(uri.toString())) {
+                try {
+                    activity.getContentResolver().releasePersistableUriPermission(Uri.parse(previous),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (RuntimeException ignored) {}
+            }
+            WebView web = pendingReadWeb;
+            String id = pendingReadRequestId;
+            pendingReadWeb = null;
+            pendingReadRequestId = null;
+            try {
+                readAsync(activity, web, id);
+            } catch (RuntimeException error) {
+                deliverReadResult(web, id, "", "Android no pudo volver a leer el archivo seleccionado.");
+            }
+            return;
+        }
         String data = pendingData;
         pendingData = null;
         if (data != null) sync(activity, data);
@@ -143,6 +178,50 @@ public final class DriveSync {
                 deliverReadResult(web, requestId, data, error);
             }
         });
+    }
+
+    /** Reopens the system document picker when the saved Drive URI can no longer be read. */
+    public static void reconnectAndRead(final Activity activity, final WebView web, final String requestId) {
+        activity.runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (pendingReadRequestId != null) {
+                    deliverReadResult(web, requestId, "", "Ya hay una selección de archivo pendiente.");
+                    return;
+                }
+                pendingReadWeb = web;
+                pendingReadRequestId = requestId;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("application/json");
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try {
+                    activity.startActivityForResult(intent, 4);
+                } catch (RuntimeException error) {
+                    finishPendingRead("No se pudo abrir el selector de Drive.");
+                }
+            }
+        });
+    }
+
+    private static String displayName(Context context, Uri uri) {
+        try (Cursor cursor = context.getContentResolver().query(uri,
+                new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+            if (cursor == null || !cursor.moveToFirst()) return null;
+            int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+            return index < 0 ? null : cursor.getString(index);
+        } catch (RuntimeException error) {
+            return null;
+        }
+    }
+
+    private static void finishPendingRead(String error) {
+        WebView web = pendingReadWeb;
+        String id = pendingReadRequestId;
+        pendingReadWeb = null;
+        pendingReadRequestId = null;
+        deliverReadResult(web, id, "", error);
     }
 
     private static void deliverReadResult(final WebView web, final String requestId,
