@@ -1,0 +1,17 @@
+# UI/UX 1.49.0 — Finca San Nicolás
+
+## Resultado buscado, no cosmético
+La granja conserva cada función, dato, cálculo y flujo originalmente aprobado. La presentación ya no usa una única tarjeta blanca para todas las áreas. Cada módulo tiene identidad, encabezado y componentes de contenido propios; la interfaz prioriza acción y estado, no configuración o adornos.
+
+## Sistema y pantallas
+- Identidad cálida de finca (fondo #F2F3EE, texto #202A24). Módulo/acento/tinte: Inicio forest #265443/#E3EEE5; Lotes oliva #53631D/#E9EED3; Alimentación teal #176653/#DCEFE9; Inventario ocre #845318/#F9EDCF; Ventas índigo #405389/#E6EAFB; Clientes violeta #714A78/#F3E6F4; Finanzas petróleo #265F76/#E1EDF3; Ambiente cian #21646E/#DCEFF0; Consumos tierra #824C35/#F5E6D9; Beneficio malva #795064/#F2E6ED; Sanidad azul #2A6689/#DEEDF5; Configuración pizarra #4D5F72/#E5EBF1. Los iconos preexistentes y nombres identifican toda tarjeta, no solo color. Contraste de acento en su tinte 5.22–7.25:1, blanco sobre acento 6.25–8.64:1.
+- Estado separado: neutro gris, correcto verde, atención ámbar, urgente rojo, información azul. Texto y iconos existentes de estado. Un módulo ocre no equivale a advertencia; distinguir mediante ubicación, título/icono, badge o tarjeta semántica.
+- Inicio: alimento y alertas críticas reales visibles; directorio de módulos cerca de prioridades con fondos distintivos e iconos, después herramientas, alertas detalladas y finanzas. No exigir scroll a través de configuraciones o búsquedas para navegar.
+- Inventario: contexto de transición plegable donde aplica; fichas de producto con datos de existencias y disponibilidad destacados, encabezado por producto y foto aprobada preexistente; proyección no confundida con existencia física.
+- Compras: navegación directa, registrar compra prominente, fichas transaccionales con producto, cantidad, fecha, estado, importe y detalle/acciones aprobadas. No repetir aviso de transición en compras.
+- Ventas: actividad/historial, registro y estado sin producto disponible visualmente distintos; no modificar validación ni inventar disponibilidad. Clientes: búsqueda/lista prioritaria, alta plegable, cabecera de nombre/Editar independiente y movimientos desplegables.
+- Finanzas: saldos e importes identificables, atención por deuda no vencida, emergencia solo por regla válida; obligaciones como fichas de cobro. Otros módulos mantienen semántica de sus registros y exposición de controles.
+- Encabezado compacto con Contexto nativo accesible, campos/diálogos coherentes, botones y objetivos de 48x48 en lo posible, fecha/monto y selectores largos íntegros, navegación inferior reajustada a fuentes ampliadas.
+
+## Aceptación visual y funcional
+Comparar 1.48/1.49 con los mismos datos sintéticos en 320/360/412px, secciones base/abiertas, scroll y capturas completas, estados vacío, normal, deuda y crítico. No considerar una captura de cabecera como prueba de rediseño de cuerpos. Medir primera acción/dato de compras, existencia y ventas; clientes listado/búsqueda antes de alta; módulo Inventario/Ventas/Clientes de Inicio con color, icono, datos presentes y ubicación alcanzable. Verificar objetivos 48px en ambos ejes, focus visible, labels, no truncamiento de selecciones, no overflow raíz, palabras/títulos completos y navegación a 100/130/200%. Contexto en reposo máximo ~110px a 360 CSS px salvo título/usuario largos; adaptación vertical legítima para fuente alta. El auditor evalúa cada cuerpo antes de distribuir. No cambiar lógica ni restaurar/copiar bases de finca a partir del ensayo.
