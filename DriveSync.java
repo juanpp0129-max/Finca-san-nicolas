@@ -19,6 +19,8 @@ import java.util.concurrent.Executors;
 public final class DriveSync {
     private static final String PREFS = "finca_drive_sync";
     private static final String URI_KEY = "document_uri";
+    private static final String HASH_KEY = "last_local_hash";
+    private static final String CONFLICT_KEY = "external_change";
     private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
     private static volatile String pendingData;
 
@@ -30,6 +32,10 @@ public final class DriveSync {
 
     public static boolean isConnected(Context context) {
         return prefs(context).getString(URI_KEY, null) != null;
+    }
+
+    public static boolean hasConflict(Context context) {
+        return prefs(context).getBoolean(CONFLICT_KEY, false);
     }
 
     public static void connect(final Activity activity, final String json) {
@@ -91,7 +97,16 @@ public final class DriveSync {
     public static String read(Context context) {
         String saved = prefs(context).getString(URI_KEY, null);
         if (saved == null) return null;
-        try (InputStream input = context.getContentResolver().openInputStream(Uri.parse(saved));
+        try {
+            byte[] bytes = readBytes(context, Uri.parse(saved));
+            return bytes == null ? null : new String(bytes, StandardCharsets.UTF_8);
+        } catch (Exception error) {
+            return null;
+        }
+    }
+
+    private static byte[] readBytes(Context context, Uri uri) throws Exception {
+        try (InputStream input = context.getContentResolver().openInputStream(uri);
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             if (input == null) return null;
             byte[] buffer = new byte[8192];
@@ -102,9 +117,43 @@ public final class DriveSync {
                 if (total > 25 * 1024 * 1024) return null;
                 output.write(buffer, 0, count);
             }
-            return output.toString("UTF-8");
+            return output.toByteArray();
+        }
+    }
+
+    private static String hash(byte[] data) throws Exception {
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(data);
+        StringBuilder result = new StringBuilder(digest.length * 2);
+        for (byte item : digest) {
+            int value = item & 0xFF;
+            result.append(Character.forDigit(value >>> 4, 16));
+            result.append(Character.forDigit(value & 0x0F, 16));
+        }
+        return result.toString();
+    }
+
+    public static void acknowledge(Context context) {
+        String saved = prefs(context).getString(URI_KEY, null);
+        if (saved == null) return;
+        try {
+            byte[] current = readBytes(context, Uri.parse(saved));
+            if (current == null) return;
+            prefs(context).edit().putString(HASH_KEY, hash(current)).putBoolean(CONFLICT_KEY, false).apply();
+        } catch (Exception ignored) {}
+    }
+
+    public static void keepLocal(Context context, String json) {
+        String saved = prefs(context).getString(URI_KEY, null);
+        if (saved == null) return;
+        try {
+            byte[] current = readBytes(context, Uri.parse(saved));
+            SharedPreferences.Editor edit = prefs(context).edit().putBoolean(CONFLICT_KEY, false);
+            if (current == null) edit.remove(HASH_KEY);
+            else edit.putString(HASH_KEY, hash(current));
+            edit.apply();
+            sync(context, json);
         } catch (Exception error) {
-            return null;
+            toast(context, "No se pudo resolver el cambio de Drive; conserva el archivo actual");
         }
     }
 
@@ -116,7 +165,7 @@ public final class DriveSync {
                         Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             } catch (RuntimeException ignored) {}
         }
-        prefs(context).edit().remove(URI_KEY).apply();
+        prefs(context).edit().remove(URI_KEY).remove(HASH_KEY).remove(CONFLICT_KEY).apply();
         toast(context, "Sincronización con Drive desconectada");
     }
 
@@ -140,11 +189,24 @@ public final class DriveSync {
         }
 
         @Override public void run() {
-            try (OutputStream output = context.getContentResolver().openOutputStream(uri, "wt")) {
-                if (output == null) throw new IllegalStateException("No se abrió el archivo");
-                output.write(json.getBytes(StandardCharsets.UTF_8));
-                output.flush();
+            SharedPreferences state = prefs(context);
+            try {
+                byte[] current = readBytes(context, uri);
+                String expected = state.getString(HASH_KEY, null);
+                if (expected != null && (current == null || !expected.equals(hash(current)))) {
+                    state.edit().putBoolean(CONFLICT_KEY, true).apply();
+                    toast(context, "Drive tiene un cambio pendiente; no lo reemplacé. Revisa la corrección recibida");
+                    return;
+                }
+                byte[] data = json.getBytes(StandardCharsets.UTF_8);
+                try (OutputStream output = context.getContentResolver().openOutputStream(uri, "wt")) {
+                    if (output == null) throw new IllegalStateException("No se abrió el archivo");
+                    output.write(data);
+                    output.flush();
+                }
+                state.edit().putString(HASH_KEY, hash(data)).putBoolean(CONFLICT_KEY, false).apply();
             } catch (Exception error) {
+                state.edit().putBoolean(CONFLICT_KEY, true).apply();
                 toast(context, "Drive no pudo actualizar el archivo. Revisa la conexión y el permiso");
             }
         }
