@@ -22,11 +22,13 @@ jobs:
       - name: Install APK and smali tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y apktool libsmali-java
+          sudo apt-get install -y curl libsmali-java
+          mkdir -p build
+          curl -fsSL https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar -o build/apktool.jar
       - name: Decode and patch the published 1.46.2 APK
         run: |
           set -euo pipefail
-          apktool d -f Finca_San_Nicolas_Android_1_46_2.apk -o build/app
+          java -jar build/apktool.jar d -f Finca_San_Nicolas_Android_1_46_2.apk -o build/app
           python3 patch_project.py build/app
       - name: Compile the SAF bridge
         shell: bash
@@ -45,9 +47,9 @@ jobs:
       - name: Assemble and inspect candidate APK
         run: |
           set -euo pipefail
-          apktool b build/app -f -o build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk
+          java -jar build/apktool.jar b build/app -f -o build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk
           test -s build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk
-          apktool d -f -s build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk -o build/verify
+          java -jar build/apktool.jar d -f -s build/Finca_San_Nicolas_Android_1_46_3_unsigned.apk -o build/verify
           grep -q 'android:versionCode="202612049"' build/verify/AndroidManifest.xml
           grep -q 'android:versionName="1.46.3"' build/verify/AndroidManifest.xml
           grep -q 'Sincronización con Drive' build/verify/assets/index.html
