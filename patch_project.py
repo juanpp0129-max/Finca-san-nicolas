@@ -64,6 +64,34 @@ methods = r'''
     return v0
 .end method
 
+.method public hasDriveSyncConflict()Z
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/fincasannicolas/avicola/MainActivity$DeviceActions;->this$0:Lcom/fincasannicolas/avicola/MainActivity;
+    invoke-static {v0}, Lcom/fincasannicolas/avicola/DriveSync;->hasConflict(Landroid/content/Context;)Z
+    move-result v0
+    return v0
+.end method
+
+.method public acknowledgeDriveSync()V
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/fincasannicolas/avicola/MainActivity$DeviceActions;->this$0:Lcom/fincasannicolas/avicola/MainActivity;
+    invoke-static {v0}, Lcom/fincasannicolas/avicola/DriveSync;->acknowledge(Landroid/content/Context;)V
+    return-void
+.end method
+
+.method public keepLocalDriveSync(Ljava/lang/String;)V
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/fincasannicolas/avicola/MainActivity$DeviceActions;->this$0:Lcom/fincasannicolas/avicola/MainActivity;
+    invoke-static {v0, p1}, Lcom/fincasannicolas/avicola/DriveSync;->keepLocal(Landroid/content/Context;Ljava/lang/String;)V
+    return-void
+.end method
+
 .method public disconnectDriveSync()V
     .locals 1
     .annotation runtime Landroid/webkit/JavascriptInterface;
@@ -97,19 +125,20 @@ main.write_text(text, encoding="utf-8")
 text = html.read_text(encoding="utf-8")
 if "function driveSyncCard()" in text:
     raise SystemExit("La sincronización JavaScript ya estaba aplicada")
-text = text.replace("let db,loadError136=false;", "let db,loadError136=false;let driveSyncTimer=null;", 1)
+text = text.replace("let db,loadError136=false;", "let db,loadError136=false;let driveSyncTimer=null,driveSyncApplying=false;", 1)
 old_commit = "localStorage.setItem(KEY,encoded);return true;"
 if text.count(old_commit) != 1:
     raise SystemExit("No se encontró el guardado central de registros")
 text = text.replace(old_commit, "localStorage.setItem(KEY,encoded);queueDriveSync();return true;", 1)
 
 helpers = r'''function driveSyncPayload(){if(loadError136)throw Error('Los registros locales están protegidos y no se pueden sincronizar');const config=fincaCoords();return JSON.stringify({format:'avicola_v3',exportedAt:new Date().toISOString(),data:{...db,...(config.custom?{fincaLocation:{lat:config.lat,lon:config.lon}}:{})}})}
-function queueDriveSync(delay=1200){if(!window.FincaAndroid||typeof FincaAndroid.syncDriveData!=='function'||loadError136)return;clearTimeout(driveSyncTimer);driveSyncTimer=setTimeout(()=>{try{FincaAndroid.syncDriveData(driveSyncPayload())}catch(e){console.error('No se pudo iniciar la sincronización con Drive',e)}},delay)}
+function queueDriveSync(delay=1200){if(!window.FincaAndroid||typeof FincaAndroid.syncDriveData!=='function'||loadError136||driveSyncApplying)return;clearTimeout(driveSyncTimer);driveSyncTimer=setTimeout(()=>{try{FincaAndroid.syncDriveData(driveSyncPayload())}catch(e){console.error('No se pudo iniciar la sincronización con Drive',e)}},delay)}
 function connectDriveSync(){if(!window.FincaAndroid)return alert('La sincronización con Drive está disponible en la aplicación Android');if(loadError136)return alert('La base local está protegida; no se reemplazaron los registros');try{FincaAndroid.connectDriveSync(driveSyncPayload())}catch(e){alert('No se pudo conectar Drive: '+e.message)}}
 function driveSyncConnected(){queueDriveSync(100);render()}
 function disconnectDriveSync(){if(!window.FincaAndroid)return;FincaAndroid.disconnectDriveSync();render()}
-async function applyDriveSync(){if(!window.FincaAndroid||!FincaAndroid.isDriveSyncConnected())return alert('Primero conecta el archivo de Drive');try{const raw=FincaAndroid.readDriveSync();if(!raw)return alert('No se pudo leer el archivo de Drive. Revisa la conexión y el permiso.');const file=new File([raw],'Finca_San_Nicolas_datos.json',{type:'application/json'});await importData({target:{files:[file]}})}catch(e){alert('No se pudo revisar la corrección de Drive: '+e.message)}}
-function driveSyncCard(){if(!window.FincaAndroid||typeof FincaAndroid.isDriveSyncConnected!=='function')return '';const connected=FincaAndroid.isDriveSyncConnected();return `<div class="card section"><h2>Sincronización con Drive</h2><p>${connected?'Conectado. La app actualiza el mismo archivo cuando guarda registros.':'Conecta una vez y elige Google Drive para mantener un solo archivo actualizado.'}</p><div class="actions">${connected?'<button class="btn secondary" type="button" onclick="applyDriveSync()">Revisar corrección recibida</button><button class="btn secondary" type="button" onclick="disconnectDriveSync()">Desconectar</button>':'<button class="btn" type="button" onclick="connectDriveSync()">Conectar Drive</button>'}</div><p class="hint">Se conserva tu base local. La app solo escribe en el archivo que selecciones.</p></div>`}
+async function applyDriveSync(){if(!window.FincaAndroid||!FincaAndroid.isDriveSyncConnected())return alert('Primero conecta el archivo de Drive');const before=localStorage.getItem(KEY);let changed=false;try{const raw=FincaAndroid.readDriveSync();if(!raw)return alert('No se pudo leer el archivo de Drive. Revisa la conexión y el permiso.');const file=new File([raw],'Finca_San_Nicolas_datos.json',{type:'application/json'});driveSyncApplying=true;await importData({target:{files:[file]}});changed=localStorage.getItem(KEY)!==before;if(changed)FincaAndroid.acknowledgeDriveSync()}catch(e){alert('No se pudo revisar la corrección de Drive: '+e.message)}finally{driveSyncApplying=false;if(changed)queueDriveSync(100)}}
+function keepLocalDriveData(){if(!confirm('¿Conservar los registros de este celular y reemplazar el archivo modificado de Drive?'))return;try{FincaAndroid.keepLocalDriveSync(driveSyncPayload());render()}catch(e){alert('No se pudo resolver la sincronización: '+e.message)}}
+function driveSyncCard(){if(!window.FincaAndroid||typeof FincaAndroid.isDriveSyncConnected!=='function')return '';const connected=FincaAndroid.isDriveSyncConnected(),conflict=connected&&FincaAndroid.hasDriveSyncConflict();return `<div class="card section"><h2>Sincronización con Drive</h2><p>${conflict?'Drive tiene cambios pendientes. La app los protegió y no los reemplazó. Revisa la corrección o conserva los registros del celular.':connected?'Conectado. La app actualiza el mismo archivo cuando guarda registros.':'Conecta una vez y elige Google Drive para mantener un solo archivo actualizado.'}</p><div class="actions">${connected?'<button class="btn secondary" type="button" onclick="applyDriveSync()">Revisar corrección recibida</button>'+(conflict?'<button class="btn secondary" type="button" onclick="keepLocalDriveData()">Conservar datos del celular</button>':'')+'<button class="btn secondary" type="button" onclick="disconnectDriveSync()">Desconectar</button>':'<button class="btn" type="button" onclick="connectDriveSync()">Conectar Drive</button>'}</div><p class="hint">Se conserva tu base local. La app solo escribe en el archivo que selecciones.</p></div>`}
 '''
 anchor = "function viewRespaldo(){"
 if text.count(anchor) != 1:
