@@ -1,0 +1,40 @@
+name: Auditoria visual 1.46.9 y candidato aislado
+on:
+  push:
+    branches: [codex/auditoria-1469-integral]
+    paths: ['.github/workflows/auditoria-1469-integral.yml','desarrollo/1.46.10/**']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare exact published base and candidate
+        run: |
+          set -euo pipefail
+          echo '1384b747dabb639ac126ec752efc03cb8dfcc32d75b11537f9672161f9f276fe  Finca_San_Nicolas_Android_1_46_9.apk' | sha256sum -c -
+          mkdir -p audit-base
+          unzip -q Finca_San_Nicolas_Android_1_46_9.apk -d audit-base
+          python3 desarrollo/1.46.10/patch.py Finca_San_Nicolas_Android_1_46_9.apk audit-candidate
+          cmp audit-base/classes.dex audit-candidate/classes.dex
+          cmp audit-base/classes2.dex audit-candidate/classes2.dex
+          node --check audit-candidate/assets/ui146.js
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Render every module and tab in three mobile widths
+        run: |
+          set -euo pipefail
+          node desarrollo/1.46.10/audit.cjs audit-base/assets evidence/base
+          node desarrollo/1.46.10/audit.cjs audit-candidate/assets evidence/candidate
+          python3 desarrollo/1.46.10/compare.py evidence/base/results.json evidence/candidate/results.json | tee evidence/comparison.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finca-1469-auditoria-evidencias
+          path: evidence/
+          retention-days: 14
