@@ -22,6 +22,16 @@ if package_count != 1:
     raise SystemExit("No se reconoció el paquete Android de Finca San Nicolás")
 manifest.write_text(text, encoding="utf-8")
 
+apktool_yml = root / "apktool.yml"
+text = apktool_yml.read_text(encoding="utf-8")
+if "versionInfo:" not in text:
+    raise SystemExit("No se encontró la metadata de versión de Apktool")
+text, code_count = re.subn(r"(?m)^  versionCode:.*$", "  versionCode: '202612049'", text, count=1)
+text, name_count = re.subn(r"(?m)^  versionName:.*$", "  versionName: 1.46.3", text, count=1)
+if code_count != 1 or name_count != 1:
+    raise SystemExit("No se pudieron actualizar los datos de versión de Apktool")
+apktool_yml.write_text(text, encoding="utf-8")
+
 text = actions.read_text(encoding="utf-8")
 if "connectDriveSync(Ljava/lang/String;)V" in text:
     raise SystemExit("El puente Drive ya estaba aplicado")
