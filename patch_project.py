@@ -73,7 +73,7 @@ methods = r'''
     return-void
 .end method
 '''
-text = text.rsplit(".end class", 1)[0] + methods + "\n.end class\n"
+text = text.rstrip() + "\n" + methods + "\n"
 actions.write_text(text, encoding="utf-8")
 
 text = main.read_text(encoding="utf-8")
