@@ -122,7 +122,7 @@ async function uxMetrics(pg){
  const ctx=view.querySelector('.f50-context,.f51-context');
  const act=[...view.querySelectorAll('[data-f51-cta],button[onclick*="goForm"],button[onclick*="openPackage"]')].filter(visible).map(e=>({label:e.textContent.trim(),kind:e.dataset.f51Cta||'',top:Math.round(e.getBoundingClientRect().top),bottom:Math.round(e.getBoundingClientRect().bottom)}));
  const broken=[];
- for(const el of view.querySelectorAll('button,summary,h2,h3,[data-f51-cta],.f50-stat-line')){
+ for(const el of view.querySelectorAll('button,summary,h2,h3,[data-f51-cta],.f50-stat-line,.f50-context .f48-select-value,.f51-section-selector .f48-select-value')){
   if(!visible(el))continue;
   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
   while(n=walker.nextNode()){
@@ -133,7 +133,7 @@ async function uxMetrics(pg){
    }
   }
  }
- const glue=[...view.querySelectorAll('.bird-choice,.record-card,.f50-stat-line,.f50-kpi')].filter(visible).map(e=>e.innerText).filter(t=>/\d{2}\/\d{2}\/\d{4}Costo|\d{2}\/\d{2}\/\d{4}Precio|\d{4}Costo/i.test(t));
+ const glue=[...view.querySelectorAll('.bird-choice,.record-card,.f50-stat-line,.f50-kpi')].filter(visible).map(e=>e.innerText).filter(t=>/\d{2}\/\d{2}\/\d{4}Costo|\d{2}\/\d{2}\/\d{4}Precio|\d{4}Costo|[\p{L}\d]Beneficio:/iu.test(t));
  return {firstHeading:headings[0]?.innerText||null,firstHeadingTop:top===null?null:Math.round(top),fold:Math.round(fold),tabHeight:tabBounds?Math.round(tabBounds.height):null,contextHeight:ctx?Math.round(ctx.getBoundingClientRect().height):null,actions:act,broken:broken.slice(0,30),glue:glue.slice(0,10)};
  });
 }

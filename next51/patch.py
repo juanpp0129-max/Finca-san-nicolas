@@ -153,7 +153,7 @@ edit('consumptionR2',"+f50Link(l.id,'consumos','registro','Registro del lote')",
 edit('consumptionR2',"()=>f50Lots().map(l=>rebuildCaption(l)).join('')+f50Detail('Raciones pendientes y conciliación',viewFeedGaps(),'card')+viewFeedLedger()", "()=>f50Detail('Raciones pendientes y conciliación · finca',f51Scope('global','Registros pendientes de la finca')+viewFeedGaps(),'card')+viewFeedLedger()+f50Lots().map(l=>rebuildCaption(l)).join('')")
 
 # Common stock card presents both products and their existing opening actions. No duplicate action.
-fn('packagePanel',r'''function packagePanel(item,part='all'){
+fn('packagePanel',r'''function packagePanel(item,part='history'){
  const now=Date.now(),rows=db.moves.filter(m=>m.type==='compra'&&m.item===item&&m.packageInfo&&receiptTimestamp(m)<=now&&m.packageInfo.opened.length<m.packageInfo.count).sort((a,b)=>receiptTimestamp(a)-receiptTimestamp(b));
  const pending=db.moves.filter(m=>m.type==='compra'&&m.item===item&&!m.packageInfo&&m.date===date());
  const count=rows.reduce((n,m)=>n+m.packageInfo.count-m.packageInfo.opened.length,0),weights=new Map();
@@ -163,16 +163,18 @@ fn('packagePanel',r'''function packagePanel(item,part='all'){
  const primary='<small>Bultos cerrados: '+safe(detail||'0')+'</small>'+(count?`<button class="btn secondary" type="button" data-f51-cta="open-bag" onclick="openPackage(this)" data-id="${safe(rows[0].id)}"${combined?` data-finish="${safe(combined.id)}"`:""}>${combined?"Abrir bulto e iniciar engorde":"Abrir siguiente bulto"}</button>`:'');
  const history=rows.length||pending.length?`<details><summary>Otros registros de bultos</summary>${rows.map(m=>`<button class="btn secondary" data-id="${safe(m.id)}" onclick="correctHistoricalOpening(this)">Registrar apertura anterior · ${displayDate(m.date)}</button>`).join('')}${pending.map(m=>`<p>Entrada: ${feedWeight(m.qty)}</p><button class="btn secondary" type="button" data-id="${safe(m.id)}" onclick="classifyPackage(this)">Registrar bultos cerrados</button><button class="btn secondary" type="button" data-id="${safe(m.id)}" onclick="classifyOpenedPackage(this)">Registrar apertura anterior</button>`).join('')}</details>`:'';
  return part==='primary'?primary:part==='history'?history:primary+history;
-}''')
+}
+const f51ManualPackagePanel=packagePanel;''')
 fn('f50StockOverview',r'''function f50StockOverview(){
- return '<section class="card f50-overview f50-stock-overview"><h2 class="f49-section-heading">Alimento disponible</h2>'+f51Scope('global','Existencias compartidas · finca')+f51Task([f51Action('Registrar entrada de alimento','f51OpenReceive()','purchase')])+'<div class="f50-kpis">'+['inicio','engorde'].map(item=>'<div class="f50-kpi" data-f50-stock="'+item+'"><small>'+(item==='inicio'?'Iniciación':'Engorde')+' · existencias</small><b class="'+(stock(item)<0?'shortage':'')+'">'+feedWeight(stock(item))+'</b><small>Disponible para raciones: '+gramText(Math.max(0,stockForAuto(item,Date.now())))+'</small>'+packagePanel(item,'primary')+'</div>').join('')+'</div><small>La asignación prevista no es una reserva física.</small></section>';
+ return '<section class="card f50-overview f50-stock-overview"><h2 class="f49-section-heading">Alimento disponible</h2>'+f51Scope('global','Existencias compartidas · finca')+f51Task([f51Action('Registrar entrada de alimento','f51OpenReceive()','purchase')])+'<div class="f50-kpis">'+['inicio','engorde'].map(item=>'<div class="f50-kpi" data-f50-stock="'+item+'"><small>'+(item==='inicio'?'Iniciación':'Engorde')+' · existencias</small><b class="'+(stock(item)<0?'shortage':'')+'">'+feedWeight(stock(item))+'</b><small>Disponible para raciones: '+gramText(Math.max(0,stockForAuto(item,Date.now())))+'</small>'+f51ManualPackagePanel(item,'primary')+'</div>').join('')+'</div><small>La asignación prevista no es una reserva física.</small></section>';
 }''')
-edit('inventoryR2',"packagePanel(item)+stockCountPanel(item)", "packagePanel(item,'history')+stockCountPanel(item)")
-# Plan tab also needs access to historical package actions because its top stock panel is now actionable.
-edit('inventoryR2',"${stockCountPanel(item)}`,'f49-inventory-product", "${stockCountPanel(item)}${packagePanel(item,'history')}`,'f49-inventory-product")
-edit('inventoryR2',"f50Detail('Transición de alimento por lote',transition,'card')", "'<section class=\"f51-task\" aria-label=\"Cambio de alimento disponible\">'+transition+'</section>'")
-
-edit('inventoryR2',"+viewAllocations()+f50Lots().map(l=>f50LotSupply(l,f)).join('')", "+f50Lots().map(l=>f51Scope('lot','Previsión · '+l.name)+productSupply145(l,f)+f50LotSupply(l,f)).join('')+viewAllocations()")
+# ui146.js retains its automatic-opening wrapper. Keep it in collapsed management only,
+# using f51ManualPackagePanel for the compact, ordinary open-bag action.
+edit('inventoryR2',"${stockCountPanel(item)}`,'f49-inventory-product", "${f50Detail('Gestionar existencias y bultos',stockCountPanel(item)+packagePanel(item))}`,'f49-inventory-product")
+# The transition remains accessible without preceding the primary contents of unrelated tabs.
+edit('inventoryR2',"['compras','Compras de alimento',feedPurchases135],['entradas','Entradas y movimientos',()=>duplicateFeedPanel()+viewInventario()],['costos','Costos por lote',viewLotFeedCosts]],(!activeTab||['existencias','plan'].includes(activeTab))?'':transitionPanel)", "['compras','Compras de alimento',()=>feedPurchases135()+transitionPanel],['entradas','Entradas y movimientos',()=>duplicateFeedPanel()+viewInventario()+transitionPanel],['costos','Costos por lote',()=>viewLotFeedCosts()+transitionPanel]])")
+# Keep cross-lot assignment overview directly visible; detailed forecast and provenance on demand.
+edit('inventoryR2',"+viewAllocations()+f50Lots().map(l=>f50LotSupply(l,f)).join('')", "+viewAllocations()+f50Lots().map(l=>f50Detail('Abastecimiento por producto · '+safe(l.name),productSupply145(l,f)+f50LotSupply(l,f),'card')).join('')")
 # Keep purchase record's contextual action visible outside collapsed detail.
 edit('card141','return `<details class="buy141 f49-purchase"', 'return `<div class="f51-purchase"><details class="buy141 f49-purchase"')
 edit('card141'," ${action141('edit','Modificar compra','openEdit(this)','move',m.id)}\n", "")
@@ -200,8 +202,10 @@ edit('financeR2',"sectionR2('Historial de correcciones',journal141())", "section
 fn('saleHistory149',r'''function saleHistory149(){
  return '<div class="f49-sale-history"><section class="card f50-overview"><h2 class="f49-section-heading">Ventas</h2>'+f51Task([f51Action('Nueva venta',"goTab('ventas','nueva')",'sale')])+f51SaleSummary()+'</section><div class="card section f49-sale-ledger"><h2 class="f49-section-heading">Historial de ventas directas</h2>'+f50History('ventas',db.sales.filter(s=>!f50SettledDispatch(s)).slice().reverse().map(s=>f50SaleRecord(s)).join(''))+'</div>'+viewDispatch()+'</div>';
 }''')
-edit('saleNew149',' · Beneficio: ${displayDate(safe(b.date||\'Sin fecha\'))}<small>Costo', '<span class="f51-bird-date">Beneficio: ${displayDate(safe(b.date||\'Sin fecha\'))}</span> <small class="f51-bird-cost">Costo')
+edit('saleNew149',' · Beneficio: ${displayDate(safe(b.date||\'Sin fecha\'))}<small>Costo', ' · <span class="f51-bird-date">Beneficio: ${displayDate(safe(b.date||\'Sin fecha\'))}</span> <small class="f51-bird-cost">Costo')
 edit('saleNew149', "return `<div class=\"f49-sale-new\">${form", "return `<div class=\"f49-sale-new\">${f51Scope(f50Selected()?'lot':'global')}${form")
+# Dispatch records and direct sales are distinct ledger categories, never counted twice.
+edit('f50SaleRecord', r'''data-f50-row data-f50-sale="'+safe(s.id)+'"'+(dispatch?' data-f50-dispatch="'+safe(s.id)+'"':'')+' data-f50-lots=''',r'''data-f50-row '+(dispatch?'data-f50-dispatch':'data-f50-sale')+'="'+safe(s.id)+'" data-f50-lots=''')
 # Explicit operation vs lot portion; weighted cost per libra from same birdProduction values and grams.
 edit('f50SaleRecord',"const ownCost=known", "const totalWeight=bs.reduce((n,b)=>n+grams(b),0),totalCost=known?costs.reduce((a,b)=>a+b,0):0,share=f50Selected()?lotSaleShare(s,f50Selected()):null;\n const ownCost=known")
 edit('f50SaleRecord',"f50Line('Costo de producción del grupo',money(costs.reduce((a,b)=>a+b,0)))", "f50Line('Costo de producción del grupo',money(totalCost))+f50Line('Costo medio por pollo',money(totalCost/bs.length))+f50Line('Costo de producción / libra (ponderado)',totalWeight?money(totalCost*500/totalWeight):'—')")
