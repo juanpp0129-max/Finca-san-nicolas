@@ -55,10 +55,18 @@ async function newContext(browser,url,width,options={}){
 async function render(pg,route,tab){await pg.evaluate(([r,t])=>{
  page=r;activeTab=t;render();window.scrollTo(0,0);
 },[route,tab]);await pg.waitForTimeout(30);}
-async function detailsOpen(pg){await pg.evaluate(()=>{
- for(const d of document.querySelectorAll('#view details'))d.open=true;
- window.scrollTo(0,0);
-});await pg.waitForTimeout(25);}
+async function detailsOpen(pg){
+ // Search is lazy: opening details.find141 runs filter141 on toggle and creates nested purchase details.
+ // Wait for new DOM and continue until all visible details are open. Bound prevents an infinite accordion loop.
+ for(let i=0;i<8;i++){
+  await pg.evaluate(()=>{for(const d of document.querySelectorAll('#view details:not([open])'))d.open=true;});
+  await pg.waitForTimeout(45);
+  const left=await pg.locator('#view details:not([open])').count();
+  if(left===0)break;
+ }
+ await pg.evaluate(()=>window.scrollTo(0,0));
+ await pg.waitForTimeout(30);
+}
 async function auditScreen(pg){
  return pg.evaluate(()=>{
   const view=document.querySelector('#view'),issues=[],targets=[],texts=[],contrast=[],palette=[];
@@ -126,7 +134,55 @@ async function auditScreen(pg){
   const header=document.querySelector('.app-topbar');
   const details=[...view.querySelectorAll('details')];
   const scrollheight=document.scrollingElement.scrollHeight;
-  const dat={height:scrollheight,viewport:window.innerHeight,details:details.length,detailsOpen:details.filter(d=>d.open).length,detailsVisible:details.filter(visible).length,
+  function overlap(a,b){return Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))}
+  function inRect(a,b,eps=2){return a.left>=b.left-eps&&a.right<=b.right+eps&&a.top>=b.top-eps&&a.bottom<=b.bottom+eps}
+  const wordIssues=[],navIssues=[],separationIssues=[];
+  function splitWords(el,output){
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+    while(n=walker.nextNode()){
+      if(!n.parentElement||!visible(n.parentElement))continue;
+      for(const m of n.textContent.matchAll(/[\p{L}\p{N}]{3,}/gu)){
+       const q=document.createRange();q.setStart(n,m.index);q.setEnd(n,m.index+m[0].length);
+       const rects=[...q.getClientRects()].filter(r=>r.width>0.5&&r.height>0.5);
+       const ys=new Set(rects.map(r=>Math.round(r.top/2)));
+       if(ys.size>1)output.push({kind:'word-split',text:m[0],label:el.innerText?.trim(),lines:ys.size});
+      }
+    }
+  }
+  for(const el of view.querySelectorAll('.f49-module-directory .module-head h2,.f49-home-priority .module-head h2')){
+    if(visible(el))splitWords(el,wordIssues);
+  }
+  const nav=document.querySelector('.mobile-bottom');
+  if(nav&&visible(nav)){
+   const nb=nav.getBoundingClientRect();
+   if(nb.left< -2||nb.right>innerWidth+2||nb.bottom>innerHeight+2)navIssues.push({kind:'nav-outside',left:nb.left,right:nb.right,bottom:nb.bottom,viewport:[innerWidth,innerHeight]});
+   const buttons=[...nav.querySelectorAll('button')].filter(visible);
+   if(buttons.length!==5)navIssues.push({kind:'nav-button-count',count:buttons.length});
+   const labels=[];
+   for(const b of buttons){
+    const br=b.getBoundingClientRect(),small=b.querySelector('small'),sym=b.querySelector('.nav-symbol');
+    if(!small||!visible(small)){navIssues.push({kind:'missing-label',key:b.dataset.nav});continue;}
+    const range=document.createRange();range.selectNodeContents(small);
+    const rs=[...range.getClientRects()].filter(r=>r.width>0.5&&r.height>0.5);
+    if(!rs.length){navIssues.push({kind:'label-empty',key:b.dataset.nav});continue;}
+    if(sym&&visible(sym)){const sr=sym.getBoundingClientRect();if(rs.some(r=>overlap(r,sr)>2))navIssues.push({kind:'icon-label-overlap',key:b.dataset.nav});}
+    if(rs.some(r=>!inRect(r,br)))navIssues.push({kind:'label-outside-button',key:b.dataset.nav,button:[br.left,br.top,br.right,br.bottom]});
+    splitWords(small,navIssues);labels.push({key:b.dataset.nav,rects:rs,button:br});
+   }
+   for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+    const a=labels[i],b=labels[j];
+    if(overlap(a.button,b.button)>2||a.rects.some(r=>b.rects.some(s=>overlap(r,s)>2)))navIssues.push({kind:'neighbor-overlap',keys:[a.key,b.key]});
+   }
+  }else navIssues.push({kind:'nav-hidden'});
+  for(const tile of view.querySelectorAll('.f49-module-tile')){
+   if(!visible(tile))continue;const box=tile.getBoundingClientRect(),head=tile.querySelector('.module-head'),body=tile.querySelector('.f49-module-body'),h=head?.getBoundingClientRect(),b=body?.getBoundingClientRect();
+   if(!h||!b){separationIssues.push({kind:'missing-structure',key:tile.dataset.module});continue;}
+   const parts=[...head.children].filter(visible).map(e=>({name:e.tagName,rect:e.getBoundingClientRect()}));
+   if(parts.some(p=>!inRect(p.rect,box))||!inRect(h,box)||!inRect(b,box))separationIssues.push({kind:'tile-content-outside',key:tile.dataset.module});
+   for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++)if(overlap(parts[i].rect,parts[j].rect)>2)separationIssues.push({kind:'tile-head-overlap',key:tile.dataset.module,parts:[parts[i].name,parts[j].name]});
+   if(b.height>0&&b.top-h.bottom<2)separationIssues.push({kind:'tile-head-body-gap',key:tile.dataset.module,gap:Number((b.top-h.bottom).toFixed(1))});
+  }
+  const dat={wordIssues,navIssues,separationIssues,height:scrollheight,viewport:window.innerHeight,details:details.length,detailsOpen:details.filter(d=>d.open).length,detailsVisible:details.filter(visible).length,
    palette,contrastCount:contrast.length,contrast:contrast.slice(0,120),headerHeight:header?Math.round(header.getBoundingClientRect().height):null,visibleControlCount: [...view.querySelectorAll('button,input,select,textarea,summary')].filter(visible).length,
    composition:{directoryTop:top('.f49-module-directory'),priorityTop:top('.f49-home-priority'),alertsTop:top('.f49-home-alerts'),financeTop:top('.f49-home-finance'),firstTileTop:top('.dash-shell .module-card'),firstKpiTop:top('.dash-kpi'),firstH2Top:top('#view h2'),firstFormTop:top('#view form'),firstEditTop:top('#view [onclick*="openEdit"], #view .edit-link'),firstClientTop:top('.record-card,.f49-client-list'),purchaseTop:top('.f49-purchase'),productTop:top('.f49-inventory-product')},
    forms:view.querySelectorAll('form').length,fields:view.querySelectorAll('input,select,textarea').length,formActions,actions:[...new Set(actions)].sort(),rootOverflow,
@@ -197,6 +253,18 @@ async function testVisual(pg){
   const inv=pg.locator('.f49-module-directory [data-module="inventario"]').first();
   if(await inv.count()){await inv.click({timeout:5000});check('inicio-directorio-inventario-navega',await pg.evaluate(()=>page==='inventario'))}
   else check('inicio-directorio-inventario-navega',false);
+ }
+ if(role!=='base'){
+  await render(pg,'inicio','');
+  const finder=pg.locator('#view details.find141').first();const summary=finder.locator(':scope > summary');
+  if(await summary.count()){
+   await summary.click();await finder.locator('.hits141 details').first().waitFor({state:'visible',timeout:4000});
+   const count=await finder.locator('.hits141 details').count(),purchase=finder.locator('.hits141 details').first();
+   await purchase.locator(':scope > summary').click();const opened=await purchase.evaluate(e=>e.open&&e.getBoundingClientRect().height>0);
+   check('buscar-inicio-despliega-ficha-real',count>=7&&opened,{count,opened});
+   await saveShot(pg,'busqueda-inicio-ficha-expandida.png');
+   await summary.click();
+  }else check('buscar-inicio-despliega-ficha-real',false);
  }
  await render(pg,'clientes','');
  const customer=await pg.evaluate(()=>{
@@ -410,6 +478,8 @@ async function testSpecific(pg){
    await render(zpg,route,tab);await zpg.evaluate(z=>document.documentElement.style.zoom=z,zoom);
    const d=await auditScreen(zpg);await saveShot(zpg,'zoom-'+Math.round(zoom*100)+'-'+route+'-'+(tab||'main')+'.png');
    checks.push({name:'zoom-'+zoom+'-'+route+'-'+tab,passed:!d.rootOverflow&&!d.issues.some(x=>x.type.startsWith('clipped')),detail:{rootOverflow:d.rootOverflow,issues:d.issues},diagnostic:zoom===2});
+   check('zoom-nav-'+zoom+'-'+route+'-'+tab,!d.navIssues.length,{issues:d.navIssues});
+   if(route==='inicio')check('zoom-titulo-modulos-'+zoom,!d.wordIssues.length&&!d.separationIssues.length,{words:d.wordIssues,separation:d.separationIssues});
   }
  }
  await zctx.close();
@@ -422,9 +492,16 @@ async function testSpecific(pg){
  await ectx.close();
  if(role!=='base'){
    const {ctx:gctx,pg:gpg}=await newContext(browser,url,360,{gap:true});
-   const g=await gpg.evaluate(()=>{const gaps=feedGaps().filter(x=>x[0]<date());const rail=document.querySelector('.f49-critical-rail');return {pastGaps:gaps.length,rail:rail?.innerText,visible:!!rail?.getBoundingClientRect().height}});
-   check('inicio-aviso-consumo-faltante-visible',g.pastGaps>0&&g.visible&&/consumos anteriores|raciones por revisar/i.test(g.rail||''),g);
-   await saveShot(gpg,'inicio-aviso-racion-faltante.png');await gctx.close();
+   const g=await gpg.evaluate(()=>{const gaps=feedGaps().filter(x=>x[0]<date());const rail=document.querySelector('.f49-critical-rail');const shortage=detailedFeedGaps().filter(x=>x.available<x.g&&x.day<date()).map(x=>({grams:x.g,available:x.available,reason:x.reason}));return {pastGaps:gaps.length,shortage,rail:rail?.innerText,visible:!!rail?.getBoundingClientRect().height}});
+   check('inicio-aviso-consumo-faltante-visible',g.pastGaps>0&&g.shortage.some(x=>x.grams===1070&&x.available===500)&&g.visible&&/consumos anteriores|raciones por revisar/i.test(g.rail||''),g);
+   await saveShot(gpg,'inicio-aviso-racion-faltante.png');
+   const railButton=gpg.locator('.f49-critical-rail button[onclick*="openFeedGaps"]').first();
+   if(await railButton.count()){
+    await railButton.click();await gpg.waitForTimeout(80);
+    check('inicio-aviso-consumo-abre-registros',await gpg.evaluate(()=>page==='consumos'&&activeTab==='registro'&&!!document.querySelector('#feed-gap-section')));
+    await saveShot(gpg,'racion-faltante-registro.png');
+   }else check('inicio-aviso-consumo-abre-registros',false);
+   await gctx.close();
  }
  } finally {
   fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(result,null,2));

@@ -343,7 +343,7 @@ body.f49 #view .f49-inventory-transition {
   border-radius:9px!important;padding:10px!important;margin:0 0 9px!important;font-size:.875rem!important;
 }
 body.f49 #view .f49-inventory-transition :is(b,summary){color:var(--info)!important;font-weight:720}
-body.f49 #view .f49-inventory-transition:not([open]){padding-block:3px!important}
+body.f49 #view details.f49-inventory-transition:not([open]){padding-block:3px!important}
 body.f49 #view .f49-inventory-transition summary{min-height:48px!important}
 body.f49 #view :is(.stage143,.stage-block){background:var(--pale)!important;border:1px solid var(--edge)!important;border-radius:8px!important;box-shadow:none!important}
 body.f49 #view .stage-title145 :is(b,span){color:var(--role,var(--ink))!important}
@@ -445,11 +445,11 @@ body.f49 .mobile-bottom button.current .nav-symbol{background:var(--accent)!impo
 body.f49 .mobile-bottom button.current small{color:var(--accent)!important;font-weight:760!important}
 body.f49 .mobile-bottom button:focus-visible{outline-offset:-3px!important}
 @media(max-width:850px){
-  body.f49 main{padding:0 11px calc(max(103px,7rem) + env(safe-area-inset-bottom,0px))!important}
+  body.f49 main{padding:0 11px calc(max(108px,10.5rem) + env(safe-area-inset-bottom,0px))!important}
   body.f49 main .app-topbar{padding:8px 12px!important;margin:0 -11px 11px!important;border-radius:0 0 12px 12px!important}
   body.f49 #view .tablewrap{max-width:100%!important;overflow-x:auto!important}
   body.f49 #view :is(.inline-edit,.edit-field,textarea,input,select){scroll-margin:12px 0 max(110px,7rem)}
-  body.f49 .mobile-bottom{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.05rem),1fr))!important;padding:5px 3px max(7px,env(safe-area-inset-bottom))!important}
+  body.f49 .mobile-bottom{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.9rem),1fr))!important;padding:5px 3px max(7px,env(safe-area-inset-bottom))!important}
   body.f49 #view .module-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr))!important}
   body.f49 #view .lot-list .lot-card{padding:11px!important}
 }
@@ -519,4 +519,83 @@ body.f49 #view .f49-critical-rail button {
 body.f49 main .app-topbar .f49-page-heading {
   flex:1 1 6.8rem;min-width:min(100%,6.8rem);max-width:100%;
 }
-body.f49 main .app-topbar h1 {overflow-wrap:normal;word-break:normal;hyphens:none}
+body.f49 main .app-topbar h1 {overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
+
+/* Responsive directory composition: compact-count cards share a row, while
+   modules with real multi-record content use a wide row. A short count card
+   is never artificially stretched to the height of a long production list. */
+body.f49 #view .dash-shell .f49-module-directory {
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))!important;
+  align-items:start!important;grid-auto-flow:row!important;gap:8px!important;
+}
+body.f49 #view .dash-shell .f49-module-directory .module-card {
+  align-self:start!important;min-height:0!important;height:auto!important;
+  width:100%!important;padding:11px!important;justify-content:flex-start!important;
+}
+body.f49 #view .f49-module-directory .module-card:is([data-module=inventario],[data-module=lotes],[data-module=ambiente],[data-module=consumos]) {
+  grid-column:1/-1!important;
+}
+body.f49 #view .f49-module-directory .module-card .module-head {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"icon arrow" "name name";gap:4px 7px!important;align-items:start!important;
+}
+body.f49 #view .f49-module-directory .module-card .module-head .f49-module-icon {grid-area:icon;width:34px}
+body.f49 #view .f49-module-directory .module-card .module-head h2 {
+  grid-area:name;width:100%!important;min-width:0!important;
+  word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;
+}
+body.f49 #view .f49-module-directory .module-card .module-head .f49-module-arrow {grid-area:arrow;justify-self:end}
+body.f49 #view .f49-module-directory .module-card:is([data-module=inventario],[data-module=lotes],[data-module=ambiente],[data-module=consumos]) .module-head,
+body.f49 #view .f49-home-priority .module-card .module-head {
+  display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;
+}
+body.f49 #view .f49-module-directory .module-card:is([data-module=inventario],[data-module=lotes],[data-module=ambiente],[data-module=consumos]) .module-head h2,
+body.f49 #view .f49-home-priority .module-card .module-head h2 {
+  flex:1 1 min(100%,8.5rem)!important;min-width:min(100%,8.5rem)!important;width:auto!important;
+}
+body.f49 #view .f49-home-priority .module-card .module-head .f49-module-icon {grid-area:icon}
+body.f49 #view .f49-home-priority .module-card .module-head h2 {grid-area:name;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
+body.f49 #view .f49-home-priority .module-card .module-head .f49-module-arrow {grid-area:arrow}
+/* Entire word is given its own line when its min-content width doesn't fit. */
+body.f49 #view .f49-module-directory .module-card .module-head h2,
+body.f49 #view .f49-home-priority .module-card .module-head h2 {font-size:1rem!important}
+body.f49 #view .f49-module-directory .module-card:is([data-module=inventario],[data-module=ambiente],[data-module=consumos]) .f49-module-body,
+body.f49 #view .f49-module-directory .module-card[data-module=lotes] .f49-module-body {
+  display:block!important;min-width:0;
+}
+body.f49 #view .f49-module-directory .module-card:is([data-module=inventario],[data-module=ambiente],[data-module=consumos]) .f49-module-body>small {display:block!important;margin:3px 0 2px!important}
+body.f49 #view .f49-module-directory .module-card:is([data-module=inventario],[data-module=ambiente],[data-module=consumos]) .f49-module-body>strong {display:block!important;margin:0 0 7px!important;line-height:1.25}
+body.f49 #view .f49-module-directory .module-card[data-module=lotes] .module-row {grid-template-columns:minmax(0,1fr) auto!important}
+
+/* Explicitly separated semantic labels prevent text adjacency under flex,
+   font amplification or line wrapping. */
+body.f49 #view .f49-home-alerts>summary {
+  display:flex!important;flex-wrap:wrap!important;align-items:center;gap:6px 9px!important;
+  list-style:none!important;min-width:0;justify-content:flex-start;
+}
+body.f49 #view .f49-home-alerts>summary::-webkit-details-marker{display:none}
+body.f49 #view .f49-home-alerts>summary::before{content:"▸";flex:none}
+body.f49 #view .f49-home-alerts[open]>summary::before{content:"▾"}
+body.f49 #view .f49-home-alerts>summary>span:first-of-type{flex:1 1 9rem;min-width:0}
+body.f49 #view .f49-home-alerts .f49-alert-count{
+  padding:4px 7px;border-radius:5px;font-size:.75rem!important;line-height:1.35!important;
+  font-weight:690!important;max-width:100%;overflow-wrap:anywhere!important;
+}
+body.f49 #view .f49-guide-heading{display:grid!important;gap:4px!important;min-width:0}
+body.f49 #view .f49-guide-heading>span{min-width:0;font-size:1.125rem!important;line-height:1.3;overflow-wrap:anywhere}
+body.f49 #view .f49-guide-heading>small{display:block!important;color:var(--accent)!important;font-size:.8125rem!important;line-height:1.3;font-weight:630!important}
+body.f49 #view .f49-inventory-transition>div{display:grid!important;gap:3px!important;margin-bottom:8px}
+body.f49 #view .f49-inventory-transition>div>small{display:block!important;color:var(--info)!important}
+body.f49 #view .f49-obligation-total{
+  display:flex!important;flex-wrap:wrap!important;justify-content:space-between;align-items:center;
+  gap:6px 12px!important;border:1px solid var(--role-edge,var(--edge))!important;border-radius:8px!important;padding:10px!important;
+}
+body.f49 #view .f49-obligation-total>small{display:block!important;font-weight:640!important;color:var(--role,var(--ink))!important}
+body.f49 #view .f49-obligation-total>b{display:block!important;font-size:1.125rem!important;color:var(--role,var(--ink))!important;overflow-wrap:anywhere}
+body.f49[data-page=inventario] #view .module-tabs {
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.25rem),1fr))!important;
+}
+body.f49[data-page=inventario] #view .module-tabs button:last-child {grid-column:1/-1}
+body.f49[data-page=inventario] #view .module-tabs button {min-width:0!important;width:100%!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:auto!important}
+body.f49 .mobile-bottom button{overflow:visible!important;min-width:0!important}
+body.f49 .mobile-bottom button small {min-width:0!important;max-width:100%!important;overflow-wrap:normal!important;word-break:normal!important}

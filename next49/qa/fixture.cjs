@@ -60,6 +60,14 @@ function operational(day='2026-12-22',gap=false){
  {id:'QA-PV-2',kind:'cobro',method:'nequi',amount:base.sales[1].total,sale:'QA-V-1',date:'2026-12-21',note:'Venta sintética'}
  );
  base.treatments.push({id:'QA-T1',lot:'B',product:'Producto ficticio QA para comprobar lectura de texto largo',instruction:'Instrucción ficticia de prueba; no usar como receta',dose:1,labelLiters:1,drinkLiters:2,unit:'ml',amount:2,start:'2026-12-20',duration:2,end:'2026-12-21',withdrawalDays:2});
+ // Isolated shortage: the omitted 1.070 kg ration on Dec 19 has only 0.500 kg
+ // available at its timestamp. A later receipt cannot justify retroactive reconstruction.
+ // Valid in both engines; autoFeedToday must leave it pending.
+ if(gap){
+  base.moves.find(m=>m.id==='I').qty=84.7;
+  Object.assign(base.moves.find(m=>m.id==='QA-F1'),{date:'2026-12-19',receivedAt:'2026-12-19T17:30:00Z'});
+  base.payments.find(p=>p.id==='QA-PC').date='2026-12-19';
+ }
  return {base,now};
 }
 module.exports=operational;

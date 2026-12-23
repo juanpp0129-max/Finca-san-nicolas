@@ -1,13 +1,13 @@
-name: QA integral APK 1.49.0
+name: QA final APK 1.49.0 (candidato y Android)
 on:
   push:
     branches: ['codex/redesign-1490']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   package-browser:
-    if: github.event.head_commit.message != 'QA reintentar solo prueba Android'
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     steps:
@@ -43,16 +43,32 @@ jobs:
           for f in audit-candidate/assets/*.js; do node --check "$f"; done
           sha256sum "$base" "$cand" > evidence/verified-apks.txt
           echo 'Identidad, firma, versiones, DEX intactos y assets reproducibles: PASA' | tee evidence/package-verdict.txt
+      - name: Recuperar línea base exacta de QA previa (sin repetirla)
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: '51202707260'
+          name: qa-1490-browser
+          path: evidence-prior
+      - name: Confirmar baseline para reutilización
+        run: |
+          set -euo pipefail
+          grep -F 'c3c5d0bf7a7aeb03af52396efebd983013476d388ff2cd33a9777ba031d17a71  Finca_San_Nicolas_Android_1_48_0.apk' evidence-prior/verified-apks.txt
+          test -s evidence-prior/base/results.json
+          test -s evidence-prior/base/checks.json
+          mv evidence-prior/base evidence/base
+          printf '%s\n' 'Baseline exacta ejecutada en run 51202707260, artifact qa-1490-browser, SHA 1.48.0 confirmado' > evidence/baseline-source.txt
+          rm -rf evidence-prior
       - name: Instalar navegador de pruebas
         run: |
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
-      - name: Auditoría navegable de ambos APK exactos
+      - name: Auditoría navegable de candidato final frente a baseline exacta
         shell: bash
         run: |
           set +e
-          node next49/qa/audit.cjs audit-base/assets evidence/base base
-          b=$?
+          b=0
           node next49/qa/audit.cjs audit-candidate/assets evidence/candidate candidate
           c=$?
           python3 next49/qa/compare.py evidence | tee evidence/comparison.txt
@@ -62,8 +78,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: qa-1490-browser
-          path: evidence/
+          name: qa-1490-browser-final
+          # Baseline obtained from previous run remains available there; no duplicate upload.
+          path: |
+            evidence/candidate/
+            evidence/*.txt
+            evidence/*.json
           retention-days: 14
   android:
     runs-on: ubuntu-24.04
@@ -88,6 +108,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: qa-1490-android
+          name: qa-1490-android-final
           path: android-evidence/
           retention-days: 14

@@ -28,8 +28,10 @@ required=[
  'fixture-operativo-valido','inicio-composicion-medida','inicio-cabecera-compacta-cerrada','inicio-directorio-modulos-diferenciado',
  'inicio-acceso-modulos-cerca-de-racion','inicio-directorio-inventario-navega','clientes-lista-busqueda-antes-alta',
  'compras-sin-aviso-sustitucion-antes-datos','clientes-busqueda-real','editar-objetivo-48','editor-cliente-abre','editar-cancelar-sin-escritura',
- 'venta-preview-calculada','venta-sintetica-registro-calculo','venta-sintetica-persiste-recarga','nuevo-cliente-abre-y-enfoca','inicio-aviso-urgente-cartera-visible','inicio-acceso-form-compra','inicio-acceso-form-gasto-directo','inicio-aviso-consumo-faltante-visible'
+ 'venta-preview-calculada','venta-sintetica-registro-calculo','venta-sintetica-persiste-recarga','nuevo-cliente-abre-y-enfoca','inicio-aviso-urgente-cartera-visible','inicio-acceso-form-compra','inicio-acceso-form-gasto-directo','inicio-aviso-consumo-faltante-visible','inicio-aviso-consumo-abre-registros','buscar-inicio-despliega-ficha-real'
 ]
+required.extend([f'zoom-nav-{z}-{r}-{t}' for z in ('1.3','2') for r,t in [('inicio',''),('guia',''),('inventario','existencias'),('finanzas','obligaciones'),('ventas','nueva'),('clientes','')]])
+required.extend(['zoom-titulo-modulos-1.3','zoom-titulo-modulos-2'])
 for name in required:
     if not any(x['name']==name for x in checks['candidate']['checks']): failures.append('No comprobado: '+name)
 # Baseline and candidate synthetic math snapshots must agree exactly.
@@ -44,6 +46,9 @@ for k in sorted(set(b)&set(c)):
     x,y=b[k],c[k];prefix=' / '.join(map(str,k))
     if signature(x)!=signature(y):
         failures.append(f'{prefix}: diferencias en acción/campos formularios: {list((signature(x)-signature(y)).elements())} -> {list((signature(y)-signature(x)).elements())}')
+    for metric in ['wordIssues','navIssues','separationIssues']:
+        if metric not in y:failures.append(f'{prefix}: no se midió {metric}')
+        elif y[metric]:failures.append(f'{prefix}: {metric}: {y[metric][:5]}')
     if y['rootOverflow']: failures.append(f'{prefix}: desborde raíz {y["rootScrollWidth"]} > {y["clientWidth"]}')
     if y['issueCount']:
         layout.append({'width':k[0], 'route':k[1], 'tab':k[2], 'state':k[3], 'base':x['issueCount'], 'current':y['issueCount'], 'issues':y['issues']})
@@ -102,7 +107,7 @@ comp=[]
 for k,y in sorted(c.items()):
     if k[0]!=360 or k[3]!='normal':continue
     x=b[k]
-    comp.append({'route':k[1],'tab':k[2],'base':x['composition'],'candidate':y['composition'],'heightBefore':x['height'],'heightAfter':y['height'],'palette':y['palette'],'headerBefore':x['headerHeight'],'headerAfter':y['headerHeight']})
+    comp.append({'route':k[1],'tab':k[2],'base':x['composition'],'candidate':y['composition'],'heightBefore':x['height'],'heightAfter':y['height'],'palette':y['palette'],'wordIssues':y['wordIssues'],'navIssues':y['navIssues'],'separationIssues':y['separationIssues'],'headerBefore':x['headerHeight'],'headerAfter':y['headerHeight']})
 print('Composición 360: raíz, jerarquía, tarjetas y colores en composition.json')
 print('\nOBSERVACIONES Y CAMBIOS DE NAVEGACIÓN')
 for n in notes:print('-',n)
