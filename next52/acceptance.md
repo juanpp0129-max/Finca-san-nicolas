@@ -1,0 +1,12 @@
+# Puerta de producto 1.52.0 — Finca San Nicolás
+Base publicada 1.51.0 exacta; SHA-256 a04b2e620b403ceb3646903ff4e888918ee3576e1249bccb35f73b2f083ff1d6. Director de Producto y Auditor Técnico coordina tres equipos funcionales (ocho perfiles), no repite mediciones de la base que ya existen.
+
+## Criterios de aprobación
+- Interfaces interiores diferenciadas de 1.51.0 en composición, navegación y lectura, no solo color. Identidad portada aprobada y semántica de alertas/fondo/estados preservadas. No copiar interfaz de otra plataforma.
+- Centro de control por lote que permita ver estado, etapa, progreso, ración y acciones de registro contextual. No cambiar tablas de alimentación, etapas, cantidades, balances, costos ni reglas de sustitución o préstamo/canje. Conservar accesos anteriores y datos secundarios.
+- Inventario por producto: stock físico, disponibilidad cuando difiere, necesidad/faltante/cobertura de los lotes y entrada/compra/abrir bulto accesibles. No duplicar cantidades ni dar asignación como reserva física.
+- Ventas: distinguir costo del pollo entero y por libra, provisional/final, precio de venta e importe; total visible durante registro sin tapar controles; editar/abonar desde registros. Finanzas: alcance, obligaciones, caja, cartera, registros y filtros acordes. Manejo ambiental: medir vs referencia/objetivo, no inventar sensor ni clima.
+- Acciones de trabajo prioritarias visibles antes del desplazamiento innecesario; objetivo de 1–2 toques desde contexto, comparaciones de pasos equivalentes con la base. No hacer pasar simulación automatizada por entrevista humana. Evitar pérdida de datos o confirmaciones por reducir clics.
+- Todas las 38 rutas y estados vacío/error, nombres largos, fecha completa, cifras y tamaños 320/360/412px y tipografía ampliada. Hacer capturas antes/después de los recorridos representativos y revisar visualmente las métricas; no interpretar 606 checks como experiencia aprobada.
+- Comparar dos respaldos privados a nivel de DB y resultados exactos respecto de 1.51.0 en entorno aislado, y comprobar transacciones sintéticas sin duplicación.
+- Publicar solamente si el binario firmado exacto pasa CI y auditoría visual. Paquete, versión, certificado y datos/identidad Android preservados en prueba de actualización. Proteger clave, datos, respaldos; no subirlos a repo público. No afirmar pruebas del dispositivo físico ni sincronización Drive sin evidencia.

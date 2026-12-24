@@ -1,0 +1,101 @@
+name: QA entrega 1.52.0 (producto, recorridos y Android)
+on:
+  push:
+    branches: ['codex/redesign-1520']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Identidad, firma, reproducibilidad y código nativo
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence audit-base audit-candidate audit-rebuild
+          echo 'a04b2e620b403ceb3646903ff4e888918ee3576e1249bccb35f73b2f083ff1d6  Finca_San_Nicolas_Android_1_51_0.apk' | sha256sum -c -
+          sha256sum -c next52/qa/candidate.sha256
+          base=Finca_San_Nicolas_Android_1_51_0.apk
+          cand=Finca_San_Nicolas_Android_1_52_0.apk
+          sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          for pair in "$base:1.51.0:202612060" "$cand:1.52.0:202612061"; do
+            IFS=: read -r apk ver code <<< "$pair"
+            unzip -tq "$apk"
+            "$sdk/apksigner" verify --verbose --print-certs "$apk" | tee "evidence/sign-${ver}.txt"
+            grep -F 'certificate SHA-256 digest: 054869c35dc87091d8274f364de19cdfaffd396203c0dd3cf3a82a11f745cb05' "evidence/sign-${ver}.txt"
+            "$sdk/aapt" dump badging "$apk" | tee "evidence/package-${ver}.txt"
+            grep -F "package: name='com.fincasannicolas.avicola' versionCode='$code' versionName='$ver'" "evidence/package-${ver}.txt"
+          done
+          unzip -q "$base" -d audit-base
+          unzip -q "$cand" -d audit-candidate
+          diff -u <(cd audit-base && find . -maxdepth 1 -name 'classes*.dex' | sort) <(cd audit-candidate && find . -maxdepth 1 -name 'classes*.dex' | sort)
+          for f in audit-base/classes*.dex; do cmp "$f" "audit-candidate/${f##*/}"; done
+          mkdir -p next51/extracted/assets
+          cp audit-base/assets/index.html next51/extracted/assets/index.html
+          python3 next52/patch.py audit-base/assets/index.html next52/index.html
+          python3 next52/build.py "$base" next52/index.html next52/design.css audit-rebuilt.apk
+          unzip -q audit-rebuilt.apk -d audit-rebuild
+          diff -rq audit-rebuild/assets audit-candidate/assets
+          for f in audit-candidate/assets/*.js; do node --check "$f"; done
+          sha256sum "$base" "$cand" > evidence/verified-apks.txt
+      - name: Recuperar evidencia exacta 1.51.0 (sin repetir baseline)
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: '51467916106'
+          name: qa-1510-browser-final
+          path: evidence-prior
+      - name: Validar evidencia anterior
+        run: |
+          grep -F 'a04b2e620b403ceb3646903ff4e888918ee3576e1249bccb35f73b2f083ff1d6  Finca_San_Nicolas_Android_1_51_0.apk' evidence-prior/verified-apks.txt
+          test -s evidence-prior/candidate/results.json
+          test -s evidence-prior/candidate/checks.json
+      - name: Browser de pruebas
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Auditoría de recorridos y regresión
+        shell: bash
+        run: |
+          set -euo pipefail
+          node next52/qa/gate.cjs audit-base/assets audit-candidate/assets evidence/candidate evidence-prior/candidate/results.json evidence-prior/candidate/checks.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-1520-browser-final
+          path: evidence/
+          retention-days: 14
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Actualización Android 15 desde 1.51.0
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: '-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot-save'
+          disable-animations: true
+          script: bash next52/qa/android-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-1520-android-final
+          path: android-evidence/
+          retention-days: 14

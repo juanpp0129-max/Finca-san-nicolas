@@ -1,0 +1,791 @@
+/* Finca San Nicolás — 1.52 | mobile operations workspace
+   Original visual system, layered above the published 1.51 stylesheet.
+   Scope: interiors and the new explicit home quick actions only.
+   Presentation only: never hide fields, invent readings or alter status semantics.
+*/
+body.f49 {
+  --f52-brand:#205843;
+  --f52-brand-deep:#173e30;
+  --f52-brand-light:#e7f2e9;
+  --f52-paper:#f2f6f3;
+  --f52-ink:#172b23;
+  --f52-muted:#52665b;
+  --f52-rule:#dce6df;
+  --f52-surface:#fff;
+  --f52-soft:#f5f8f5;
+  --f52-radius:18px;
+  --f52-focus:#1c64a9;
+  --f52-elevation:0 2px 9px rgba(23,62,48,.055);
+}
+body.f49:not([data-page=inicio]) {
+  --f51-paper:var(--f52-paper);--f51-ink:var(--f52-ink);
+  --f51-muted:var(--f52-muted);--f51-line:var(--f52-rule);
+  --f51-soft:var(--f52-soft);--f51-surface:var(--f52-surface);
+  --paper:var(--f52-paper);--ink:var(--f52-ink);
+  --muted:var(--f52-muted);--line:var(--f52-rule);
+  --field:#7b9184;
+  background:var(--f52-paper)!important;
+}
+body.f49:not([data-page=inicio]) main{background:var(--f52-paper)!important}
+body.f49:not([data-page=inicio]) #view{
+  container-name:f52-workspace;
+  container-type:inline-size;
+  line-height:1.38;
+}
+/* Preserve existing responsive container rules for 1.51. Also name this
+   workspace for the new components, so zoom is handled by actual space. */
+body.f49:not([data-page=inicio]) #view{container-name:f51-workspace f52-workspace}
+
+/* An app bar, not a nested administrative card. */
+body.f49:not([data-page=inicio]) main .app-topbar {
+  background:transparent!important;
+  color:var(--f52-ink)!important;
+  border:none!important;
+  border-bottom:1px solid var(--f52-rule)!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:1px 0 7px!important;
+  margin:0 0 8px!important;
+  gap:2px 5px!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar .app-greeting{
+  flex:1 1 10rem!important;min-height:48px!important;min-width:0!important;
+  gap:2px!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar .f49-page-heading{
+  flex:1 1 6rem!important;min-width:0!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar h1{
+  font-size:1.34rem!important;color:var(--f52-ink)!important;
+  font-weight:730!important;letter-spacing:-.045em!important;line-height:1.13!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar .sub{
+  color:var(--f52-muted)!important;font-size:.75rem!important;
+  font-weight:470!important;line-height:1.25!important;opacity:1!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar #nav-back{
+  color:var(--f52-brand)!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;border-radius:13px!important;
+  min-height:48px!important;min-width:48px!important;width:48px!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar .profile-button{
+  background:transparent!important;border:0!important;
+  flex:0 0 48px!important;width:48px!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar .profile-avatar{
+  width:34px!important;height:34px!important;
+  border:1px solid var(--f52-rule)!important;background:white!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar .f48-context>summary{
+  color:var(--f52-brand-deep)!important;
+  border:0!important;background:var(--f52-brand-light)!important;
+  border-radius:12px!important;
+  font-size:.75rem!important;font-weight:590!important;padding:8px!important;
+}
+body.f49:not([data-page=inicio]) main .app-topbar .f48-context[open]>summary{
+  background:transparent!important;border:0!important;
+}
+@media(max-width:850px){
+  body.f49:not([data-page=inicio]) main{
+    padding:9px 13px calc(max(104px,10.5rem) + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+@media(max-width:350px){
+  body.f49:not([data-page=inicio]) main{padding-inline:9px!important}
+  body.f49:not([data-page=inicio]) main .app-topbar{gap:2px 3px!important}
+}
+
+/* Context + section: compact labeled controls, no redundant framed cards.
+   Fixed minimum touch area; labels reflow before controls become narrow. */
+body.f49:not([data-page=inicio]) #view :is(.f50-context,label.f51-section-selector){
+  margin:0 0 5px!important;padding:0!important;gap:4px 8px!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f50-context>label,label.f51-section-selector){
+  grid-template-columns:minmax(4.5rem,auto) minmax(0,1fr)!important;
+  font-size:.79rem!important;font-weight:530!important;color:var(--f52-muted)!important;
+  align-items:center!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f50-context,.f51-section-selector) .f48-select-value{
+  border-color:var(--f52-rule)!important;
+  background:var(--f52-surface)!important;
+  border-radius:12px!important;
+  color:var(--f52-ink)!important;font-weight:600!important;
+  padding:9px 30px 9px 11px!important;line-height:1.25!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f50-context,.f51-section-selector) .f48-select-value::after{
+  border-color:var(--f52-brand)!important;
+}
+body.f49:not([data-page=inicio]) #view .module-tabs,
+body.f49:not([data-page=inicio]) #view .module-tabs:has(button:nth-child(5)){
+  background:#e7eee9!important;border:0!important;border-radius:14px!important;
+  padding:4px!important;gap:3px!important;margin:5px 0 10px!important;
+}
+body.f49:not([data-page=inicio]) #view .module-tabs button{
+  color:var(--f52-muted)!important;background:transparent!important;
+  border:0!important;border-radius:10px!important;padding:7px 8px!important;
+  min-height:48px!important;font-weight:570!important;line-height:1.3!important;
+  box-shadow:none!important;
+}
+body.f49:not([data-page=inicio]) #view .module-tabs button:is(.selected,.active,[aria-pressed=true],[aria-selected=true]){
+  color:var(--f52-brand-deep)!important;background:white!important;
+  font-weight:700!important;border:0!important;border-radius:10px!important;
+  box-shadow:0 1px 4px rgba(18,59,41,.10)!important;
+}
+
+/* Typographic scale, results before metadata. */
+body.f49:not([data-page=inicio]) #view :is(h2,h3,h4,h5) {
+  letter-spacing:-.025em!important;
+  font-weight:680!important;line-height:1.22!important;
+}
+body.f49:not([data-page=inicio]) #view h2{
+  font-size:1.23rem!important;margin:0 0 7px!important;
+}
+body.f49:not([data-page=inicio]) #view h3{font-size:1.045rem!important}
+body.f49:not([data-page=inicio]) #view h4{font-size:.96rem!important}
+body.f49:not([data-page=inicio]) #view :is(p,.minor,.note,.compact-note){
+  font-size:.9rem!important;font-weight:430!important;line-height:1.4!important;
+  margin-block:5px!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f51-scope,.f50-record-meta,.lot-identity small,.meal-status){
+  color:var(--f52-muted)!important;font-size:.79rem!important;
+  line-height:1.35!important;font-weight:470!important;
+}
+body.f49:not([data-page=inicio]) #view .f51-scope{margin:3px 0 6px!important}
+body.f49:not([data-page=inicio]) #view :is(.f50-record-meta,.f52-lot-meta,.f52-product-meta){
+  min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+
+/* Use a single surrounding surface per activity. Nested sections become
+   inline content or separated rows, not another rounded container.
+   Critical, warning and other semantic containers keep their style. */
+body.f49:not([data-page=inicio]) #view :is(.card,.f49-section,.section-card,.lot-card,
+ .f49-form-card,.f50-overview,.f48-guide-lot):not(:is(
+ .farm-critical,.f48-state-danger,.f48-state-warn,.f48-state-info,.f48-state-ok,
+ .f49-inventory-transition,.f50-context,.f51-section-selector,.f51-task,.f51-lot-focus,
+ .f50-warning,.f50-danger,.f50-ok,.f50-info)) {
+  background:var(--f52-surface)!important;
+  color:var(--f52-ink)!important;border:0!important;
+  border-radius:var(--f52-radius)!important;
+  box-shadow:var(--f52-elevation)!important;
+  margin:5px 0 12px!important;padding:13px!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.card,.f49-section,.section-card,.lot-card,
+ .f49-form-card,.f50-overview,.f48-guide-lot)
+ :is(.card,.f49-section,.section-card,.f49-form-card,.f50-overview):not(:is(
+ .farm-critical,.f48-state-danger,.f48-state-warn,.f48-state-info,.f48-state-ok,
+ .f49-inventory-transition,.f50-context,.f51-section-selector,.f51-task,.f51-lot-focus,
+ .f50-warning,.f50-danger,.f50-ok,.f50-info)) {
+  background:transparent!important;border:0!important;
+  border-top:1px solid var(--f52-rule)!important;
+  border-radius:0!important;box-shadow:none!important;
+  padding:10px 0 2px!important;margin:7px 0 0!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.card,.f49-section,.section-card,.lot-card,
+ .f49-form-card,.f50-overview,.f48-guide-lot)>:is(h2,.f49-section-heading,.f49-product-heading){
+  background:transparent!important;color:var(--f52-ink)!important;border:0!important;
+  border-radius:0!important;margin:0 0 7px!important;padding:0!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f49-sale-history,.f49-sale-new,.f49-client-list,.lot-list,.f49-records){
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f50-overview,.section,.f49-section){
+  margin-bottom:9px!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f50-context,.f51-section-selector){
+  box-shadow:none!important;border-radius:0!important;
+}
+
+/* New operation-specific components. Their contents come from original
+   calculations and persisted records; no fake metrics or decorative charts. */
+body.f49 #view .f52-eyebrow{
+  color:var(--f52-muted);font-size:.77rem;font-weight:530;
+  line-height:1.3;display:block;margin:0 0 3px;
+}
+body.f49 #view .f52-section-title{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;
+  margin:10px 0 6px;min-width:0;
+}
+body.f49 #view .f52-lot-summary{
+  background:white!important;border:0!important;border-radius:var(--f52-radius)!important;
+  box-shadow:var(--f52-elevation)!important;padding:12px!important;margin:0 0 10px!important;
+  min-width:0;max-width:100%;overflow:visible!important;
+  display:grid;gap:8px;
+}
+body.f49 #view .f52-lot-summary .f52-lot-top{
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 9px;min-width:0;
+}
+body.f49 #view .f52-lot-summary .f52-lot-top>*{
+  min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+body.f49 #view .f52-lot-summary .f52-lot-top :is(h2,h3){
+  margin:0!important;font-size:1.2rem!important;
+  line-height:1.22!important;letter-spacing:-.03em!important;
+}
+body.f49 #view .f52-lot-summary .f52-lot-top img{
+  width:42px!important;height:42px!important;object-fit:cover;border-radius:12px!important;
+}
+body.f49 #view .f52-lot-meta{
+  font-size:.82rem!important;font-weight:480!important;color:var(--f52-muted)!important;
+  line-height:1.35!important;
+}
+body.f49 #view .f52-lot-summary .f52-metrics,
+body.f49 #view .f52-kpis{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.4rem),1fr))!important;
+  gap:7px!important;margin:0!important;padding:0!important;
+}
+body.f49 #view :is(.f52-metrics,.f52-kpis)>*{
+  padding:8px!important;min-width:0!important;max-width:100%!important;
+  background:var(--f52-soft)!important;border:0!important;border-radius:12px!important;
+  box-shadow:none!important;
+  display:grid;gap:2px;align-content:start;
+}
+body.f49 #view :is(.f52-metrics,.f52-kpis) :is(small,label,span){
+  font-size:.78rem!important;color:var(--f52-muted)!important;font-weight:490!important;line-height:1.25!important;
+}
+body.f49 #view :is(.f52-metrics,.f52-kpis) :is(b,strong,.metric){
+  font-size:1.28rem!important;color:var(--f52-ink)!important;
+  font-weight:700!important;line-height:1.15!important;letter-spacing:-.04em!important;
+  font-variant-numeric:tabular-nums;
+}
+body.f49 #view :is(.f52-ration,.f52-hero,.f52-feed-header){
+  display:grid;gap:7px;
+  border:0!important;border-radius:16px!important;
+  padding:13px!important;margin:0!important;
+  background:var(--f52-brand-deep)!important;color:white!important;
+  box-shadow:none!important;min-width:0;max-width:100%;
+}
+body.f49 #view :is(.f52-ration,.f52-hero,.f52-feed-header) :is(h2,h3,h4,b,strong):not(.shortage):not(.farm-critical-value){
+  color:white!important;line-height:1.2!important;
+}
+body.f49 #view :is(.f52-ration,.f52-hero,.f52-feed-header)>:is(small,p,span),
+body.f49 #view :is(.f52-ration-meta,.f52-feed-header) :is(small,p,span):not(.shortage):not(.farm-critical-value){
+  color:#d4e9db!important;font-weight:460!important;font-size:.82rem!important;
+  line-height:1.34!important;margin:0!important;
+}
+body.f49 #view .f52-ration .f52-ration-meta{
+  display:flex;flex-wrap:wrap;align-items:start;gap:5px 10px;
+  min-width:0;max-width:100%;
+}
+body.f49 #view :is(.f52-ration,.f52-hero,.f52-feed-header) .f52-amount,
+body.f49 #view .f52-ration>strong{
+  font-size:1.6rem!important;font-weight:710!important;
+  letter-spacing:-.045em!important;font-variant-numeric:tabular-nums;
+}
+body.f49 #view :is(.f52-ration,.f52-hero,.f52-feed-header) :is(.shortage,.farm-critical-value){
+  color:#fff0ed!important;background:#9b392e!important;border-radius:8px;padding:4px 6px;
+}
+body.f49 #view :is(.f52-ration,.f52-hero,.f52-feed-header) :is(.btn,button):not(.danger):not(.f50-danger){
+  border-color:transparent!important;background:#fff!important;
+  color:var(--f52-brand-deep)!important;box-shadow:none!important;
+}
+body.f49 #view :is(.f52-ration,.f52-hero,.f52-feed-header) :is(.btn.secondary,button.secondary){
+  border-color:#a9d2b6!important;background:transparent!important;color:white!important;
+}
+body.f49 #view .f52-stage-grid{
+  display:grid;gap:0;margin:0!important;padding:0!important;min-width:0;
+  grid-template-columns:minmax(0,1fr);
+}
+body.f49 #view .f52-stage-grid .f50-stage{
+  background:transparent!important;border:0!important;border-top:1px solid var(--f52-rule)!important;
+  border-radius:0!important;padding:10px 0 6px!important;margin:0!important;box-shadow:none!important;
+}
+body.f49 #view .f52-stage-grid .f50-stage:first-child{border-top:0!important;padding-top:3px!important}
+body.f49 #view .f52-stage-grid .f50-stage-head{margin:0 0 4px!important}
+body.f49 #view .f52-stage-grid .f50-stage>small{
+  display:block;color:var(--f52-muted)!important;
+  font-size:.79rem!important;font-weight:430!important;line-height:1.35!important;
+}
+body.f49 #view :is(.f52-stage-grid,.f52-lot-summary) .f50-progress{
+  height:9px!important;min-height:9px!important;background:#dfebe3!important;
+  border:0!important;border-radius:999px!important;margin:7px 0!important;
+  overflow:hidden;
+}
+body.f49 #view :is(.f52-stage-grid,.f52-lot-summary) .f50-progress>span{
+  background:#27744e!important;border-radius:999px!important;
+}
+body.f49 #view :is(.f52-stage-grid,.f52-lot-summary) .f50-stage .f50-kpis{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))!important;
+  gap:4px 9px!important;margin:2px 0!important;
+}
+body.f49 #view :is(.f52-stage-grid,.f52-lot-summary) .f50-stage .f50-kpi:not(:has(.shortage)):not(:is(.f50-danger,.f50-warning,.f50-info,.f50-ok)){
+  background:transparent!important;border:0!important;border-radius:0!important;
+  padding:2px 0!important;
+}
+body.f49 #view :is(.f52-stage-grid,.f52-lot-summary) .f50-kpi:not(:has(.shortage)) :is(b,strong){
+  font-size:1.12rem!important;letter-spacing:-.035em!important;
+}
+body.f49 #view .f52-product-row{
+  display:grid;gap:6px;min-width:0;max-width:100%;
+  background:var(--f52-soft)!important;border:0!important;
+  border-radius:15px!important;padding:12px!important;margin:0 0 8px!important;
+}
+body.f49 #view .f52-product-row>:is(h2,h3,h4,strong,b){margin:0!important}
+body.f49 #view .f52-product-row .f52-amount{
+  font-size:1.65rem!important;line-height:1.18!important;letter-spacing:-.045em!important;
+  font-weight:715!important;color:var(--f52-brand-deep)!important;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere!important;
+}
+body.f49 #view .f52-product-row .f52-product-meta{
+  display:flex;flex-wrap:wrap;gap:4px 9px;align-items:start;
+  font-size:.82rem!important;line-height:1.34!important;color:var(--f52-muted)!important;
+}
+body.f49 #view .f52-product-row .f52-product-meta>*{min-width:0;max-width:100%}
+body.f49 #view :is(.f52-product-actions,.f52-ration-actions,.f52-action-strip,.f52-actions){
+  display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;
+  gap:6px!important;min-width:0;max-width:100%;margin:4px 0!important;
+}
+body.f49 #view :is(.f52-product-actions,.f52-ration-actions,.f52-action-strip,.f52-actions)>:is(button,.btn,a){
+  flex:1 1 max-content!important;width:auto!important;min-width:48px!important;max-width:100%!important;
+  min-height:48px!important;white-space:normal!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+  line-height:1.25!important;padding:9px 10px!important;
+}
+body.f49 #view .f52-home-quick{
+  margin:6px 0 9px!important;
+  padding:8px!important;
+  border-radius:15px!important;
+  background:var(--f52-brand-light)!important;
+  border:1px solid #cde0d3!important;
+}
+body.f49 #view .f52-home-quick h2{
+  font-size:.96rem!important;font-weight:620!important;margin:2px 4px 6px!important;
+}
+body.f49 #view .f52-home-quick :is(.f52-action-strip,.f52-quick-grid){
+  margin:0!important;gap:6px!important;
+}
+body.f49 #view .f52-quick-grid{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.2rem),1fr))!important;gap:6px;
+}
+body.f49 #view .f52-home-quick :is(button,.btn,a){color:var(--f52-brand-deep)!important;background:white!important;border-color:#c7dfce!important}
+body.f49 #view .f52-sale-preview{
+  background:var(--f52-brand-deep)!important;color:#fff!important;
+  border:0!important;border-radius:16px!important;margin:0 0 10px!important;padding:13px!important;
+  display:grid;gap:5px;min-width:0;max-width:100%;
+}
+body.f49 #view .f52-sale-preview :is(h2,h3,h4,b,strong,output):not(.shortage):not(.farm-critical-value){color:#fff!important;line-height:1.2!important}
+body.f49 #view .f52-sale-preview :is(small,label,span,p):not(.shortage){color:#d4e9db!important;font-size:.82rem!important}
+body.f49 #view .f52-sale-preview :is(output,.f52-amount){font-size:1.55rem!important;font-weight:710!important;font-variant-numeric:tabular-nums}
+body.f49 #view .f52-sale-birds{
+  border:0!important;border-radius:12px!important;
+  background:var(--f52-soft)!important;padding:9px!important;margin:5px 0 9px!important;
+}
+body.f49 #view .f52-sale-birds>summary{
+  min-height:48px!important;font-size:.9rem!important;font-weight:620!important;
+  display:flex!important;align-items:center!important;gap:6px;line-height:1.35!important;
+  padding:5px!important;color:var(--f52-brand-deep)!important;
+}
+body.f49 #view .f52-filter-options{
+  border:0!important;border-radius:12px!important;padding:0!important;
+  margin:3px 0 8px!important;background:transparent!important;
+}
+body.f49 #view .f52-filter-options>summary{
+  min-height:48px!important;font-size:.84rem!important;font-weight:580!important;
+  color:var(--f52-brand-deep)!important;padding:7px 2px!important;
+  border-bottom:1px solid var(--f52-rule)!important;
+}
+body.f49 #view .f52-filter-options[open]>summary{margin-bottom:6px!important}
+body.f49 #view .f52-history-title{
+  font-size:1.05rem!important;font-weight:650!important;
+  margin:8px 0!important;
+}
+body.f49 #view .f52-record-value{
+  font-variant-numeric:tabular-nums;font-size:1.15rem!important;letter-spacing:-.025em!important;
+  font-weight:690!important;white-space:normal!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+}
+
+/* Every data value has visual precedence over its supporting labels. 
+   General balances stay visually distinct, never use a green status for a debt. */
+body.f49:not([data-page=inicio]) #view :is(.f50-kpis,.summary-metrics,.stage143-metrics,.lot-card .lot-metrics){
+  gap:5px 8px!important;margin:5px 0 9px!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f50-kpi,.summary-metrics>div,.stage143-metrics>div,.lot-card .lot-metrics>div):not(:is(
+ .f50-danger,.f50-warning,.f50-ok,.f50-info,.farm-critical,.f48-state-danger,.f48-state-warn,.f48-state-info,.f48-state-ok,
+ .tone145-danger,.tone145-soon,.status-warn)):not(:has(.shortage)){
+  padding:6px 3px!important;border:0!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f50-kpi,.summary-metrics>div,.stage143-metrics>div,.lot-card .lot-metrics>div) :is(b,strong,.metric):not(.shortage):not(.farm-critical-value){
+  font-size:1.3rem!important;font-weight:690!important;letter-spacing:-.04em!important;
+  line-height:1.18!important;overflow-wrap:anywhere!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.cash-total145,.lot-cost-main):not(:has(.shortage)):not(:is(.farm-critical,.f48-state-danger,.f48-state-warn)){
+  background:var(--f52-brand-deep)!important;color:white!important;
+  border:0!important;border-radius:15px!important;padding:12px 13px!important;margin:6px 0 10px!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.cash-total145,.lot-cost-main):not(:has(.shortage)):not(:is(.farm-critical,.f48-state-danger,.f48-state-warn)) :is(small,span,label,p){
+  color:#d4e9db!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.cash-total145,.lot-cost-main):not(:has(.shortage)):not(:is(.farm-critical,.f48-state-danger,.f48-state-warn)) :is(b,strong,.metric){
+  color:white!important;font-size:1.65rem!important;letter-spacing:-.05em!important;line-height:1.14!important;
+}
+
+/* Operations and rows: neutral primary action, status color independently
+   represented by the existing text and semantic classes. */
+body.f49:not([data-page=inicio]) #view :is(.btn:not(.secondary):not(.danger),.small-green,.act141.go141,.f52-primary){
+  background:var(--f52-brand)!important;color:white!important;border-color:var(--f52-brand)!important;
+  border-radius:12px!important;box-shadow:none!important;font-weight:620!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.btn.secondary,.edit-record,.lot-field-edit,.act141:not(.go141):not(.del141)){
+  color:var(--f52-brand-deep)!important;background:var(--f52-soft)!important;
+  border-color:var(--f52-rule)!important;border-radius:11px!important;box-shadow:none!important;
+  font-size:.86rem!important;font-weight:570!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.btn,.edit-record,.lot-field-edit,.act141){
+  min-height:48px!important;
+  line-height:1.3!important;max-width:100%!important;
+  padding:8px 11px!important;white-space:normal!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+}
+body.f49:not([data-page=inicio]) #view .f50-list .f50-record:not(:is(.farm-critical,.f48-state-danger,.f48-state-warn)),
+body.f49:not([data-page=inicio]) #view .f52-record:not(:is(.farm-critical,.f48-state-danger,.f48-state-warn)){
+  padding:10px 0!important;margin:0!important;border:0!important;
+  border-bottom:1px solid var(--f52-rule)!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;
+}
+body.f49:not([data-page=inicio]) #view .f50-record-head>b{
+  font-size:.99rem!important;font-weight:650!important;
+}
+body.f49:not([data-page=inicio]) #view .f50-stat-line{
+  padding:4px 0!important;gap:4px 10px!important;
+}
+body.f49:not([data-page=inicio]) #view .f50-stat-line>b{
+  font-size:.99rem!important;font-weight:680!important;line-height:1.3!important;
+}
+body.f49:not([data-page=inicio]) #view .f50-record-actions{margin:4px 0 0!important;gap:5px!important}
+body.f49:not([data-page=inicio]) #view :is(.buy141.f49-purchase,.f51-purchase,.buy141){
+  border:0!important;border-bottom:1px solid var(--f52-rule)!important;
+  margin:0!important;padding:5px 0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body.f49:not([data-page=inicio]) #view .buy141 :is(.f49-purchase-heading,.f49-purchase-meta,.f49-purchase-total){
+  padding:5px 0!important;border:0!important;
+}
+body.f49:not([data-page=inicio]) #view .buy141 .f49-purchase-total b{
+  font-size:1.27rem!important;font-weight:680!important;letter-spacing:-.035em!important
+}
+body.f49:not([data-page=inicio]) #view .buy141 .f49-purchase-expand{
+  border:0!important;border-radius:10px!important;background:var(--f52-brand-light)!important;
+  color:var(--f52-brand-deep)!important;padding:8px 10px!important;
+}
+body.f49:not([data-page=inicio]) #view .bird-choice{
+  border:0!important;border-bottom:1px solid var(--f52-rule)!important;
+  border-radius:0!important;box-shadow:none!important;margin:0!important;
+  background:transparent!important;padding:9px 2px!important;
+}
+body.f49:not([data-page=inicio]) #view .bird-choice:has(input:checked){
+  border-color:#c4dbca!important;border-radius:10px!important;
+  background:var(--f52-brand-light)!important;padding-inline:6px!important;
+}
+body.f49:not([data-page=inicio]) #view .bird-choice :is(small,.f51-bird-cost){
+  border:0!important;padding-top:2px!important;margin:3px 0 0!important;
+}
+body.f49:not([data-page=inicio]) #view details.f50-details:not(:is(.farm-critical,.f48-state-danger,.f48-state-warn,.f49-inventory-transition))>summary{
+  color:var(--f52-brand-deep)!important;font-weight:590!important;
+  padding-top:5px!important;padding-bottom:5px!important;gap:5px!important;
+}
+body.f49:not([data-page=inicio]) #view details.f50-details>summary::after{
+  background:var(--f52-brand-light)!important;color:var(--f52-brand-deep)!important;
+}
+body.f49:not([data-page=inicio]) #view details.f50-details.card:not([open]){
+  border-top:1px solid var(--f52-rule)!important;border-radius:0!important;
+  box-shadow:none!important;padding:0!important;margin:2px 0 4px!important;
+}
+
+/* Forms remain honest, readable, editable, with dates that cannot split
+   into 'DD/MM/AAA A'. Give date controls width instead of clipping their
+   existing WebKit hint. Narrow/zoomed groups use one column. */
+body.f49:not([data-page=inicio]) :is(#view,dialog,.stock-count) :is(label,legend,.edit-field label){
+  color:var(--f52-muted)!important;font-weight:530!important;font-size:.86rem!important;line-height:1.35!important;
+}
+body.f49:not([data-page=inicio]) :is(#view,dialog,.stock-count) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select,.f48-select-value){
+  background:var(--f52-surface)!important;color:var(--f52-ink)!important;
+  border-color:#c3d2c8!important;border-radius:11px!important;
+  box-shadow:none!important;min-height:48px!important;
+}
+body.f49:not([data-page=inicio]) :is(#view,dialog,.stock-count) :is(input,select,textarea):focus{
+  border-color:var(--f52-brand)!important;
+}
+body.f49 #view .f50-filter{
+  gap:5px 8px!important;margin:6px 0 8px!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))!important;
+}
+body.f49 :is(#view,dialog,.stock-count) :is(.f50-filter,.filters141,form,.edit-form,.form-grid,.grid)>label:has(.date144-control){
+  grid-column:1/-1!important;min-width:0!important;max-width:100%!important;
+}
+body.f49 :is(#view,dialog,.stock-count) .date144-control{
+  display:block!important;width:100%!important;min-width:0!important;
+  max-width:100%!important;grid-column:1/-1!important;
+}
+body.f49 :is(#view,dialog,.stock-count) .date144-control input[type=date]{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+}
+body.f49 :is(#view,dialog,.stock-count) .date144-control .date144{
+  font-size:.85rem!important;line-height:1.15!important;
+  font-weight:490!important;white-space:nowrap!important;
+  overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+  right:29px!important;left:9px!important;
+}
+body.f49 #view .f50-filter>label:has(input[type=date]){
+  grid-column:1/-1!important;
+}
+body.f49 #view :is(.f50-filter,.filters141):has(.date144-control){
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))!important;
+}
+
+/* The approved bottom navigation routes and icons persist; active route has
+   restrained contrast without painting each module a different navigation bar. */
+body.f49:not([data-page=inicio]) .mobile-bottom{
+  background:#fff!important;border-top:1px solid var(--f52-rule)!important;
+  box-shadow:0 -3px 12px rgba(23,62,48,.045)!important;
+}
+body.f49:not([data-page=inicio]) .mobile-bottom button{
+  color:var(--f52-muted)!important;min-height:56px!important;
+}
+body.f49:not([data-page=inicio]) .mobile-bottom button.current .nav-symbol{
+  color:#fff!important;background:var(--f52-brand-deep)!important;border-radius:13px!important;
+}
+body.f49:not([data-page=inicio]) .mobile-bottom button.current small{
+  color:var(--f52-brand-deep)!important;font-weight:690!important;
+}
+body.f49 :is(button,input,select,textarea,summary,a[href]):focus-visible{
+  outline:3px solid var(--f52-focus)!important;outline-offset:2px!important;
+}
+body.f49 #view :is(button,input,select,textarea):disabled{
+  background:#e9edea!important;color:#53635a!important;border-color:#bcc9c0!important;opacity:1!important;
+}
+
+/* Preserve established warnings and statuses, including when a summary is
+   reorganized. Do not recolor red debt or shortage as a positive result. */
+body.f49 #view :is(.f52-metrics,.f52-kpis,.f52-product-row,.f52-sale-preview,.f52-hero) :is(.shortage,.farm-critical-value){
+  color:var(--danger)!important;font-weight:700!important;
+}
+body.f49 #view :is(.f52-ration,.f52-hero,.f52-feed-header,.f52-sale-preview) :is(.shortage,.farm-critical-value){
+  color:#fff0eb!important;background:#9b392e!important;border-radius:7px;
+}
+body.f49 #view :is(.f52-metrics,.f52-kpis)>:is(.f50-danger,.farm-critical,.f48-state-danger){
+  color:var(--danger)!important;border:1px solid var(--danger-edge)!important;background:var(--danger-bg)!important;
+}
+body.f49 #view :is(.f52-metrics,.f52-kpis)>:is(.f50-warning,.f48-state-warn){
+  color:var(--warn)!important;border:1px solid var(--warn-edge)!important;background:var(--warn-bg)!important;
+}
+body.f49 #view :is(.f52-metrics,.f52-kpis)>:is(.f50-danger,.farm-critical,.f48-state-danger) :is(b,strong,small,label,span){
+  color:var(--danger)!important;
+}
+body.f49 #view :is(.f52-metrics,.f52-kpis)>:is(.f50-warning,.f48-state-warn) :is(b,strong,small,label,span){
+  color:var(--warn)!important;
+}
+
+/* Responsive, including CSS zoom and actual typography enlargement.
+   Avoid chip/word fragmentation; let the layout flow. */
+@container f52-workspace (max-width:300px){
+  body.f49:not([data-page=inicio]) #view :is(.f50-context>label,label.f51-section-selector){
+    grid-template-columns:minmax(4rem,auto) minmax(0,1fr)!important;gap:4px 6px!important;
+  }
+  body.f49 #view .f52-lot-summary{padding:10px!important}
+  body.f49 #view :is(.f52-ration,.f52-product-row,.f52-sale-preview,.f52-feed-header){padding:11px!important}
+  body.f49 #view :is(.f52-metrics,.f52-kpis)>*{padding:6px!important}
+}
+@container f52-workspace (max-width:250px){
+  body.f49:not([data-page=inicio]) #view :is(.f50-context>label,label.f51-section-selector){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  body.f49 #view :is(.f52-action-strip,.f52-product-actions,.f52-ration-actions,.f52-actions)>:is(button,.btn,a){
+    flex:1 1 100%!important;width:100%!important;
+  }
+  body.f49 #view :is(.f52-ration,.f52-product-row,.f52-sale-preview,.f52-feed-header){padding:8px!important}
+  body.f49 #view :is(.f52-metrics,.f52-kpis,.f52-stage-grid .f50-kpis){
+    grid-template-columns:minmax(0,1fr)!important;gap:4px!important;
+  }
+  body.f49 #view .date144-control .date144{
+    left:6px!important;right:23px!important;font-size:.755rem!important;
+  }
+  body.f49 #view :is(.f50-filter,.filters141){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  body.f49 #view :is(.f52-lot-summary,.f52-product-row,.f52-ration,.f52-sale-preview) :is(h2,h3,h4,button,summary){
+    hyphens:none!important;overflow-wrap:break-word!important;word-break:normal!important;
+  }
+}
+@container f52-workspace (min-width:585px){
+  body.f49 #view .f52-stage-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  }
+  body.f49 #view .f52-stage-grid .f50-stage{border-top:none!important;border-left:1px solid var(--f52-rule)!important;padding:4px 0 4px 12px!important}
+  body.f49 #view .f52-stage-grid .f50-stage:first-child{border:0!important;padding-inline:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.f49 :is(button,details,.mobile-bottom,.app-topbar,.f52-ration,.f52-sale-preview){
+    animation:none!important;transition:none!important;scroll-behavior:auto!important;
+  }
+}
+
+/* 1.52 integration: concrete markup from the operational patch. These
+   selectors intentionally outrank only the earlier generic surface rules. */
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary{
+  display:grid!important;gap:8px!important;
+  border:0!important;border-radius:18px!important;background:white!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .f52-lot-top{
+  margin:0!important;gap:5px 8px!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .f52-lot-top .lot-identity{
+  flex:1 1 8.25rem!important;gap:7px!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .f52-lot-top .lot-identity img{
+  width:42px!important;height:42px!important;border-radius:11px!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .f52-lot-top .lot-identity>div{
+  min-width:0!important;max-width:100%!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .f52-lot-top .lot-identity strong{
+  display:block!important;font-size:1.12rem!important;line-height:1.2!important;
+  letter-spacing:-.025em!important;font-weight:680!important;overflow-wrap:anywhere!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .f52-lot-top .lot-identity small{
+  color:var(--f52-muted)!important;font-size:.8rem!important;font-weight:470!important;
+  margin:3px 0 0!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .lot-metrics.f52-metrics{
+  margin:0!important;gap:5px!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,5.8rem),1fr))!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .lot-metrics.f52-metrics>div{
+  background:var(--f52-soft)!important;border:0!important;border-radius:12px!important;
+  padding:7px 4px!important;text-align:left!important;gap:3px!important;
+  margin:0!important;box-shadow:none!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .lot-metrics.f52-metrics>div small{
+  color:var(--f52-muted)!important;font-size:.77rem!important;line-height:1.25!important;
+  font-weight:510!important;overflow-wrap:normal!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .lot-metrics.f52-metrics>div b{
+  color:var(--f52-ink)!important;font-size:1.15rem!important;font-weight:710!important;
+  letter-spacing:-.035em!important;line-height:1.15!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .lot-progress{
+  margin:1px 0 0!important;min-height:6px!important;height:6px!important;border-radius:999px!important;
+}
+body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .f51-lot-focus{margin:0!important;padding:0!important}
+body.f49 #view .f52-ration .f52-ration-meta{
+  display:grid!important;gap:3px!important;min-width:0;
+}
+body.f49 #view .f52-ration .f52-ration-meta strong{
+  display:block!important;font-size:1.43rem!important;color:#fff!important;
+  letter-spacing:-.04em!important;font-weight:690!important;line-height:1.19!important;
+}
+body.f49 #view .f52-ration .f52-ration-meta small{font-size:.8rem!important}
+body.f49 #view .f52-lot-stock{
+  display:grid!important;gap:2px!important;
+  background:var(--f52-soft)!important;border-radius:12px!important;padding:9px!important;
+}
+body.f49 #view .f52-lot-stock>small{
+  color:var(--f52-muted)!important;font-size:.78rem!important;
+  line-height:1.25!important;
+}
+body.f49 #view .f52-lot-stock>.f50-stat-line{padding:5px 0!important;margin:0!important}
+body.f49:not([data-page=inicio]) #view .f50-stock-overview .f50-kpi.f52-product-row{
+  display:grid!important;gap:4px!important;background:var(--f52-soft)!important;
+  border:0!important;border-radius:13px!important;
+  padding:10px!important;margin:0 0 6px!important;
+}
+body.f49:not([data-page=inicio]) #view .f50-stock-overview .f50-kpi.f52-product-row:has(.shortage){
+  background:var(--danger-bg)!important;border:1px solid var(--danger-edge)!important;
+}
+body.f49 #view .f52-product-row .f52-product-meta{
+  display:grid!important;gap:2px!important;
+}
+body.f49:not([data-page=inicio]) #view .f50-stock-overview .f50-kpi.f52-product-row .f52-amount:not(.shortage){
+  display:block!important;color:var(--f52-brand-deep)!important;
+  font-size:1.58rem!important;line-height:1.15!important;font-weight:710!important;
+}
+body.f49 #view .f52-product-row .f52-product-meta>small{font-size:.8rem!important;line-height:1.3!important}
+body.f49 #view .f52-product-actions{align-content:start!important;margin:0!important}
+body.f49 #view .f52-product-actions>div{width:100%!important;min-width:0!important}
+body.f49 #view .f52-product-actions :is(.record-line,.module-row){
+  padding:2px 0!important;border:0!important;margin:0!important;
+  gap:4px!important;
+}
+body.f49:not([data-page=inicio]) #view .f50-stock-overview .f51-primary-actions{margin:5px 0!important}
+body.f49:not([data-page=inicio]) #view .f50-stock-overview .f52-action-strip{margin:3px 0 6px!important}
+body.f49:not([data-page=inicio]) #view :is(.f52-feed-header.card,.f52-feed-header.f49-section){
+  background:var(--f52-brand-deep)!important;color:white!important;
+  border:0!important;border-radius:16px!important;
+  padding:11px!important;margin:0 0 9px!important;box-shadow:none!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f52-feed-header.card,.f52-feed-header.f49-section)>h2{
+  color:white!important;margin:0 0 4px!important;line-height:1.2!important;
+}
+body.f49:not([data-page=inicio]) #view .f52-feed-header .f51-scope{
+  color:#d4e9db!important;
+}
+body.f49:not([data-page=inicio]) #view .f52-feed-header .f51-primary-actions{margin:2px 0!important}
+body.f49:not([data-page=inicio]) #view :is(.f52-ration,.f52-feed-header,.f52-hero) :is(.btn,button):not(.danger):not(.secondary):not(.f50-danger){
+  background:white!important;color:var(--f52-brand-deep)!important;border-color:transparent!important;
+}
+body.f49:not([data-page=inicio]) #view :is(.f52-ration,.f52-feed-header,.f52-hero) :is(.btn.secondary,button.secondary){
+  color:white!important;background:transparent!important;border:1px solid #a9d2b6!important;
+}
+body.f49:not([data-page=inicio]) #view output.note137.f52-sale-preview{
+  display:block!important;background:var(--f52-brand-deep)!important;
+  color:white!important;font-weight:560!important;font-size:.91rem!important;line-height:1.38!important;
+  border:0!important;border-radius:14px!important;padding:11px!important;
+  white-space:normal!important;overflow-wrap:break-word!important;
+}
+body.f49 #view .f50-filter>.f52-filter-options{
+  grid-column:1/-1!important;width:100%!important;
+}
+body.f49 #view .f52-filter-options>div{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))!important;
+  gap:7px;min-width:0;max-width:100%;
+}
+body.f49 #view .f52-filter-options>div>label:has(.date144-control){
+  grid-column:1/-1!important;
+}
+body.f49 #view .f52-home-quick .f52-action-strip{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr))!important;
+  gap:5px!important;
+}
+body.f49 #view .f52-home-quick .f52-action-strip>button{
+  display:flex!important;align-items:center;justify-content:center;gap:6px;
+  margin:0!important;width:100%!important;min-width:0!important;
+  min-height:48px!important;border-radius:11px!important;line-height:1.24!important;
+  font-weight:620!important;
+}
+body.f49 #view .f52-home-feed{
+  margin:1px 0 6px!important;
+}
+body.f49 #view .f52-home-feed .btn{
+  background:var(--f52-brand)!important;color:#fff!important;border:0!important;border-radius:11px!important;
+}
+@container f52-workspace (min-width:280px){
+  body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .lot-metrics.f52-metrics{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+}
+@container f52-workspace (max-width:250px){
+  body.f49:not([data-page=inicio]) #view .lot-card.f52-lot-summary .lot-metrics.f52-metrics{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  body.f49 #view .f52-ration .f52-ration-meta strong{font-size:1.2rem!important}
+  body.f49:not([data-page=inicio]) #view .f50-stock-overview .f50-kpi.f52-product-row .f52-amount:not(.shortage){
+    font-size:1.3rem!important;
+  }
+}
+
+/* Keep the calculated sale total in view while entering ordinary mobile
+   forms. Do not pin it on a narrow/zoomed space or a short layout viewport:
+   higher magnification gets full normal flow. Offset focused controls so
+   the summary cannot cover the active field when brought into view. */
+@media(min-height:680px){
+  @container f52-workspace (min-width:285px){
+    body.f49[data-page=ventas] #view form[data-action=venta] output.note137.f52-sale-preview{
+      position:sticky!important;top:5px!important;z-index:3!important;
+      align-self:start!important;
+    }
+    body.f49[data-page=ventas] #view form[data-action=venta] :is(input,select,textarea,button,label){
+      scroll-margin-top:7rem;
+    }
+  }
+}
