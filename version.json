@@ -1,16 +1,12 @@
 {
-  "versionCode": 202612063,
-  "versionName": "1.54.0",
-  "sha256": "87e4a85c3bebda43d0c5d767ee0fcd273e2b6455f7ced123e9f5332530ac4318",
-  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_54_0.apk",
+  "versionCode": 202612064,
+  "versionName": "1.55.0",
+  "sha256": "0628a7dc95305eb0c0124f7ba2bac166e000eb1bb5f5391e070c2a16b1e48e3e",
+  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_55_0.apk",
   "notes": [
-    "Una sola hoja de estilos con tokens y letra mínima de 12 px; iconos propios, sin emojis.",
-    "Logo propio del pollo en verde y un solo nombre: Finca San Nicolás.",
-    "Lotes en tres bloques (identidad y aves, alimentación y costos, acciones); la Ficha del lote se arma al abrirla.",
-    "Una sola sustitución de iniciación, sin perder registros anteriores ni la extensión del día 45.",
-    "Bienvenida del primer uso con «Registrar primer lote» y «Restaurar una copia».",
-    "Datos: esquema local 154, aviso si falta espacio, foto ≤150 KB y exportar CSV de ventas, gastos y movimientos.",
-    "Aviso del clima Open-Meteo en Configuración; los enlaces externos no navegan.",
-    "Las novedades de cada versión se muestran al buscar actualización."
+    "La extensión del día 45 cuenta desde el día 46 aunque se encienda más tarde; los días sin ración registrada se muestran como «sin registro».",
+    "El estado, el consumo de la etapa, las proyecciones y el saldo cuentan los días desde el día 46; la iniciación física en engorde sigue sin fecha de fin.",
+    "Los avisos de confirmación salen en la hoja de la app: salir sin guardar, comprar o vender con ajuste de redondeo, importar copia, saldos de apertura, ración con iniciación, duplicados y apertura de bulto.",
+    "La tabla de alimentación, los horarios y los registros anteriores no cambian."
   ]
 }
