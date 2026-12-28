@@ -31,7 +31,7 @@ async function importData(e,verifySource,verified148=false){
   if(candidate.sales.some(s=>!Number.isFinite(s.total)||(s.birds!==undefined&&!Array.isArray(s.birds)))||
      candidate.reservations.some(r=>!Array.isArray(r.birds))||
      candidate.approvedClosings.some(c=>!Array.isArray(c.parts)||c.parts.length!==5||c.parts.some(x=>!Number.isFinite(x))))throw Error('Registros comerciales inválidos');
-  if(verified148&&(!verifySource||initial137!==localStorage.getItem(KEY)))throw Error("La base cambió durante la lectura");txRestoreCheck136(candidate);if(!verified148&&!preview137(candidate))return;
+  if(verified148&&(!verifySource||initial137!==localStorage.getItem(KEY)))throw Error("La base cambió durante la lectura");txRestoreCheck136(candidate);if(!verified148&&!(await preview137(candidate)))return;
   if(typeof verifySource==='function')await verifySource();
   const raw137=JSON.stringify(db);priorUndo137=localStorage.getItem(KEY+"_undo137");
   if(localStorage.getItem(KEY)!==initial137)throw Error('Hubo cambios mientras se leía el archivo. Selecciónalo de nuevo.');

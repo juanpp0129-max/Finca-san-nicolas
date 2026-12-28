@@ -22,8 +22,8 @@ function paymentAmount(value,balance,method){
  const paid=method==='efectivo'&&wanted===pending?Math.max(step,Math.round(wanted/step)*step):wanted;
  return {amount:paid/100,applied:wanted/100,rounding:(paid-wanted)/100};
 }
-function confirmedPayment136(value,balance,method){const p=paymentAmount(value,balance,method);if(p.rounding&&!confirm('Valor aplicado: '+money(p.applied)+' · Efectivo real: '+money(p.amount)+' · Ajuste: '+money(p.rounding)+'. ¿Confirmas?'))throw Error('Pago cancelado; no se registró ningún movimiento.');return p;}
-function confirmedBill136(grams,price,unit,method){const p=billAmount(grams,price,unit,method);if(p.rounding&&!confirm('Valor exacto: '+money(p.exact)+' · Cobro en efectivo: '+money(p.total)+' · Ajuste: '+money(p.rounding)+'. ¿Confirmas?'))throw Error('Venta cancelada; no se registró ningún movimiento.');return p;}
+async function confirmedPayment136(value,balance,method){const p=paymentAmount(value,balance,method);if(p.rounding&&!(await p2Confirmar154('Valor aplicado: '+money(p.applied)+' · Efectivo real: '+money(p.amount)+' · Ajuste: '+money(p.rounding)+'. ¿Confirmas?')))throw Error('Pago cancelado; no se registró ningún movimiento.');return p;}
+async function confirmedBill136(grams,price,unit,method){const p=billAmount(grams,price,unit,method);if(p.rounding&&!(await p2Confirmar154('Valor exacto: '+money(p.exact)+' · Cobro en efectivo: '+money(p.total)+' · Ajuste: '+money(p.rounding)+'. ¿Confirmas?')))throw Error('Venta cancelada; no se registró ningún movimiento.');return p;}
 function billAmount(grams,price,unit,method){
  if(!['credito','efectivo','nequi'].includes(method))throw Error('Medio de pago inválido');
  if(!Number.isSafeInteger(grams)||grams<=0||!Number.isFinite(price)||price<=0)throw Error('Peso o precio de venta inválido');

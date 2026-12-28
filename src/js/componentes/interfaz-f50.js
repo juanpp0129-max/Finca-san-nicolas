@@ -16,9 +16,9 @@ function f51RevealForm(form,control){
  if(control)form.elements.namedItem(control)?.focus({preventScroll:true});
  return true;
 }
-function f51RecordAbono(btn){
+async function f51RecordAbono(btn){
  const key=btn.dataset.key;
- if(!goTab('ventas','cartera'))return;
+ if(!(await goTab('ventas','cartera')))return;
  const f=document.querySelector('form[data-action="abono"]');
  if(!f||!Array.from(f.elements.sale.options).some(o=>o.value===key))return;
  if(f.dataset.dirty==='1'){f.reset();delete f.dataset.dirty;f.querySelectorAll('input[data-cop]').forEach(i=>i.dispatchEvent(new Event('input')))}
@@ -26,8 +26,8 @@ function f51RecordAbono(btn){
  f.elements.sale.dispatchEvent(new Event('change',{bubbles:true}));
  f51RevealForm(f,'amount');
 }
-function f51OpenReceive(){
- if(!goTab('inventario','entradas'))return;
+async function f51OpenReceive(){
+ if(!(await goTab('inventario','entradas')))return;
  f51RevealForm(document.querySelector('form[data-action="compra"]'),'item');
 }
 function f51LotSales(){
@@ -57,8 +57,8 @@ function f50Link(id,route,tab,label){
 }
 
 function f50GoLot(b){navigateRecord(b.dataset.f50Route,b.dataset.f50Tab,b.dataset.f50Lot);}
-function f50SetContext(el){
- if(!leaveEditor()){el.value=f50Selected();return false}
+async function f50SetContext(el){
+ if(!(await leaveEditor())){el.value=f50Selected();try{el._f48Hint&&el._f48Hint()}catch(e){}return false}
  f50ContextLot=el.value;f50Histories={};render();return true;
 }
 

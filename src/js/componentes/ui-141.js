@@ -23,8 +23,8 @@ function notice141(){
  const m=pendingPurchases().find(partial141);if(!m)return '';
  return `<button type="button" class="tip141" onclick="show141(this)" data-key="${safe(m.id)}">${ico141('cash')}<span><b>Revisar pago de alimento</b><small>${safe(title141(m))} · ${displayDate(m.date)}<br>Quedan ${pesos141(purchaseBalance(m))} por justificar</small></span>${ico141('arrow')}</button>`
 }
-function show141(b){
- const key=b.dataset.key;goTab('finanzas','obligaciones');
+async function show141(b){
+ const key=b.dataset.key;await goTab('finanzas','obligaciones');
  const card=[...document.querySelectorAll('.buy141')].find(e=>e.dataset.key===key);
  if(card){card.open=true;card.scrollIntoView({block:'start'})}
 }
@@ -50,8 +50,8 @@ function card141(m){
  ${action141('bin','Anular compra equivocada','void141(this.dataset.key)','move',m.id,'del141')}
  <div class="slot141"></div></div></details><div class="f51-purchase-actions">${action141('edit','Modificar compra','openEdit(this)','move',m.id)}${bal>0?action141('plus','Registrar abono','pay141(this)','move',m.id).replace('<button ','<button data-f51-cta="payment" '): ''}</div></div>`
 }
-function pay141(b){
- const key=b.dataset.key;if(!goTab('finanzas','obligaciones'))return;
+async function pay141(b){
+ const key=b.dataset.key;if(!(await goTab('finanzas','obligaciones')))return;
  const f=document.querySelector('form[data-action="pago-compra"]');
  if(!f||!Array.from(f.elements.purchase.options).some(o=>o.value===key))return;
  if(f.dataset.dirty==='1'){f.reset();delete f.dataset.dirty;f.querySelectorAll('input[data-cop]').forEach(i=>i.dispatchEvent(new Event('input')))}
@@ -72,7 +72,7 @@ function previous141(){
 function finish141(msg){render();toast141(msg)}
 function toast141(msg){const t=document.getElementById('toast141');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(t.timer);t.timer=setTimeout(()=>t.hidden=true,2100)}
 async function complete141(b){
- if(!leaveEditor())return;
+ if(!(await leaveEditor()))return;
  try{
  const p=getEdit('payment',b.dataset.key),m=p&&getEdit('move',p.purchase);
  if(!m||!partial141(m))throw Error('El pago cambió o ya fue corregido.');
@@ -82,7 +82,7 @@ async function complete141(b){
  }catch(e){alert(e.message)}
 }
 async function void141(key){
- if(!leaveEditor())return;
+ if(!(await leaveEditor()))return;
  try{
  const m=getEdit('move',key);if(!m||m.type!=='compra')throw Error('La compra ya no está disponible.');
  const ps=linked141(m),refs=[];
@@ -118,8 +118,8 @@ function journal141(key){
 }
 function history141(b){const slot=b.closest('.buy141').querySelector('.slot141');slot.innerHTML=slot.innerHTML?'':journal141(b.dataset.key);b.innerHTML=ico141('list')+(slot.innerHTML?'Ocultar historial':'Ver historial')}
 function search141(all=true){return `<details class="find141" ontoggle="if(this.open)filter141(this)"><summary>${ico141('search')}${all?'Buscar en la finca':'Buscar compras y pagos'}</summary><div class="filters141"><label>Nombre, producto o valor<input type="search" placeholder="Ej. Engorde" oninput="filter141(this)"></label><label>Fecha del registro<input type="date" onchange="filter141(this)"></label>${page==='inicio'?'<label>Lote de búsqueda<select onchange="filter141(this)"><option value="">Todos</option>'+db.lots.map(l=>'<option value="'+safe(l.id)+'">'+safe(l.name)+'</option>').join('')+'</select></label>':'<input type="hidden" value="'+safe(f50Selected())+'">'+f51Scope(f50Selected()?'lot':'global',f50Selected()?'Búsqueda del lote consultado':'Búsqueda general de la finca')}<label>Estado<select onchange="filter141(this)"><option value="">${all?'Todos los registros':'Todas las compras'}</option><option value="due">Compras pendientes</option><option value="ok">Compras pagadas</option></select></label></div><div class="hits141"></div></details>`}
-function filter141(t){
- const d=t.closest('details');if(d.querySelector('.edit-form[data-dirty="1"]')&&!leaveEditor())return;const [q,day,l,s]=d.querySelectorAll('.filters141 input,.filters141 select'),norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),hits=[];
+async function filter141(t){
+ const d=t.closest('details');if(d.querySelector('.edit-form[data-dirty="1"]')&&!(await leaveEditor()))return;const [q,day,l,s]=d.querySelectorAll('.filters141 input,.filters141 select'),norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),hits=[];
  for(const [group,label] of Object.entries({moves:'Movimiento',payments:'Pago',sales:'Venta',clients:'Cliente',lots:'Lote',treatments:'Tratamiento',birds:'Beneficio',reservations:'Reserva'})){
  for(const r of [...(db[group]||[])].reverse()){
  const buy=group==='moves'&&r.type==='compra',m=buy?r:db.moves.find(x=>x.id===r.purchase),dt=r.date||r.arrival||r.arrivalDate||r.start;

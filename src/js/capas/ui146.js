@@ -55,8 +55,8 @@
   return stage==='engorde'&&substitutionAt146(l,at)?'inicio':stage;
  };
 
- function commit146(mutator,message){
-  if(!leaveEditor())return false;
+ async function commit146(mutator,message){
+  if(!(await leaveEditor()))return false;
   const before=structuredClone(db),raw=localStorage.getItem(KEY);
   try{mutator();txCommit136();render();if(message)toast141(message);return true;}
   catch(e){db=before;if(raw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,raw);alert(e.message);return false;}
@@ -66,10 +66,10 @@
   const scheduled=age<22?slotAt(l,futureDay,22,0):now;
   return Number.isFinite(scheduled)&&scheduled>0?scheduled:now;
  }
- function setExtra146(lid,on){
+ async function setExtra146(lid,on){
   const l=lot(lid);
   if(!l||!alive(l))return alert('El lote no tiene aves vivas.');
-  commit146(()=>{
+  return commit146(()=>{
    const c=writableControls146();
    const old=lotControl146(lid)||{};
    const periods=controlPeriods146(old).map(p=>({...p}));
@@ -88,7 +88,7 @@
   },on?'Iniciación física activada hasta que la desactives':'Engorde físico activado para las próximas raciones');
  }
  window.f46SetExtra=setExtra146;
- setSubstitution=function(lid,on){
+ setSubstitution=async function(lid,on){
   if(lotControl146(lid)?.managed===true)return setExtra146(lid,on);
   return oldSetSubstitution146(lid,on);
  };
@@ -105,18 +105,18 @@
   (db.correctionLog??=[]).push({kind:'package-open-automatic-146',at,purchase:m.id,openedAt:at,product:item});
   return true;
  }
- function toggleAutoPackage146(item,on,openNow=false){
+ async function toggleAutoPackage146(item,on,openNow=false){
   const label=feedName(item);
-  const ok=commit146(()=>{
+  const ok=await commit146(()=>{
    const c=writableControls146();
    c.packages[item]={...(packageControl146(item)||{}),autoOpen:!!on,activatedAt:on?new Date().toISOString():undefined,source:'control-1.46'};
    if(on&&openNow)openNextPackageRecord146(item);
   },on?(openNow?'Apertura automática activada · revisa el bulto abierto':'Apertura automática activada'):'Apertura automática desactivada');
   if(ok&&on&&openNow&&!nextClosedPackage146(item))toast141(label+' · no quedan bultos cerrados clasificados');
  }
- function openNextPackage146(item){
+ async function openNextPackage146(item){
   const c=packageControl146(item);
-  const ok=commit146(()=>{
+  const ok=await commit146(()=>{
    const controls=writableControls146();
    controls.packages[item]={...(c||{}),autoOpen:true,activatedAt:(c?.activatedAt||new Date().toISOString()),source:'control-1.46'};
    if(!openNextPackageRecord146(item))throw Error('No hay un bulto cerrado clasificado disponible. El consumo automático seguirá usando las existencias generales.');

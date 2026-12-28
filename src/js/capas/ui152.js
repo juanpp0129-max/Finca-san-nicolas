@@ -34,10 +34,40 @@ function after45DayCovered(l,day){
 function after45ActiveToday(l){
  return !!l&&alive(l)>0&&days(l.birth)>45&&after45CoversSlot(l,Date.now());
 }
+/* 1.55: el período abierto arranca el día 46 del lote aunque se encienda después.
+   Los días sin ración registrada se cuentan (consumo, proyección y saldo) pero no
+   se inventan registros: solo se registra automáticamente desde el día en que se
+   encendió la extensión. */
+function after45PeriodActivatedDay(p){
+ const a=Date.parse(p?.activatedAt);
+ if(Number.isFinite(a))return bogotaClock(new Date(a)).day;
+ const s=Date.parse(p?.startAt);
+ return Number.isFinite(s)?bogotaClock(new Date(s)).day:'';
+}
+function after45AutoCovers(l,at){
+ if(!after45CoversSlot(l,at))return false;
+ const day=bogotaClock(new Date(at)).day;
+ return after45Records(l).some(p=>{
+  const s=Date.parse(p?.startAt),e=p?.endAt?Date.parse(p.endAt):Infinity;
+  if(!(Number.isFinite(s)&&at>=s&&at<e))return false;
+  return day>=after45PeriodActivatedDay(p);
+ });
+}
+function after45SinRegistroAun(l,at){
+ return after45CoversSlot(l,at)&&!after45AutoCovers(l,at);
+}
+function after45CountStart(l){return dayAt(l,46);}
 function after45MaxAge(l){
  const rows=after45Records(l);
  if(!rows.length)return 45;
- return Math.max(45,days(l.birth)+(after45Open(l)?1:0));
+ const today=days(l.birth);let last=45;
+ for(const p of rows){
+  const s=Date.parse(p?.startAt);if(!Number.isFinite(s))continue;
+  const sd=ageOn(l,bogotaClock(new Date(s)).day);if(Number.isInteger(sd))last=Math.max(last,sd);
+  if(p?.endAt){const e=Date.parse(p.endAt);if(Number.isFinite(e)){const ed=ageOn(l,bogotaClock(new Date(e)).day);if(Number.isInteger(ed))last=Math.max(last,ed);}}
+  else last=Math.max(last,today+1);
+ }
+ return Math.min(Math.max(45,last),Math.max(45,today+1));
 }
 function after45ValidSlot(l,day,d,slotHour){
  if(!l)return false;
@@ -60,12 +90,13 @@ function after45ValidSlot(l,day,d,slotHour){
    ?(active?'ACTIVA · '+feed(45)+' g por ave al día · 2 comidas ('+timeLabel(6)+' y '+timeLabel(17)+')':'Activada · empieza '+displayDate(dayAt(l,46)))
    :'Desactivada · sin ración programada después del día 45';
   const physical=sub?'Iniciación (sustitución activa)':'Engorde';
-  return `<div class="f45-ext${isOn?' is-on':''}" data-f45-ext data-lot="${safe(l.id)}"><h4>Seguir después del día 45</h4><span class="f45-lot-label">${safe(l.name)} · Día ${d}</span><p class="minor">Cada día extra usa la misma ración del día 45: <b>${feed(45)} g por ave al día</b>, en dos comidas (${timeLabel(6)} y ${timeLabel(17)}), y se descuenta del inventario día tras día. La tabla y los horarios no cambian. Se mantiene hasta que la apagues o beneficies el lote.</p><div class="f45-status ${isOn?'is-on':''}"><b>${status}</b>${isOn?`<span>Producto físico descontado: ${physical}</span>`:''}</div><div class="actions f45-actions"><button type="button" class="btn ${isOn?'secondary':''}" onclick="f45ToggleExtension(this.closest('[data-f45-ext]').dataset.lot,${!isOn})">${isOn?'Detener extensión':'Seguir con la ración del día 45'}</button></div></div>`;
+  const desde=isOn&&active?`<small class="f45-desde" data-f45-desde>Cuenta desde el día 46 (${displayDate(dayAt(l,46))}). Los días sin ración registrada se muestran como «sin registro».</small>`:'';
+  return `<div class="f45-ext${isOn?' is-on':''}" data-f45-ext data-lot="${safe(l.id)}"><h4>Seguir después del día 45</h4><span class="f45-lot-label">${safe(l.name)} · Día ${d}</span><p class="minor">Cada día extra usa la misma ración del día 45: <b>${feed(45)} g por ave al día</b>, en dos comidas (${timeLabel(6)} y ${timeLabel(17)}), y se descuenta del inventario día tras día. La tabla y los horarios no cambian. Se mantiene hasta que la apagues o beneficies el lote.</p><div class="f45-status ${isOn?'is-on':''}"><b>${status}</b>${isOn?`<span>Producto físico descontado: ${physical}</span>`:''}</div>${desde}<div class="actions f45-actions"><button type="button" class="btn ${isOn?'secondary':''}" onclick="f45ToggleExtension(this.closest('[data-f45-ext]').dataset.lot,${!isOn})">${isOn?'Detener extensión':'Seguir con la ración del día 45'}</button></div></div>`;
  };
  window.after45Panel=after45PanelImpl;
 
- function after45Toggle(lid,on){
-  if(!leaveEditor())return;
+ async function after45Toggle(lid,on){
+  if(!(await leaveEditor()))return;
   const l=lot(lid);
   if(!l||!alive(l))return alert('El lote no tiene aves vivas.');
   const before=structuredClone(db),raw=localStorage.getItem(KEY),now=Date.now();
@@ -78,8 +109,8 @@ function after45ValidSlot(l,day,d,slotHour){
     if(after45Open(l)){render();return;}
     const age=days(l.birth);
     if(age<45){alert('La extensión después del día 45 se activa a partir del día 45.');return;}
-    const start=age<=45?Date.parse(dayAt(l,46)+'T00:00:00-05:00'):Date.parse(date()+'T00:00:00-05:00');
-    rec.periods.push({startAt:new Date(start).toISOString()});
+    const start=Date.parse(dayAt(l,46)+'T00:00:00-05:00');
+    rec.periods.push({startAt:new Date(start).toISOString(),activatedAt:new Date(now).toISOString()});
     rec.activatedAt=new Date(now).toISOString();
     rec.source='extension-dia-45-1.52';
     delete rec.deactivatedAt;
@@ -184,16 +215,16 @@ function after45ValidSlot(l,day,d,slotHour){
 
  const subSnapshot152=()=>JSON.stringify([db.feedControls146||null,db.feedSubstitutions||null]);
  const oldSetSubstitution152=setSubstitution;
- setSubstitution=function(lid,on){
+ setSubstitution=async function(lid,on){
   const before=subSnapshot152();
-  const result=oldSetSubstitution152(lid,on);
+  const result=await oldSetSubstitution152(lid,on);
   if(subSnapshot152()!==before){try{autoFeedToday();render();}catch(e){console.error('Sustitución guardada; refresco pendiente',e);}}
   return result;
  };
  const oldF46SetExtra152=window.f46SetExtra;
- if(typeof oldF46SetExtra152==='function')window.f46SetExtra=function(lid,on){
+ if(typeof oldF46SetExtra152==='function')window.f46SetExtra=async function(lid,on){
   const before=subSnapshot152();
-  const result=oldF46SetExtra152(lid,on);
+  const result=await oldF46SetExtra152(lid,on);
   if(subSnapshot152()!==before){try{autoFeedToday();render();}catch(e){console.error('Control guardado; refresco pendiente',e);}}
   return result;
  };
@@ -218,6 +249,7 @@ function after45ValidSlot(l,day,d,slotHour){
  .f45-actions{margin:9px 0 3px}
  .f45-actions .btn{min-height:46px;width:100%}
  .f45-dash-hint{display:block;font-weight:650;margin-top:4px;color:#245c40;font-size:12px;line-height:1.35}
+ .f45-desde{display:block;color:#53665b;font-size:12px;line-height:1.4;margin:2px 0 4px}
  @media(max-width:520px){.f45-ext{padding:11px}.f45-status{display:block}.f45-status span{display:block;margin-top:4px}}
  `;
  document.head.append(style);

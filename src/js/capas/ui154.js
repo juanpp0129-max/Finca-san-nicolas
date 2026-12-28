@@ -19,15 +19,10 @@
  window.P2_ESQUEMA154=154;
 
  const NOTAS154=[
-  'Números, letras y espacios con un solo juego de estilos (18 hojas → 1) y letra mínima de 12 px.',
-  'Un solo logo propio (pollo en verde) y un solo nombre: Finca San Nicolás.',
-  'Lotes en tres bloques (identidad y aves · alimentación y costos · acciones); la ficha se arma al abrirla.',
-  'Una sola sustitución de iniciación, sin perder los registros anteriores ni la extensión del día 45.',
-  'Bienvenida del primer uso con «Registrar primer lote» y «Restaurar una copia».',
-  'Datos: número de esquema local, migraciones puras, aviso si el espacio está lleno, foto ≤150 KB.',
-  'Exportar ventas, gastos y movimientos en CSV (Excel) y aviso del clima Open-Meteo en Configuración.',
-  'Seguridad: CSP en la página, enlaces externos bloqueados, copias de Android apagadas.',
-  'Las novedades de cada versión se muestran al buscar actualización.'
+  'La extensión del día 45 cuenta desde el día 46 aunque se encienda más tarde; los días sin ración registrada se muestran como «sin registro».',
+  'El estado, el consumo de la etapa, las proyecciones y el saldo cuentan los días desde el día 46; la iniciación física en engorde sigue sin fecha de fin.',
+  'Los avisos de confirmación salen en la hoja de la app: salir sin guardar, comprar o vender con ajuste de redondeo, importar copia, saldos de apertura, ración con iniciación, duplicados y apertura de bulto.',
+  'La tabla de alimentación, los horarios y los registros anteriores no cambian.'
  ];
  window.P2_NOTAS154=NOTAS154;
 
@@ -215,8 +210,8 @@
  /* ------------------------------------------------------------------ */
  function p2PrimerLote154(){ try{goTab('lotes','registro');}catch(e){go('lotes');} }
  window.p2PrimerLote154=p2PrimerLote154;
- function p2Restaurar154(){
-  goTab('respaldo','respaldo');
+ async function p2Restaurar154(){
+  await goTab('respaldo','respaldo');
   setTimeout(()=>{ const el=document.getElementById('restore-json'); if(el)el.click(); },160);
  }
  window.p2Restaurar154=p2Restaurar154;
@@ -335,7 +330,7 @@
   try{ return p2SubPanel154(l); }catch(e){ console.error('P2 sustitución',e); return ''; }
  };
  async function p2ToggleInicio154(lid,on){
-  if(!leaveEditor())return;
+  if(!(await leaveEditor()))return;
   const l=lot(lid); if(!l||alive(l)<=0){ p2Aviso154('El lote no tiene aves vivas.'); return; }
   autoFeedToday();
   const now=Date.now();

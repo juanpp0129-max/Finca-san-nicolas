@@ -206,9 +206,9 @@ def run_scenarios(url, evidence):
         check('1.23 Proyección incluye día siguiente y siguiente ración', extra_ok['limit'] >= 51 and extra_ok['needEngorde'] > 0 and extra_ok['next'] and extra_ok['next']['grams'] == 4420 and extra_ok['next']['hour'] == 6, extra_ok)
 
         # Edición d>45 con extensión activa, después de verificar los días completos
-        res = page.evaluate("(()=>{try{confirmMeal({lot:'L1',day:'2026-12-26',slot:0,grams:4500});const m=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date==='2026-12-26');return {ok:true,g:m.mealRecords['0'].grams,qty:m.qty};}catch(e){return {ok:false,err:e.message};}})()")
+        res = page.evaluate("(async()=>{try{await confirmMeal({lot:'L1',day:'2026-12-26',slot:0,grams:4500});const m=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date==='2026-12-26');return {ok:true,g:m.mealRecords['0'].grams,qty:m.qty};}catch(e){return {ok:false,err:e.message};}})()")
         check('1.24 confirmMeal acepta ajuste día 46 con extensión activa', res.get('ok') and res.get('g') == 4500, res)
-        res2 = page.evaluate("(()=>{try{return {ok:registerMealFromLedger136({lot:'L1',day:'2026-12-26',slotHour:'17',qty:'4.42',item:'engorde'})};}catch(e){return {ok:false,err:e.message};}})()")
+        res2 = page.evaluate("(async()=>{try{return {ok:await registerMealFromLedger136({lot:'L1',day:'2026-12-26',slotHour:'17',qty:'4.42',item:'engorde'})};}catch(e){return {ok:false,err:e.message};}})()")
         check('1.25 Formulario normal de ración acepta día 46 con extensión activa', res2.get('ok') is True, res2)
         check('1.26 Historia hasta el día 45 sigue sin cambios',
               page.evaluate("JSON.stringify(db.moves.filter(m=>m.date<='2026-12-25'))") == history_day45)
@@ -370,11 +370,11 @@ def run_scenarios(url, evidence):
         data4 = make_data('2026-11-10', lot_id='L4', lot_name='Lote de prueba D')
         ctx, page = boot_fixed(browser, url, data4, '2026-12-27T23:30:00Z')  # día 47 18:30
         page.wait_for_timeout(800)
-        r1 = page.evaluate("(()=>{try{return {ok:true,r:registerMealFromLedger136({lot:'L4',day:'2026-12-27',slotHour:'6',qty:'4.42',item:'engorde'})};}catch(e){return {ok:false,err:e.message};}})()")
+        r1 = page.evaluate("(async()=>{try{return {ok:true,r:await registerMealFromLedger136({lot:'L4',day:'2026-12-27',slotHour:'6',qty:'4.42',item:'engorde'})};}catch(e){return {ok:false,err:e.message};}})()")
         check('4.1 Sin extensión, formulario de ración rechaza día 47', r1.get('ok') is False and 'Fuera de la tabla' in r1.get('err', ''), r1)
-        r2 = page.evaluate("(()=>{try{return {ok:true,r:registerMealFromLedger136({lot:'L4',day:'2026-12-27',item:'engorde',qty:'8.84'})};}catch(e){return {ok:false,err:e.message};}})()")
+        r2 = page.evaluate("(async()=>{try{return {ok:true,r:await registerMealFromLedger136({lot:'L4',day:'2026-12-27',item:'engorde',qty:'8.84'})};}catch(e){return {ok:false,err:e.message};}})()")
         check('4.2 Sin extensión, total excepcional del día sigue disponible', r2.get('ok') is True and r2.get('r') is False, r2)
-        r3 = page.evaluate("(()=>{try{confirmMeal({lot:'L4',day:'2026-12-27',slot:0,grams:100});return {ok:true};}catch(e){return {ok:false,err:e.message};}})()")
+        r3 = page.evaluate("(async()=>{try{await confirmMeal({lot:'L4',day:'2026-12-27',slot:0,grams:100});return {ok:true};}catch(e){return {ok:false,err:e.message};}})()")
         check('4.3 Sin extensión, confirmMeal rechaza día 47', r3.get('ok') is False and 'Revisa cantidad y horario' in r3.get('err', ''), r3)
         ctx.close()
 

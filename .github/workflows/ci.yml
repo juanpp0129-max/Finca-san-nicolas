@@ -69,5 +69,11 @@ jobs:
       - name: Suite P1
         run: python3 qa/test_p1_153.py --assets /tmp/build-a/assets
 
+      - name: Suite extensión contada desde el día 46
+        run: python3 qa/test_extension46.py --assets /tmp/build-a/assets
+
+      - name: Suite diálogos de la app
+        run: python3 qa/test_dialogos155.py --assets /tmp/build-a/assets
+
       - name: Suite P2
         run: python3 qa/test_p2_154.py --assets /tmp/build-a/assets --apk /tmp/build-a/Finca.apk
