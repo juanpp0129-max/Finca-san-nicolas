@@ -1,0 +1,1 @@
+function metric(name,val,detail){return `<div class="card f49-metric-card"><div class="muted">${name}</div><div class="metric">${val}</div><div class="muted">${detail}</div></div>`}function overdueAmount(){return db.sales.filter(s=>s.dueDate&&s.dueDate<date()).reduce((a,s)=>a+Math.max(0,Math.round((s.total-spent(s))*100)/100),0)}

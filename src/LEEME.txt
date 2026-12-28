@@ -1,0 +1,22 @@
+FINCA SAN NICOLÁS · SARDINA GRANDE, SAN CARLOS, ANTIOQUIA
+
+Archivo de entrada
+index.html
+
+Primer registro
+En Lotes, elige Registrar lote. Escribe el nombre del lote, la fecha real de llegada,
+la edad al recibir los pollos y la cantidad recibida. Guarda y comprueba el número de
+aves y la edad en Guía diaria. Registra en Inventario las existencias que tengas,
+con las cantidades y los valores que conozcas.
+
+Datos y copias
+Esta edición usa un registro de trabajo nuevo y separado de las ediciones de prueba.
+El paquete arranca vacío. Las copias anteriores se pueden importar desde Respaldos.
+Restaurar una copia reemplaza los datos del registro abierto. Exporta primero una
+copia si ya hay registros que quieras conservar.
+
+Uso en el Honor
+El archivo ZIP contiene la aplicación web. Para comprobar la instalación y el uso
+sin conexión, ábrela desde la dirección HTTPS en la que se aloje y realiza la primera
+apertura con conexión. En el teléfono quedan por comprobar la instalación, la
+reapertura en modo avión y la lectura física del QR.

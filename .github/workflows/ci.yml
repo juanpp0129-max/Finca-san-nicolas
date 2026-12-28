@@ -1,0 +1,73 @@
+name: Construir desde src y probar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar Playwright, Chromium y Pillow
+        run: |
+          python3 -m pip install --quiet playwright pillow
+          python3 -m playwright install --with-deps chromium
+
+      - name: Leer versión publicada de version.json
+        id: v
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          d = json.load(open('version.json', encoding='utf-8'))
+          print('name=' + d['versionName'])
+          print('code=' + str(d['versionCode']))
+          print('apk=' + d['apkUrl'].rsplit('/', 1)[-1])
+          PY
+
+      - name: Construir desde src/ dos veces y comparar sha256
+        run: |
+          python3 build/build_apk.py --version "${{ steps.v.outputs.name }}" \
+            --version-code "${{ steps.v.outputs.code }}" \
+            --out /tmp/build-a/Finca.apk --assets-dir /tmp/build-a/assets
+          python3 build/build_apk.py --version "${{ steps.v.outputs.name }}" \
+            --version-code "${{ steps.v.outputs.code }}" \
+            --out /tmp/build-b/Finca.apk --assets-dir /tmp/build-b/assets
+          sha256sum /tmp/build-a/Finca.apk /tmp/build-b/Finca.apk
+          cmp /tmp/build-a/Finca.apk /tmp/build-b/Finca.apk
+          diff -r /tmp/build-a/assets /tmp/build-b/assets
+
+      - name: Verificar equivalencia con el APK publicado (main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          test -f "${{ steps.v.outputs.apk }}"
+          python3 build/build_apk.py --version "${{ steps.v.outputs.name }}" \
+            --version-code "${{ steps.v.outputs.code }}" \
+            --out /tmp/build-verify/Finca.apk \
+            --verify-apk "${{ steps.v.outputs.apk }}"
+
+      - name: Test de humo
+        run: python3 qa/test_humo.py --assets /tmp/build-a/assets
+
+      - name: Suite extensión del día 45
+        run: python3 qa/test_extension45.py --assets /tmp/build-a/assets
+
+      - name: Suite P1
+        run: python3 qa/test_p1_153.py --assets /tmp/build-a/assets
+
+      - name: Suite P2
+        run: python3 qa/test_p2_154.py --assets /tmp/build-a/assets --apk /tmp/build-a/Finca.apk
