@@ -147,13 +147,13 @@ function validate137(old,d,strict){
    txAssert136(Date.parse(t)>=start,'Alimentación de '+l.name+' · hay una ración anterior a la llegada de las '+l.arrivalTime+'.');
  }
 }
-function preview137(c){
+async function preview137(c){
  const groups={lots:'Lotes',moves:'Movimientos',birds:'Pollos beneficiados',sales:'Ventas',clients:'Clientes',payments:'Pagos',approvedClosings:'Cierres',reservations:'Reservas',treatments:'Sanidad',exchanges:'Canjes',household:'Casa',trackedBirds:'Rezagados',ownerOffsets:'Compensaciones',internalSettlements:'Cruces'};
  const keys=Object.keys(groups),has=d=>keys.some(k=>d[k]?.length)||d.openingCash||d.openingNequi;
  if(has(db)&&!has(c))throw Error('La copia está vacía. Se conservaron tus registros.');
  const last=d=>keys.flatMap(k=>(d[k]||[]).map(x=>x.date||x.arrival||'')).sort().pop()||'—';
  let less=false;const lines=keys.map(k=>{let n=db[k]?.length||0,m=c[k]?.length||0;if(n>m)less=true;return n||m?groups[k]+'   '+n+' → '+m:''}).filter(Boolean);
- return confirm((less?'ATENCIÓN · La copia contiene menos registros en alguna categoría.':'Revisar restauración')+'\nActual → Copia\n'+lines.join('\n')+'\nÚltima fecha '+displayDate(last(db))+' → '+displayDate(last(c))+'\nSe guardará una copia local del estado actual. ¿Reemplazar todos los datos?');
+ return await p2Confirmar154((less?'ATENCIÓN · La copia contiene menos registros en alguna categoría.\n':'')+'Actual → Copia\n'+lines.join('\n')+'\nÚltima fecha '+displayDate(last(db))+' → '+displayDate(last(c))+'\nSe guardará una copia local del estado actual. ¿Reemplazar todos los datos?',less?'Revisar restauración · la copia tiene menos registros':'Revisar restauración');
 }
 
 function check138(raw){
@@ -173,7 +173,7 @@ function exportUndo138(){
 async function recover137(){
  const raw=localStorage.getItem(KEY+'_undo137'),current=localStorage.getItem(KEY),token=localStorage.getItem(KEY+'_proof138');
  if(!raw||!token)return alert('No hay una restauración verificable para deshacer. Puedes descargar la copia anterior.');
- if(!leaveEditor())return;
+ if(!(await leaveEditor()))return;
  try{
  const proof=JSON.parse(token);
  txAssert136(raw.length&&proof.before===check138(raw),'La copia anterior cambió.');

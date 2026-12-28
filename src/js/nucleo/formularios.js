@@ -1,4 +1,4 @@
-function goForm(p,action){const tabs={'compra':'entradas','venta':'nueva','cliente':'clientes','alimentacion':'registro','compra-mixta':'gastos','gasto-directo':'gastos','abono':'cartera'};if(!goTab(p,tabs[action]||''))return;const f=document.querySelector('form[data-action="'+action+'"]');if(!f)return;let el=f.parentElement;while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement;}f.scrollIntoView?.({block:'start'});}
+async function goForm(p,action){const tabs={'compra':'entradas','venta':'nueva','cliente':'clientes','alimentacion':'registro','compra-mixta':'gastos','gasto-directo':'gastos','abono':'cartera'};if(!(await goTab(p,tabs[action]||'')))return;const f=document.querySelector('form[data-action="'+action+'"]');if(!f)return;let el=f.parentElement;while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement;}f.scrollIntoView?.({block:'start'});}
 
 function receiptForecastPanel(){
  const p=db.nextReceiptPlan,l=receiptSource(),options=db.lots.filter(x=>!x.orderReceivedOn&&(alive(x)>0||x.id===l?.id)),suggested=p?.arrival||(l?replacementPlan(l).window[0]:date());

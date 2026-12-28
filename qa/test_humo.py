@@ -170,7 +170,11 @@ def run(url: str, evidence: Path):
         page.evaluate("()=>goTab('respaldo','respaldo')")
         page.wait_for_timeout(600)
         page.set_input_files('#restore-json', str(backup_path))
-        page.wait_for_timeout(1600)
+        page.wait_for_selector('dialog.p2-dialogo[open]', timeout=5000)
+        hoja = page.locator('dialog.p2-dialogo[open]').inner_text()
+        assert '¿Reemplazar todos los datos?' in hoja and 'Sí, continuar' in hoja, hoja
+        page.locator('dialog.p2-dialogo[open] button:has-text("Sí, continuar")').click()
+        page.wait_for_timeout(1400)
         restored = page.evaluate("""()=>({moves:db.moves.filter(m=>m.type==='muerte').length, alive:alive(db.lots[0]), stored:JSON.parse(localStorage.getItem('avicola_san_nicolas_v1')||'{}').moves?.filter(m=>m.type==='muerte').length})""")
         check('9. Importar la copia restaura el estado exportado', restored.get('moves') == 1 and restored.get('alive') == 39 and restored.get('stored') == 1, restored)
 
