@@ -1,96 +1,90 @@
-# 1.55.0 — extensión contada desde el día 46 y diálogos en la hoja
+# 1.56.0 — lector de QR y exportar PDF
 
-**Base:** `main` en `c9ed0e4` (1.54.0 publicada, `versionCode 202612063`).
-**Rama:** `codex/v155-46-confirm`, mergeada a `main`.
-**Sin tocar:** la tabla `ROSS_MIXTA_2022`, los horarios, los datos de la finca (Drive/localStorage del teléfono) ni la carpeta privada de firma.
+**Base:** `main` en `02cf6e4` (1.55.0 publicada, `versionCode 202612064`, merge `1ad37a7`).
+**Rama:** `codex/v156-qr-pdf`, mergeada a `main`.
+**Sin tocar:** la tabla `ROSS_MIXTA_2022`, los horarios, los cálculos de manejo, los datos de la finca (localStorage del teléfono o Drive) ni la carpeta privada de firma.
 
 ## 1. Qué cambió
 
-### 1.1 Extensión después del día 45 contada desde el día 46
+### 1.1 Lector de QR (sin conexión)
 
-Antes, si el lote ya pasaba del día 45 cuando se encendía la extensión, el período abierto arrancaba el día en que se encendía y los días 46…hoy quedaban fuera. Ahora el período abierto arranca el **día 46 del lote** aunque se encienda más tarde.
+- **Decodificador:** se embebió **jsQR 1.4.0** (Apache-2.0, `src/js/lib/jsQR.js`, minificado con terser, sin `eval` ni cambios de comportamiento) y su licencia (`src/jsQR-LICENSE.txt` → asset `jsQR-LICENSE.txt`). El README y la licencia viajan en el APK. No necesita conexión ni permisos: se lee en el propio teléfono.
+- **Capa nueva `src/js/capas/ui156.js`** (se carga después de `ui154.js`, igual que las capas anteriores) con:
+  - Botón **«Leer QR»** en **Beneficio** (junto a «Existencias de pollo entero»), en **Ventas** (historial), en **Clientes** (módulo y pestaña de Ventas) y en el **detalle del pollo**: cada fila de «Pollos beneficiados» tiene ahora **«Ver ficha»**, que abre la ficha del pollo con su botón **«Leer otro QR»**.
+  - El lector ofrece **«Tomar foto»** (`<input type="file" accept="image/*" capture="environment">`) y **«Elegir imagen»** (`<input type="file" accept="image/*">`), más la entrada manual del código como respaldo. La imagen se puede ver en miniatura antes de leerla.
+  - Al elegir una imagen se dibuja en un `canvas` (varias escalas hasta 1600 px, `inversionAttempts: attemptBoth`) y se decodifica con `jsQR`; sirve para QRs generados por `qr.js` de la app (etiquetas de pollo/beneficio `P-XXXX`, códigos de seguimiento `R-XXXX`, códigos de venta con varias aves y apartados).
+  - Con un código conocido navega al módulo que corresponde y abre la ficha: **pollo** → Beneficio + ficha del pollo (lote, fecha de beneficio, peso, costo/libra, costo del pollo, estado, venta/cliente/saldo si se vendió, ave de seguimiento si la tiene); **venta** → Ventas → historial + detalle de la venta (cliente, fecha, pollos, peso, precio, total, cobrado, saldo, pago); **apartado** → Ventas + detalle; **ave de seguimiento** → Lotes + ficha del ave.
+  - Con un código que no está en la finca muestra **«Ese código no es de esta finca»** (en el lector y en el aviso) y no cambia de módulo.
+- **Cámara en Android (evaluado):** el puente nativo de este APK (`MainActivity$1.onShowFileChooser`, fijo en el APK base) abre `ACTION_OPEN_DOCUMENT` con `*/*` e ignora `accept`/`capture`. Por eso, en el teléfono los dos botones abren el selector de archivos del sistema (desde ahí se elige una foto reciente de la cámara o una imagen guardada); la cámara directa dentro de la app exigiría cambiar ese método nativo (o pedir permiso de cámara y `getUserMedia`). Se dejó documentado y sin añadir permisos: la ruta de archivo ya funciona sin permisos. En un navegador, `capture="environment"` abre la cámara trasera cuando el dispositivo lo permite.
+- **CSP y assets:** la CSP no cambió (`script-src 'self' 'unsafe-inline'`, `img-src 'self' data: blob:` ya alcanza para la miniatura y los scripts locales). `index.html` carga `jsQR.js` y `ui156.js`; `sw.js` los añade a la lista de caché (la caché de la versión cambia a `v1-56-0-ext45`).
 
-- `src/js/capas/ui152.js`:
-  - Al encender, el período guarda `startAt = día 46 a las 00:00 (Bogotá)` y `activatedAt = momento real del encendido`.
-  - `after45MaxAge` recorre hasta el último día cubierto (hoy+1 si está abierto) también cuando el período se cerró después de días 46+.
-  - `after45AutoCovers` / `after45SinRegistroAun`: distingue lo que la extensión cubre **contando** (desde el día 46) de lo que se **registra automáticamente** (solo desde el día en que se encendió).
-  - El panel muestra «Cuenta desde el día 46 (fecha). Los días sin ración registrada se muestran como «sin registro»».
-- `src/js/vistas/alimentacion.js`:
-  - `autoFeedToday` solo crea registros automáticos desde el día de encendido (`after45AutoCovers`): no inventa raciones de días anteriores.
-  - `detailedFeedGaps` explica cada día de extensión sin registro: «Día de la extensión sin ración registrada (cuenta desde el día 46)».
-- Consecuencias verificadas (ver sección 2):
-  - **Estado**: la extensión queda ACTIVA desde el día 46; el lote pasa a «Engorde» con dosificación del día 45; la iniciación física durante engorde sigue abierta, sin fecha de fin.
-  - **Consumo de la etapa, proyecciones y saldo**: los días 46…hoy sin ración registrada cuentan como consumo pendiente (`Pendiente de registrar · pasado`), reserva (`Consumos pasados por conciliar`) y «Por abastecer»; el consumo de la etapa y la demanda total incluyen esos días.
-  - **Sin registro inventado**: los días 46 y 47 de Lot-001 (copia real del 26 dic) quedan sin registro y se muestran como «sin registro» en la gráfica de Alimentación y como raciones vencidas pendientes de registro (se pueden conciliar a mano si de verdad se suministraron).
-  - **Mismo día 46**: no cambia nada (el período ya arrancaba el día 46 a las 00:00 y la ración de las 6:00 se descuenta igual que antes).
-  - **Apagar**: cierra el período en el momento actual conservando lo contado desde el día 46; deja de programar raciones.
-  - Si existe un cierre aprobado que incluye hoy, sigue avisando «El período está cerrado.» (la comprobación pasa a hacerse sobre el día de encendido, no sobre el día 46).
+### 1.2 Exportar PDF (sin conexión)
 
-### 1.2 Los `confirm` nativos pasados a la hoja de la app (con `await`)
+- Generador propio dentro de `ui156.js` (sin librerías): PDF 1.4 **100 % ASCII**, fuentes Helvetica/Helvetica-Bold con `WinAnsiEncoding` (los acentos van escapados en octal), varias páginas con salto de tabla y cabecera repetida, pie con paginación y fecha/hora de generación en hora de Bogotá.
+- **Contenido de los informes** (encabezado, período, resumen, tabla, pesos sin decimales y fechas locales):
+  - **Rentabilidad** (Finanzas → Rentabilidad): resultado provisional, ventas registradas, costo registrado de los lotes, Nequi, efectivo, cartera y número de lotes; tabla «Costos por lote» (lote, costo registrado, costo por libra, estado).
+  - **Ventas** (Ventas → «Ventas y despachos»): período del registro, total vendido, cobrado y por cobrar; tabla de ventas (fecha, cliente, código, peso, precio, total, cobrado, saldo, pago) y fila de totales.
+  - **Resumen de la finca** (Respaldos → tarjeta «Resumen en PDF»): lotes y aves, pollos disponibles, alimento, ventas, caja, cartera y resultado; tablas de lotes y de alimento/existencias.
+- **Botón «Descargar PDF»** en Finanzas → Rentabilidad, en Ventas (historial) y en Respaldos (tarjeta «Resumen en PDF»).
+- **Guardado:** usa el mismo mecanismo que la copia JSON: `FincaAndroid.exportFile(nombre.pdf, 'application/pdf', contenido)` en Android (selector de archivos del sistema, como el respaldo) y descarga por `Blob` + `<a download>` en Chromium/navegador.
 
-De los 14 `confirm` nativos que quedaban, **13 se convirtieron** a la hoja de diálogo de la app (`p2Confirmar154`, con «Sí, continuar» / «Cancelar») y **1 se queda** con explicación:
+### 1.3 Mecanismo Android: parche de 2 bytes en `classes.dex` (evaluado)
 
-| # | Diálogo | Dónde | Resultado |
-|---|---|---|---|
-| 1 | Registrar compra de alimento | `nucleo/render.js` (`submit`, acción `compra`) | hoja |
-| 2 | Duplicado en compra de alimento (`checkPossibleDuplicate`) | `motor/existencias.js` | hoja |
-| 3 | Duplicado en gasto directo | `nucleo/render.js` (`gasto-directo`) | hoja |
-| 4 | Corregir saldos de apertura | `nucleo/render.js` (`saldos`) | hoja |
-| 5 | Guardar corrección (`¿Guardar la corrección?`) | `nucleo/edicion.js` (`openEdit`) | hoja |
-| 6 | Salir sin guardar (`leaveEditor`) | `nucleo/edicion.js` | hoja en toda la app |
-| 7 | Sustitución antigua: ¿suministraste iniciación las raciones pendientes de hoy? | `vistas/alimentacion.js` (`setSubstitution`) | hoja |
-| 8 | Pago con ajuste de redondeo (`¿Confirmas?`) | `vistas/beneficio-ventas.js` (`confirmedPayment136`) | hoja |
-| 9 | Venta con ajuste de redondeo (`¿Confirmas?`) | `vistas/beneficio-ventas.js` (`confirmedBill136`) | hoja |
-| 10 | Ración con iniciación en engorde | `motor/alimentacion.js` (`registerMealFromLedger136`) | hoja |
-| 11 | Saldo insuficiente a esa hora de la ración | `motor/alimentacion.js` (`confirmMeal`) | hoja |
-| 12 | Importar/restaurar copia (`Revisar restauración`) | `motor/validacion.js` (`preview137`) + `nucleo/copias.js` | hoja |
-| 13 | Apertura de bulto con comida ya registrada | `motor/existencias.js` (`classifyOpenedPackage`) | hoja |
-| 14 | Salir sin guardar en el **botón atrás de Android** en Inicio | `nucleo/navegacion.js` (`androidBackRecord`) | **se queda nativo** |
+Al revisar el puente nativo del APK base se encontró que `DeviceActions.exportFile` solo acepta nombres terminados en `.json` o `.ics`: cualquier otro (`.pdf`, `.csv`) retorna en silencio sin abrir el selector. Por eso el CSV de la 1.54 no se estaba guardando en el teléfono y el PDF tampoco podría.
 
-**Por qué se queda el n.º 14:** el botón atrás de Android llama a `androidBackRecord()` por `evaluateJavascript` y el código nativo decide si muestra su diálogo de salida mirando si el valor devuelto es el texto `"true"` (la app ya lo manejó). Convertir esa pregunta a la hoja haría que la función devolviera una promesa (`{}` para Android) y el diálogo de salida de Android aparecería sin esperar la respuesta. Por eso solo en ese borde (Inicio + formulario sin guardar) se conserva `confirm('¿Salir sin guardar los cambios?')`; el resto de usos de `leaveEditor` (cambiar de módulo, abrir otra edición, pestañas, filtros, etc.) usan la hoja.
+- **Cambio nativo mínimo:** en `build/base/Finca_San_Nicolas_base.apk` (`classes.dex`) se cambió un `return-void` (2 bytes: `0e 00`) por `goto +1` (`28 01`) en `MainActivity$DeviceActions.exportFile`, de modo que siempre entra a la única rama existente que abre `ACTION_CREATE_DOCUMENT` y escribe los bytes. No se añadieron permisos ni métodos ni clases; el tamaño del dex no cambia.
+- Se recalcularon el SHA-1 y el Adler-32 del encabezado del dex. El APK final se firma de nuevo con la llave original (v2), como siempre.
+- **Reproducible:** el parche está en `build/parche_exportar_156.py`; la base nueva tiene sha256 `eec2fb64…3196` y `build/build_apk.py` la verifica. La base anterior era `da2c37ba…bb29` (todas las versiones hasta 1.55.0).
+- **Riesgo evaluado:** es un cambio de flujo de bytes en un método existente, verificado con el desensamblador (`build/parche_exportar_156.py --verificar`), con el certificado v2 y con las suites; no se puede probar la instalación/guardado real en Android desde el sandbox, así que queda para la prueba en el teléfono de Juan. Si en el teléfono el selector no guardara, el plan B es usar el puente `FincaAndroid.print()` (Android permite «Guardar como PDF» sin cambios nativos).
+- **Efecto secundario bueno:** el guardado de CSV de la 1.54 (ventas, gastos, movimientos) queda habilitado por el mismo motivo.
 
-Para poder esperar la hoja se reordenaron los flujos síncronos: `submit` es `async` y espera cada confirmación; `leaveEditor`, `navigateRecord`, `goTab` (donde importa el resultado: `goForm`, `openFeedGaps`, `pay141`, `f51RecordAbono`, `f51OpenReceive`, `show141`, selector de sección y de lote), `openEdit`, `openAlertEdit`, `openStockCount`, `filter141`, `retryFeedGaps`, `recover137`, `commit146` (y `setExtra146`, `toggleAutoPackage146`, `openNextPackage146`), `setSubstitution` (y sus envoltorios de `ui146`/`ui152`) y `p2ToggleInicio154` pasan a `async`. `classifyOpenedPackage` separa la confirmación (asíncrona) de la mutación (`packageMutation`). `preview137`, `confirmedPayment136`, `confirmedBill136`, `confirmMeal`, `registerMealFromLedger136` y `checkPossibleDuplicate` pasan a `async`. El selector de sección/lote vuelve a su valor anterior si se cancela y sincroniza el texto visible.
+### 1.4 Versión y notas
 
-Las notas de versión de la app (`NOTAS` de `ui154.js`) se actualizaron a las de 1.55.0.
+- `ui154.js`: notas de versión actualizadas a 1.56.0.
+- `build/build_apk.py`: copia `jsQR.js`, `ui156.js` y `jsQR-LICENSE.txt` a los assets; CSP y manifiesto sin cambios.
 
 ## 2. Qué se probó
 
-Todo con Chromium/Playwright (`/usr/bin/google-chrome`) a 390×844 y datos sintéticos, salvo la verificación con datos reales indicada. Suites sobre los assets del APK firmado:
+Todas las suites sobre los **assets del APK firmado 1.56.0** con Chromium/Playwright (`/usr/bin/google-chrome`) a 390×844 y datos sintéticos:
 
 | Suite | Resultado |
 |---|---|
-| `qa/test_humo.py` (actualizada: importar copia usa la hoja) | **11/11** |
-| `qa/test_extension45.py` (actualizada: llamadas `await` a `confirmMeal`/`registerMealFromLedger136`) | **65/65** |
-| `qa/test_extension46.py` (**nueva**: extensión contada desde el día 46) | **38/38** |
+| `qa/test_humo.py` | **11/11** |
+| `qa/test_extension45.py` | **65/65** |
+| `qa/test_extension46.py` | **38/38** |
 | `qa/test_p1_153.py` | **33/33** |
 | `qa/test_p2_154.py` (incluye manifiesto y APK) | **65/65** |
-| `qa/test_dialogos155.py` (**nueva**: diálogos convertidos a la hoja) | **47/47** |
+| `qa/test_dialogos155.py` | **47/47** |
+| `qa/test_v156_qr_pdf.py` (**nueva**) | **50/50** |
 
-`qa/test_extension46.py` cubre: lote en día 48 que enciende tarde (período desde el día 46, sin raciones inventadas en 46–47, gráfica «sin registro», pendiente pasado y reserva = 2 días × 8840 g, «Por abastecer» con poco saldo = 29 kg y 800 g, pendientes con su explicación), lote en día 50, día 46 mismo día (sin cambios), iniciación física durante engorde + extensión (control sin fecha de fin, próxima ración como iniciación) y apagar (conserva lo contado y no programa más).
+`qa/test_v156_qr_pdf.py` cubre:
 
-`qa/test_dialogos155.py` cubre los 13 diálogos convertidos con Cancelar (no guarda, aviso correspondiente) y «Sí, continuar» (sí guarda): compra de alimento, duplicados de compra y de gasto directo, venta y pago con redondeo, saldos de apertura, guardar corrección, salir sin guardar, restaurar copia, sustitución antigua, ración con iniciación, saldo insuficiente y apertura de bulto; y el único `confirm` nativo que queda (botón atrás de Android). El CI (`.github/workflows/ci.yml`) ahora corre también estas dos suites.
+- **Lector:** carga de `jsQR` y de `qr.js`; botón «Leer QR» en Beneficio, Ventas y Clientes; campos de cámara (`accept=image/* capture=environment`) y galería; QR generados con el `qr.js` de la app para P-0001 (disponible), P-0002 (vendido, con venta), P-0003 (apartado, también por código manual), P-0004/P-0005 (código de venta de varias aves), R-0001 (ave de seguimiento) y X-9999 (desconocido → «Ese código no es de esta finca», sin abrir ficha); navegación automática a Beneficio/Ventas/Lotes; ficha del pollo con «Ver en Beneficio», «Ver venta», «Leer otro QR» y «Cerrar»; «Ver ficha» en Beneficio y lector desde el detalle del pollo.
+- **PDF:** descarga real de los tres informes comprobando nombre de archivo, cabecera `%PDF-1.4`, tabla `xref` con offsets válidos, `%%EOF`, texto con «Finca San Nicolás», período, resumen con los totales del caso de prueba, tablas, pesos sin decimales (ningún importe con céntimos), fechas locales, sello de generación y pie de página; PDF de 70 ventas con varias páginas y numeración; comprobación del puente Android simulado (`FincaAndroid.exportFile` recibe nombre `.pdf`, mime `application/pdf`, contenido ASCII que empieza por `%PDF-1.4`); y con `--apk` verifica el parche del dex y que `assets/ui156.js`, `assets/jsQR.js` y la licencia están dentro del APK.
 
-**Con datos reales** (`/tmp/finca/data_latest.json`, copia del 26 dic; Lot-001 día 48, Lot-002 día 30) en el navegador, 1.54.0 contra 1.55.0:
-- 1.54.0 al encender la extensión el 28/12 guardaba `startAt = 28/12 00:00`; 1.55.0 guarda `startAt = 26/12 00:00` (día 46) con `activatedAt = 28/12 10:00`.
-- 1.55.0 no crea registros para el 26 ni el 27; la gráfica los muestra «sin registro» y el 28 descuenta la ración de las 6:00 igual que antes.
-- En Consumos de Lot-001, 1.54.0 mostraba 0 pendientes pasados y «Cubierto»; 1.55.0 muestra «Pendiente de registrar · raciones pasadas 17 kg y 238 g», «Consumos pasados por conciliar 17 kg y 238 g» y «Por abastecer · este producto y lote 17 kg y 238 g» (con «Pendiente por conciliar»), y la demanda total del lote sube a 30 kg y 167 g.
-- Capturas antes/después en `v155/capturas/` (8 imágenes: extensión de Lot-001, consumo de la etapa, gráfica con días sin registro y 3 diálogos nuevos con datos reales).
+**Validación de los PDF:** además de la suite, los tres PDF reales pasaron `qpdf --check` («No syntax or stream encoding errors found») y `pdftotext -layout` mostró encabezado, resumen, tabla y pie completos.
+
+**Con datos reales** (copia del 26 dic, `/tmp/finca/data_latest.json`: 2 lotes, 87 movimientos; se añadieron a la copia de prueba 2 compras heredadas de bolsas, un beneficio de 2 aves de 900 g en Lot-001 y una venta ocasional de P-0001 por $ 27.000 para ejercitar lector y PDF):
+- Lector: etiqueta QR de P-0001 generada por el `qr.js` de la app → ficha del pollo con lote Lot-001, peso 1 lb + 400 g, costo provisional $ 14.432, venta de $ 27.000; código desconocido → mensaje exacto.
+- PDF Rentabilidad: 2 lotes, costos $ 562.833 (Lot-001, parcial) y $ 438.814 (Lot-002), ventas $ 27.000, efectivo $ 27.000, período 15/11/2026–28/12/2026. PDF Ventas: 1 venta, total/cobrado $ 27.000. PDF Resumen: 2 lotes activos, 76 aves vivas, 1 pollo disponible.
+- Capturas en `v156/capturas/`: etiqueta QR de P-0001, pantalla del lector, ficha tras leer el QR, código desconocido y los tres PDF en pagina 1.
 
 **Construcción y firma:**
 
-- Build reproducible: dos builds sin firmar de 1.55.0 dan el mismo sha256 (`cc28fd55e4791ae2390a18978e3039159f33d546a74c8a740e6a83d242ce92c3`, 353.556 bytes); dos builds firmados con la llave original dan el mismo sha256 (`0628a7dc95305eb0c0124f7ba2bac166e000eb1bb5f5391e070c2a16b1e48e3e`, 357.888 bytes) con firma v2 verificada y certificado `054869c3…cb05`.
+- Dos builds sin firmar de 1.56.0 dan el mismo sha256 (`25977685996968b2954c9fa677e0a41d17299333e04b0db3cb4c0f9c60d6de45`, 416.486 bytes).
+- Dos builds firmados con la llave original dan el mismo sha256 (`4d1d739a1b82556cc99230f4f9e3b8518e2d36473cb8b265d5e1a42efd80d983`, 423.617 bytes), firma v2 verificada y certificado `054869c3…cb05`.
 - La llave y el txt de contraseñas se descargaron temporalmente de la carpeta privada de Drive, se usaron solo por variables de entorno y se borraron; las contraseñas no se guardaron en notas, commits, MEMORY ni mensajes.
 
 ## 3. Publicación
 
-- `version.json`: `versionName 1.55.0`, `versionCode 202612064`, `sha256 0628a7dc…8e3e`, `apkUrl` a `.../main/Finca_San_Nicolas_Android_1_55_0.apk` y `notes` con las novedades.
-- En la raíz queda solo `Finca_San_Nicolas_Android_1_55_0.apk`; la 1.54.0 sigue en el historial/Releases.
-- Comprobado que `version.json` de `main` ofrece la 1.55.0 a la 1.54.0 instalada (el actualizador muestra «Nueva versión 1.55.0» y las novedades; la descarga y la firma coinciden con la llave original).
+- `version.json`: `versionName 1.56.0`, `versionCode 202612065`, `sha256 4d1d739a…d983`, `apkUrl` a `.../main/Finca_San_Nicolas_Android_1_56_0.apk` y `notes` con las novedades.
+- En la raíz queda solo `Finca_San_Nicolas_Android_1_56_0.apk`; la 1.55.0 se conservó como Release `v1.55.0` (y 1.54.0 y anteriores ya estaban en Releases).
+- Actualizador comprobado: la 1.55.0 instalada (assets del APK 1.55.0) con el `version.json` de `main` muestra «Nueva versión 1.56.0» y sus novedades (captura en `v156/capturas/`).
 
 ## 4. Qué queda
 
-- **Lector de QR** y **exportar PDF**: pendientes de la auditoría.
+- **Instalar y probar la 1.56.0 en el teléfono**: lectura con foto (el selector del teléfono abre Archivos/Fotos; la cámara directa requiere cambio nativo), guardado del PDF/CSV con el selector de archivos y comprobar que la 1.55.0 ofrece la actualización.
+- **Cámara directa en Android** (opcional): cambiar `onShowFileChooser` del puente nativo o añadir permiso de cámara + `getUserMedia`; evaluado y no necesario para leer etiquetas eligiendo una foto.
 - **Drive con dos teléfonos** (sincronización entre dos custodios): pendiente.
 - **La llave fuera de Drive** (segundo custodio / gestor de contraseñas): paso de Juan.
-- **Instalar y probar la 1.55.0 en el teléfono** (el sandbox no tiene WebView Android).
-- Otros puntos de la auditoría fuera de esta versión: `recover148` (corrección antigua de la finca aún en el código).
+- **`recover148`** (corrección antigua de la finca aún en el código): fuera de esta versión.

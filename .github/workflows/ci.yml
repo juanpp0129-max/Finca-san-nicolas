@@ -77,3 +77,6 @@ jobs:
 
       - name: Suite P2
         run: python3 qa/test_p2_154.py --assets /tmp/build-a/assets --apk /tmp/build-a/Finca.apk
+
+      - name: Suite lector QR y exportar PDF
+        run: python3 qa/test_v156_qr_pdf.py --assets /tmp/build-a/assets --apk /tmp/build-a/Finca.apk

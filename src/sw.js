@@ -1,6 +1,6 @@
 /* Offline assets are versioned as a complete release. The previous worker remains active until old pages close. */
 const CACHE='avicola-san-nicolas-v{{CACHE_VERSION}}-ext45';
-const ASSETS=['./','./index.html','./ui146.js','./ui152.js','./ui153.js','./ui154.js','./qr.js','./abastecimiento.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./assets/pollo_1.png','./assets/pollo_2.png','./assets/saco_inicio.png','./assets/saco_engorde.png'];
+const ASSETS=['./','./index.html','./ui146.js','./ui152.js','./ui153.js','./ui154.js','./qr.js','./abastecimiento.js','./jsQR.js','./ui156.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./assets/pollo_1.png','./assets/pollo_2.png','./assets/saco_inicio.png','./assets/saco_engorde.png'];
 const paths=new Set(ASSETS.map(p=>new URL(p,self.registration.scope).pathname));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&(key.startsWith('avicola-v19-')||key.startsWith('avicola-finca-real-')||key.startsWith('avicola-san-nicolas-'))).map(key=>caches.delete(key))))));
