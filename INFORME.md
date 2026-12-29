@@ -1,51 +1,101 @@
-# 1.56.0 — lector de QR y exportar PDF
+# 1.57.0 — fuera recover148 (corrección antigua incrustada) del código y del arranque
 
-**Base:** `main` en `02cf6e4` (1.55.0 publicada, `versionCode 202612064`, merge `1ad37a7`).
-**Rama:** `codex/v156-qr-pdf`, mergeada a `main`.
-**Sin tocar:** la tabla `ROSS_MIXTA_2022`, los horarios, los cálculos de manejo, los datos de la finca (localStorage del teléfono o Drive) ni la carpeta privada de firma.
+**Base:** `main` en `35db64b` (1.56.0 publicada, `versionCode 202612065`, merge `b8e4efd`).
+**Rama:** `codex/v157-sin-recover148`, mergeada a `main`.
+**Sin tocar:** la tabla `ROSS_MIXTA_2022`, los horarios, los cálculos de manejo, los
+datos de la finca (localStorage del teléfono o Drive) ni la carpeta privada de firma.
 
 ## 1. Qué cambió
 
-### 1.1 Lector de QR (sin conexión)
+### 1.1 Código y arranque
 
-- **Decodificador:** se embebió **jsQR 1.4.0** (Apache-2.0, `src/js/lib/jsQR.js`, minificado con terser, sin `eval` ni cambios de comportamiento) y su licencia (`src/jsQR-LICENSE.txt` → asset `jsQR-LICENSE.txt`). El README y la licencia viajan en el APK. No necesita conexión ni permisos: se lee en el propio teléfono.
-- **Capa nueva `src/js/capas/ui156.js`** (se carga después de `ui154.js`, igual que las capas anteriores) con:
-  - Botón **«Leer QR»** en **Beneficio** (junto a «Existencias de pollo entero»), en **Ventas** (historial), en **Clientes** (módulo y pestaña de Ventas) y en el **detalle del pollo**: cada fila de «Pollos beneficiados» tiene ahora **«Ver ficha»**, que abre la ficha del pollo con su botón **«Leer otro QR»**.
-  - El lector ofrece **«Tomar foto»** (`<input type="file" accept="image/*" capture="environment">`) y **«Elegir imagen»** (`<input type="file" accept="image/*">`), más la entrada manual del código como respaldo. La imagen se puede ver en miniatura antes de leerla.
-  - Al elegir una imagen se dibuja en un `canvas` (varias escalas hasta 1600 px, `inversionAttempts: attemptBoth`) y se decodifica con `jsQR`; sirve para QRs generados por `qr.js` de la app (etiquetas de pollo/beneficio `P-XXXX`, códigos de seguimiento `R-XXXX`, códigos de venta con varias aves y apartados).
-  - Con un código conocido navega al módulo que corresponde y abre la ficha: **pollo** → Beneficio + ficha del pollo (lote, fecha de beneficio, peso, costo/libra, costo del pollo, estado, venta/cliente/saldo si se vendió, ave de seguimiento si la tiene); **venta** → Ventas → historial + detalle de la venta (cliente, fecha, pollos, peso, precio, total, cobrado, saldo, pago); **apartado** → Ventas + detalle; **ave de seguimiento** → Lotes + ficha del ave.
-  - Con un código que no está en la finca muestra **«Ese código no es de esta finca»** (en el lector y en el aviso) y no cambia de módulo.
-- **Cámara en Android (evaluado):** el puente nativo de este APK (`MainActivity$1.onShowFileChooser`, fijo en el APK base) abre `ACTION_OPEN_DOCUMENT` con `*/*` e ignora `accept`/`capture`. Por eso, en el teléfono los dos botones abren el selector de archivos del sistema (desde ahí se elige una foto reciente de la cámara o una imagen guardada); la cámara directa dentro de la app exigiría cambiar ese método nativo (o pedir permiso de cámara y `getUserMedia`). Se dejó documentado y sin añadir permisos: la ruta de archivo ya funciona sin permisos. En un navegador, `capture="environment"` abre la cámara trasera cuando el dispositivo lo permite.
-- **CSP y assets:** la CSP no cambió (`script-src 'self' 'unsafe-inline'`, `img-src 'self' data: blob:` ya alcanza para la miniatura y los scripts locales). `index.html` carga `jsQR.js` y `ui156.js`; `sw.js` los añade a la lista de caché (la caché de la versión cambia a `v1-56-0-ext45`).
+- **`src/js/nucleo/arranque.js`**: se quitó `await recover148();`. El arranque
+  pasa de `db=p2MigrarEsquema154(db)` a `autoFeedToday()` sin recuperación
+  automática antigua.
+- **`src/js/vistas/respaldo.js`**: se borraron `fingerprint148()`,
+  `localFingerprint148()` y `recover148()` (48 líneas): la huella SHA-256, las
+  huellas fijas `816de9ef…` / `d1b3cf7a…`, el paquete AES-GCM base64 incrustado,
+  el reemplazo de 9 movimientos, las 3 notas `correctionLog`, el
+  `feedControls146` incrustado y la marca `_received148`.
+- **Flujo de Drive que queda**: `applyDriveSync()` sigue siendo la revisión
+  **manual** de la copia de Drive («Revisar corrección recibida»): lee el archivo
+  conectado, pide confirmación, importa con `importData`, llama a
+  `acknowledgeDriveSync()` y vuelve a encolar la sincronización si los registros
+  cambiaron. Se le quitó solo el modo `automatic` (que no tenía llamadas), la
+  comparación contra las huellas de la 1.48 y la escritura de `_received148`.
+  Se conservan `driveSyncCard()`, `readDriveSyncAsync146()`, `queueDriveSync()`,
+  `driveSyncConnected()`, `keepLocalDriveData()`, `connectDriveSync()` y
+  `disconnectDriveSync()`. El guardado normal sigue encolando la sincronización
+  en `txCommit136()`.
+- **`_received148`**: no lo usaba nada más; no queda ninguna referencia en `src/`
+  ni en los assets. En algún teléfono puede quedar la clave vieja en
+  `localStorage`, es inofensiva y no se lee.
 
-### 1.2 Exportar PDF (sin conexión)
+### 1.2 Material viejo fuera del runtime
 
-- Generador propio dentro de `ui156.js` (sin librerías): PDF 1.4 **100 % ASCII**, fuentes Helvetica/Helvetica-Bold con `WinAnsiEncoding` (los acentos van escapados en octal), varias páginas con salto de tabla y cabecera repetida, pie con paginación y fecha/hora de generación en hora de Bogotá.
-- **Contenido de los informes** (encabezado, período, resumen, tabla, pesos sin decimales y fechas locales):
-  - **Rentabilidad** (Finanzas → Rentabilidad): resultado provisional, ventas registradas, costo registrado de los lotes, Nequi, efectivo, cartera y número de lotes; tabla «Costos por lote» (lote, costo registrado, costo por libra, estado).
-  - **Ventas** (Ventas → «Ventas y despachos»): período del registro, total vendido, cobrado y por cobrar; tabla de ventas (fecha, cliente, código, peso, precio, total, cobrado, saldo, pago) y fila de totales.
-  - **Resumen de la finca** (Respaldos → tarjeta «Resumen en PDF»): lotes y aves, pollos disponibles, alimento, ventas, caja, cartera y resultado; tablas de lotes y de alimento/existencias.
-- **Botón «Descargar PDF»** en Finanzas → Rentabilidad, en Ventas (historial) y en Respaldos (tarjeta «Resumen en PDF»).
-- **Guardado:** usa el mismo mecanismo que la copia JSON: `FincaAndroid.exportFile(nombre.pdf, 'application/pdf', contenido)` en Android (selector de archivos del sistema, como el respaldo) y descarga por `Blob` + `<a download>` en Chromium/navegador.
+- `v157/recover148_antiguo.js`: guarda, documentado y **sin cargar**, el código
+  antiguo tal cual (`fingerprint148`, `localFingerprint148`, `recover148`), con
+  la nota de qué era, sus huellas, y **cómo se usaría** si una copia vieja de la
+  finca (huella `816de9ef…`) necesitara la corrección: guardar una copia, abrir
+  la app con esa copia cargada, pegar el archivo en la consola y llamar a
+  `recover148()`. `build_apk.py` no copia esa carpeta a los assets. Mismo criterio
+  que `correcciones_finca_133_135.js` de P2-3.
 
-### 1.3 Mecanismo Android: parche de 2 bytes en `classes.dex` (evaluado)
+### 1.3 Versión y notas
 
-Al revisar el puente nativo del APK base se encontró que `DeviceActions.exportFile` solo acepta nombres terminados en `.json` o `.ics`: cualquier otro (`.pdf`, `.csv`) retorna en silencio sin abrir el selector. Por eso el CSV de la 1.54 no se estaba guardando en el teléfono y el PDF tampoco podría.
-
-- **Cambio nativo mínimo:** en `build/base/Finca_San_Nicolas_base.apk` (`classes.dex`) se cambió un `return-void` (2 bytes: `0e 00`) por `goto +1` (`28 01`) en `MainActivity$DeviceActions.exportFile`, de modo que siempre entra a la única rama existente que abre `ACTION_CREATE_DOCUMENT` y escribe los bytes. No se añadieron permisos ni métodos ni clases; el tamaño del dex no cambia.
-- Se recalcularon el SHA-1 y el Adler-32 del encabezado del dex. El APK final se firma de nuevo con la llave original (v2), como siempre.
-- **Reproducible:** el parche está en `build/parche_exportar_156.py`; la base nueva tiene sha256 `eec2fb64…3196` y `build/build_apk.py` la verifica. La base anterior era `da2c37ba…bb29` (todas las versiones hasta 1.55.0).
-- **Riesgo evaluado:** es un cambio de flujo de bytes en un método existente, verificado con el desensamblador (`build/parche_exportar_156.py --verificar`), con el certificado v2 y con las suites; no se puede probar la instalación/guardado real en Android desde el sandbox, así que queda para la prueba en el teléfono de Juan. Si en el teléfono el selector no guardara, el plan B es usar el puente `FincaAndroid.print()` (Android permite «Guardar como PDF» sin cambios nativos).
-- **Efecto secundario bueno:** el guardado de CSV de la 1.54 (ventas, gastos, movimientos) queda habilitado por el mismo motivo.
-
-### 1.4 Versión y notas
-
-- `ui154.js`: notas de versión actualizadas a 1.56.0.
-- `build/build_apk.py`: copia `jsQR.js`, `ui156.js` y `jsQR-LICENSE.txt` a los assets; CSP y manifiesto sin cambios.
+- `src/js/capas/ui154.js`: `NOTAS154` con las novedades de la 1.57.0.
+- `src/js/capas/ui156.js`: `P156_VERSION = '1.57.0'` (metadatos del productor PDF).
+- `version.json`: `versionName 1.57.0`, `versionCode 202612066`, `sha256`
+  `29729f77…27a7`, `apkUrl` al APK de la raíz y `notes`.
+- `.github/workflows/ci.yml`: nuevo paso `Suite sin recover148 (1.57)`.
+- `qa/test_v157_sin_recover148.py`: suite nueva (20 comprobaciones en CI).
+- `qa/test_p2_154.py`: la comprobación de novedades lee `window.P2_NOTAS154` en
+  vez de buscar un texto fijo de la 1.56 (sigue siendo 65/65).
+- `README.md` actualizado a la 1.57.0.
+- En la raíz solo queda `Finca_San_Nicolas_Android_1_57_0.apk`; el 1.56.0 se subió
+  al Release `v1.56.0`.
 
 ## 2. Qué se probó
 
-Todas las suites sobre los **assets del APK firmado 1.56.0** con Chromium/Playwright (`/usr/bin/google-chrome`) a 390×844 y datos sintéticos:
+### 2.1 La corrección de la 1.48 ya está aplicada en los datos
+
+Con dos copias reales de Drive:
+
+| Copia | SHA-256 canónico | Estado |
+|---|---|---|
+| `respaldo-avicola-2026-12-22.json` | `816de9ef…e0a5` | estado viejo exacto que activaba `recover148` |
+| `Respaldo_antes_de_corregir_26dic2026_corte_22dic_0752.json` | `d1b3cf7a…d91ef` | estado corregido por la 1.48 |
+
+- Se descifró el paquete incrustado con la copia vieja: 9 movimientos (compra del
+  16 dic del lote 2, raciones del 20–22 dic y dos conciliaciones del 21 dic),
+  3 notas (`feed-product`, `package-opening-correction`, `confirmed-prior-meal`
+  del `2026-12-22T12:52:25.814Z`) y el control de iniciación en engorde del
+  Lot-002 (`control-1.46.1`, 20–24 dic).
+- Aplicarlo sobre la copia vieja da exactamente la huella `d1b3cf7a…`, la misma
+  del respaldo corregido del 26 dic en Drive.
+- En los datos actuales (`data_latest.json`, 26 dic) están las 3 notas y los
+  movimientos corregidos; los cambios posteriores (compra duplicada eliminada,
+  conciliaciones, raciones) están en su propio historial. El control del Lot-002
+  conserva período y origen (cerrado el 25 dic).
+
+### 2.2 Arranque antes y después (copia en estado viejo real)
+
+Con `respaldo-avicola-2026-12-22.json` (huella `816de9ef…`) y el reloj fijado al
+22 dic 2026, en Chromium 390×844:
+
+| | 1.56.0 (antes) | 1.57.0 (después) |
+|---|---|---|
+| Errores JavaScript | 0 | 0 |
+| Huella tras arrancar | `d1b3cf7a…` (se corrigió sola) | `816de9ef…` (intacta) |
+| marca `_received148` | `1` | no existe |
+| `correctionLog` | 29 → 32 notas | 29 (sin cambios) |
+| `feedControls146` Lot-002 | añadido | vacío, sin control |
+
+Con los datos actuales y con datos vacíos la 1.57.0 arranca sin errores
+JavaScript y deja los datos guardados **intactos**; tampoco crea `_received148`.
+Capturas y detalle en `v157/capturas/` y `v157/evidencia-antes-despues.md`.
+
+### 2.3 Suites (sobre los assets del APK firmado 1.57.0)
 
 | Suite | Resultado |
 |---|---|
@@ -53,38 +103,53 @@ Todas las suites sobre los **assets del APK firmado 1.56.0** con Chromium/Playwr
 | `qa/test_extension45.py` | **65/65** |
 | `qa/test_extension46.py` | **38/38** |
 | `qa/test_p1_153.py` | **33/33** |
-| `qa/test_p2_154.py` (incluye manifiesto y APK) | **65/65** |
+| `qa/test_p2_154.py` | **65/65** |
 | `qa/test_dialogos155.py` | **47/47** |
-| `qa/test_v156_qr_pdf.py` (**nueva**) | **50/50** |
+| `qa/test_v156_qr_pdf.py` | **50/50** |
+| `qa/test_v157_sin_recover148.py` (**nueva**) | **20/20** (23/23 con copias reales) |
 
-`qa/test_v156_qr_pdf.py` cubre:
+`qa/test_v157_sin_recover148.py` comprueba:
 
-- **Lector:** carga de `jsQR` y de `qr.js`; botón «Leer QR» en Beneficio, Ventas y Clientes; campos de cámara (`accept=image/* capture=environment`) y galería; QR generados con el `qr.js` de la app para P-0001 (disponible), P-0002 (vendido, con venta), P-0003 (apartado, también por código manual), P-0004/P-0005 (código de venta de varias aves), R-0001 (ave de seguimiento) y X-9999 (desconocido → «Ese código no es de esta finca», sin abrir ficha); navegación automática a Beneficio/Ventas/Lotes; ficha del pollo con «Ver en Beneficio», «Ver venta», «Leer otro QR» y «Cerrar»; «Ver ficha» en Beneficio y lector desde el detalle del pollo.
-- **PDF:** descarga real de los tres informes comprobando nombre de archivo, cabecera `%PDF-1.4`, tabla `xref` con offsets válidos, `%%EOF`, texto con «Finca San Nicolás», período, resumen con los totales del caso de prueba, tablas, pesos sin decimales (ningún importe con céntimos), fechas locales, sello de generación y pie de página; PDF de 70 ventas con varias páginas y numeración; comprobación del puente Android simulado (`FincaAndroid.exportFile` recibe nombre `.pdf`, mime `application/pdf`, contenido ASCII que empieza por `%PDF-1.4`); y con `--apk` verifica el parche del dex y que `assets/ui156.js`, `assets/jsQR.js` y la licencia están dentro del APK.
+- Los assets construidos y el APK **no contienen** `recover148`, `_received148`,
+  `fingerprint148`, `localFingerprint148`, `816de9ef`, `d1b3cf7a`, el prefijo
+  del paquete cifrado, `Finca|1.46.9|` ni `No coincide la corrección`, y no
+  incluyen `v157/recover148_antiguo.js`.
+- El flujo manual de Drive sigue presente (`applyDriveSync()`, `driveSyncCard()`,
+  `readDriveSyncAsync146()`, `keepLocalDriveData()`, `queueDriveSync()`) y
+  `applyDriveSync` ya no recibe el modo automático.
+- Arranque sin errores JavaScript en los tres casos: datos vacíos, datos actuales
+  y copia en estado viejo; en los dos últimos los datos guardados quedan idénticos
+  y no aparece `_received148`.
+- Con `--real-data` y `--old-data` (validación local, no en CI): la copia vieja
+  tiene huella `816de9ef…` y sigue igual tras arrancar; la copia actual ya trae
+  la corrección de la 1.48.
 
-**Validación de los PDF:** además de la suite, los tres PDF reales pasaron `qpdf --check` («No syntax or stream encoding errors found») y `pdftotext -layout` mostró encabezado, resumen, tabla y pie completos.
+### 2.4 Construcción y firma
 
-**Con datos reales** (copia del 26 dic, `/tmp/finca/data_latest.json`: 2 lotes, 87 movimientos; se añadieron a la copia de prueba 2 compras heredadas de bolsas, un beneficio de 2 aves de 900 g en Lot-001 y una venta ocasional de P-0001 por $ 27.000 para ejercitar lector y PDF):
-- Lector: etiqueta QR de P-0001 generada por el `qr.js` de la app → ficha del pollo con lote Lot-001, peso 1 lb + 400 g, costo provisional $ 14.432, venta de $ 27.000; código desconocido → mensaje exacto.
-- PDF Rentabilidad: 2 lotes, costos $ 562.833 (Lot-001, parcial) y $ 438.814 (Lot-002), ventas $ 27.000, efectivo $ 27.000, período 15/11/2026–28/12/2026. PDF Ventas: 1 venta, total/cobrado $ 27.000. PDF Resumen: 2 lotes activos, 76 aves vivas, 1 pollo disponible.
-- Capturas en `v156/capturas/`: etiqueta QR de P-0001, pantalla del lector, ficha tras leer el QR, código desconocido y los tres PDF en pagina 1.
-
-**Construcción y firma:**
-
-- Dos builds sin firmar de 1.56.0 dan el mismo sha256 (`25977685996968b2954c9fa677e0a41d17299333e04b0db3cb4c0f9c60d6de45`, 416.486 bytes).
-- Dos builds firmados con la llave original dan el mismo sha256 (`4d1d739a1b82556cc99230f4f9e3b8518e2d36473cb8b265d5e1a42efd80d983`, 423.617 bytes), firma v2 verificada y certificado `054869c3…cb05`.
-- La llave y el txt de contraseñas se descargaron temporalmente de la carpeta privada de Drive, se usaron solo por variables de entorno y se borraron; las contraseñas no se guardaron en notas, commits, MEMORY ni mensajes.
+- Dos builds sin firmar de 1.57.0 dan el mismo sha256
+  (`750a23ec15d8cf71aefaff83e7cbad7771a352f9974299eb7f462aaecf6e7f8b`, 407.588
+  bytes) y reconstruyen byte a byte las 26/26 entradas del APK firmado.
+- Dos builds firmados con la llave original dan el mismo sha256
+  (`29729f77624698fcf2da7aa6ab4161d98df8b1c02befc09b19ad77f2d55227a7`, 415.425
+  bytes), firma v2 verificada, certificado `054869c3…cb05`.
+- La llave y el txt de contraseñas se descargaron temporalmente de la carpeta
+  privada de Drive, se usaron solo en variables de entorno y se borraron; las
+  contraseñas no se guardaron en notas, commits, MEMORY ni mensajes.
 
 ## 3. Publicación
 
-- `version.json`: `versionName 1.56.0`, `versionCode 202612065`, `sha256 4d1d739a…d983`, `apkUrl` a `.../main/Finca_San_Nicolas_Android_1_56_0.apk` y `notes` con las novedades.
-- En la raíz queda solo `Finca_San_Nicolas_Android_1_56_0.apk`; la 1.55.0 se conservó como Release `v1.55.0` (y 1.54.0 y anteriores ya estaban en Releases).
-- Actualizador comprobado: la 1.55.0 instalada (assets del APK 1.55.0) con el `version.json` de `main` muestra «Nueva versión 1.56.0» y sus novedades (captura en `v156/capturas/`).
+- `version.json`: `versionName 1.57.0`, `versionCode 202612066`, `sha256
+  29729f77…27a7`, `apkUrl` a
+  `https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_57_0.apk`
+  y `notes` con las novedades.
+- `Finca_San_Nicolas_Android_1_57_0.apk` en la raíz de `main`; 1.56.0 en el
+  Release `v1.56.0`.
+- Verificación del actualizador de la 1.56.0 desde `main` en
+  `v157/capturas/Verificación - el actualizador de la 1.56.0 ofrece la 1.57.0.png`.
 
 ## 4. Qué queda
 
-- **Instalar y probar la 1.56.0 en el teléfono**: lectura con foto (el selector del teléfono abre Archivos/Fotos; la cámara directa requiere cambio nativo), guardado del PDF/CSV con el selector de archivos y comprobar que la 1.55.0 ofrece la actualización.
-- **Cámara directa en Android** (opcional): cambiar `onShowFileChooser` del puente nativo o añadir permiso de cámara + `getUserMedia`; evaluado y no necesario para leer etiquetas eligiendo una foto.
-- **Drive con dos teléfonos** (sincronización entre dos custodios): pendiente.
-- **La llave fuera de Drive** (segundo custodio / gestor de contraseñas): paso de Juan.
-- **`recover148`** (corrección antigua de la finca aún en el código): fuera de esta versión.
+- **Paso de Juan:** Drive con dos teléfonos y la llave fuera de Drive (segundo
+  custodio); no son cambios de esta versión.
+- Instalar la 1.57.0 en el teléfono desde Configuración → Respaldos → «Buscar
+  actualizaciones» y probar el arranque con sus datos (no cambia ningún registro).

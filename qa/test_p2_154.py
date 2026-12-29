@@ -463,7 +463,10 @@ def main():
             page.evaluate("()=>goTab('respaldo','respaldo')")
             page.wait_for_timeout(500)
             nov = page.evaluate("document.getElementById('view').innerText")
-            check('P2-5 Novedades de la versión visibles en Configuración', ('Novedades de la versión ' + EXP_VERSION) in nov and 'Lector de QR' in nov, nov[:260])
+            notas_vis = page.evaluate("()=>window.P2_NOTAS154||[]")
+            check('P2-5 Novedades de la versión visibles en Configuración',
+                  ('Novedades de la versión ' + EXP_VERSION) in nov and bool(notas_vis)
+                  and all(n in nov for n in notas_vis), nov[:260])
             page.locator('button:has-text("Buscar actualizaciones")').click()
             page.wait_for_timeout(700)
             dlg = page.locator('dialog.p2-dialogo').inner_text()

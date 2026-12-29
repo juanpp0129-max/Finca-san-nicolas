@@ -1,12 +1,11 @@
 {
-  "versionCode": 202612065,
-  "versionName": "1.56.0",
-  "sha256": "4d1d739a1b82556cc99230f4f9e3b8518e2d36473cb8b265d5e1a42efd80d983",
-  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_56_0.apk",
+  "versionCode": 202612066,
+  "versionName": "1.57.0",
+  "sha256": "29729f77624698fcf2da7aa6ab4161d98df8b1c02befc09b19ad77f2d55227a7",
+  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_57_0.apk",
   "notes": [
-    "Lector de QR: en Beneficio, Ventas/Clientes y la ficha del pollo lee el código con una foto o una imagen del teléfono; abre la ficha, la venta o el beneficio que corresponde y avisa «Ese código no es de esta finca» si no lo reconoce.",
-    "Exportar PDF desde Finanzas → Rentabilidad, Ventas y Respaldos: encabezado, período, resumen y tabla, pesos sin decimales, fechas locales y fecha/hora de generación, sin conexión.",
-    "El PDF y el CSV se guardan con el mismo selector de archivos que la copia JSON; el guardado de CSV también quedó corregido en el teléfono.",
-    "La tabla de alimentación, los horarios, los registros anteriores y los datos de la finca no cambian."
+    "Se quitó del arranque la recuperación automática antigua de la corrección de la 1.48: la app ya no lleva dentro los datos de esa corrección ni las huellas fijas que la buscaban.",
+    "Los registros guardados, la copia de Drive y los datos de la finca no cambian: la aplicación arranca igual con los datos actuales.",
+    "Se conserva la revisión manual de la copia de Drive y todo lo de la 1.56: lector de QR sin conexión y exportar PDF."
   ]
 }

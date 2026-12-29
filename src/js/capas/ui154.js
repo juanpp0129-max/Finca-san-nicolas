@@ -19,10 +19,9 @@
  window.P2_ESQUEMA154=154;
 
  const NOTAS154=[
-  'Lector de QR: en Beneficio, Ventas/Clientes y la ficha del pollo lee el código con una foto o una imagen del teléfono; abre la ficha, la venta o el beneficio que corresponde y avisa «Ese código no es de esta finca» si no lo reconoce.',
-  'Exportar PDF desde Finanzas → Rentabilidad, Ventas y Respaldos: encabezado, período, resumen y tabla, pesos sin decimales, fechas locales y fecha/hora de generación, sin conexión.',
-  'El PDF y el CSV se guardan con el mismo selector de archivos que la copia JSON (además, el guardado de CSV ya funciona en el teléfono).',
-  'La tabla de alimentación, los horarios, los registros anteriores y los datos de la finca no cambian.'
+  'Se quitó del arranque la recuperación automática antigua de la corrección de la 1.48: la app ya no lleva dentro los datos de esa corrección ni las huellas fijas que la buscaban.',
+  'Los registros guardados, la copia de Drive y los datos de la finca no cambian: la aplicación arranca igual con los datos actuales.',
+  'Se conserva la revisión manual de la copia de Drive y todo lo de la 1.56: lector de QR sin conexión y exportar PDF.'
  ];
  window.P2_NOTAS154=NOTAS154;
 

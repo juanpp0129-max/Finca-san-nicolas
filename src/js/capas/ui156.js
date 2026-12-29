@@ -14,7 +14,7 @@
 (()=>{
  'use strict';
 
- const P156_VERSION = '1.56.0';
+ const P156_VERSION = '1.57.0';
  const P156_ESCUELA = 'Ese código no es de esta finca';
 
  /* ================================================================== */
