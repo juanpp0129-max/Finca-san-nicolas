@@ -15,6 +15,10 @@ Uso:
 El APK base fijo (`build/base/Finca_San_Nicolas_base.apk`) solo trae la parte
 nativa (AndroidManifest.xml, resources.arsc, classes*.dex); todos los assets
 salen de `src/` y el icono de la app sale de `src/icon-192.png`.
+Desde 1.56.0 la base lleva un parche de 2 bytes en `classes.dex`
+(`build/parche_exportar_156.py`) para que `FincaAndroid.exportFile` acepte
+cualquier extensión y pueda guardar el PDF y el CSV; sin permisos nuevos ni
+métodos nuevos.
 
 Firma (opcional, --sign): lee la llave de las variables de entorno, nunca de
 argumentos ni del repositorio:
@@ -44,7 +48,7 @@ sys.path.insert(0, str(HERE))
 from axml import patch_manifest  # noqa: E402
 
 BASE_APK = HERE / 'base' / 'Finca_San_Nicolas_base.apk'
-BASE_SHA256 = 'da2c37bad40df6356feb5d36ee4b389de75bc0566a1494f12fa1d155e61fbb29'
+BASE_SHA256 = 'eec2fb64a5c0b13e6b2b4d813ffa533d573735f96fbb2fbd0c3a47285e4e3196'
 APKSIG_JAR = HERE / 'tools' / 'apksig.jar'
 FIRMAR_JAVA = HERE / 'tools' / 'FirmarApk.java'
 VERIFICAR_JAVA = HERE / 'tools' / 'VerificarApk.java'
@@ -120,11 +124,11 @@ def ensamblar_assets(version: str, destino: Path) -> dict:
     archivos['index.html'] = render_index(version)
     archivos['sw.js'] = render_sw(version)
     archivos['manifest.webmanifest'] = (SRC / 'manifest.webmanifest').read_bytes()
-    for n in ('icon.svg', 'icon-192.png', 'icon-512.png', 'LEEME.txt', 'QR-LICENSE.txt'):
+    for n in ('icon.svg', 'icon-192.png', 'icon-512.png', 'LEEME.txt', 'QR-LICENSE.txt', 'jsQR-LICENSE.txt'):
         archivos[n] = (SRC / n).read_bytes()
-    for n in ('qr.js', 'abastecimiento.js'):
+    for n in ('qr.js', 'abastecimiento.js', 'jsQR.js'):
         archivos[n] = (SRC / 'js' / 'lib' / n).read_bytes()
-    for n in ('ui146.js', 'ui152.js', 'ui153.js'):
+    for n in ('ui146.js', 'ui152.js', 'ui153.js', 'ui156.js'):
         archivos[n] = (SRC / 'js' / 'capas' / n).read_bytes()
     archivos['ui154.js'] = render_ui154(version)
     for p in sorted((SRC / 'assets').glob('*')):

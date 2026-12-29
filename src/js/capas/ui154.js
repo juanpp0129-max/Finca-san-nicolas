@@ -19,10 +19,10 @@
  window.P2_ESQUEMA154=154;
 
  const NOTAS154=[
-  'La extensión del día 45 cuenta desde el día 46 aunque se encienda más tarde; los días sin ración registrada se muestran como «sin registro».',
-  'El estado, el consumo de la etapa, las proyecciones y el saldo cuentan los días desde el día 46; la iniciación física en engorde sigue sin fecha de fin.',
-  'Los avisos de confirmación salen en la hoja de la app: salir sin guardar, comprar o vender con ajuste de redondeo, importar copia, saldos de apertura, ración con iniciación, duplicados y apertura de bulto.',
-  'La tabla de alimentación, los horarios y los registros anteriores no cambian.'
+  'Lector de QR: en Beneficio, Ventas/Clientes y la ficha del pollo lee el código con una foto o una imagen del teléfono; abre la ficha, la venta o el beneficio que corresponde y avisa «Ese código no es de esta finca» si no lo reconoce.',
+  'Exportar PDF desde Finanzas → Rentabilidad, Ventas y Respaldos: encabezado, período, resumen y tabla, pesos sin decimales, fechas locales y fecha/hora de generación, sin conexión.',
+  'El PDF y el CSV se guardan con el mismo selector de archivos que la copia JSON (además, el guardado de CSV ya funciona en el teléfono).',
+  'La tabla de alimentación, los horarios, los registros anteriores y los datos de la finca no cambian.'
  ];
  window.P2_NOTAS154=NOTAS154;
 

@@ -1,12 +1,12 @@
 {
-  "versionCode": 202612064,
-  "versionName": "1.55.0",
-  "sha256": "0628a7dc95305eb0c0124f7ba2bac166e000eb1bb5f5391e070c2a16b1e48e3e",
-  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_55_0.apk",
+  "versionCode": 202612065,
+  "versionName": "1.56.0",
+  "sha256": "4d1d739a1b82556cc99230f4f9e3b8518e2d36473cb8b265d5e1a42efd80d983",
+  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_56_0.apk",
   "notes": [
-    "La extensión del día 45 cuenta desde el día 46 aunque se encienda más tarde; los días sin ración registrada se muestran como «sin registro».",
-    "El estado, el consumo de la etapa, las proyecciones y el saldo cuentan los días desde el día 46; la iniciación física en engorde sigue sin fecha de fin.",
-    "Los avisos de confirmación salen en la hoja de la app: salir sin guardar, comprar o vender con ajuste de redondeo, importar copia, saldos de apertura, ración con iniciación, duplicados y apertura de bulto.",
-    "La tabla de alimentación, los horarios y los registros anteriores no cambian."
+    "Lector de QR: en Beneficio, Ventas/Clientes y la ficha del pollo lee el código con una foto o una imagen del teléfono; abre la ficha, la venta o el beneficio que corresponde y avisa «Ese código no es de esta finca» si no lo reconoce.",
+    "Exportar PDF desde Finanzas → Rentabilidad, Ventas y Respaldos: encabezado, período, resumen y tabla, pesos sin decimales, fechas locales y fecha/hora de generación, sin conexión.",
+    "El PDF y el CSV se guardan con el mismo selector de archivos que la copia JSON; el guardado de CSV también quedó corregido en el teléfono.",
+    "La tabla de alimentación, los horarios, los registros anteriores y los datos de la finca no cambian."
   ]
 }
