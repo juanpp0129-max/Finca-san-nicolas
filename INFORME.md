@@ -144,8 +144,12 @@ Capturas y detalle en `v157/capturas/` y `v157/evidencia-antes-despues.md`.
   y `notes` con las novedades.
 - `Finca_San_Nicolas_Android_1_57_0.apk` en la raíz de `main`; 1.56.0 en el
   Release `v1.56.0`.
-- Verificación del actualizador de la 1.56.0 desde `main` en
-  `v157/capturas/Verificación - el actualizador de la 1.56.0 ofrece la 1.57.0.png`.
+- **Actualizador comprobado:** con los assets de la 1.56.0 reales y `main`
+  publicado, «Buscar actualizaciones» muestra «Nueva versión 1.57.0» con las
+  notas y los botones «Instalar» / «Ahora no», sin errores JavaScript. Captura
+  en `v157/capturas/Verificación - el actualizador de la 1.56.0 ofrece la 1.57.0.png`.
+- CI de `main` en verde: construye dos veces desde `src/`, verifica la
+  equivalencia byte a byte con el APK publicado y corre las 8 suites.
 
 ## 4. Qué queda
 
