@@ -6,7 +6,6 @@ window.addEventListener('popstate',onHistoryBack);
 (async()=>{
 if(loadError136){render();return;}
 db=p2MigrarEsquema154(db);
-await recover148();
 autoFeedToday();
 render();
 syncHomeIcon(false);
