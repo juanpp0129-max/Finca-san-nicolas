@@ -206,7 +206,7 @@ def run(url):
         st = state(page)
         check('3.2 El estado guardado marca la falla', bool(st and st.get('ok') is False and st.get('reason') == 'sinCambios'), st)
         check('3.3 La tarjeta conserva las acciones de corrección',
-              'Revisar corrección recibida' in card and 'Reenviar copia y comprobar' in card, card[:300])
+              'Actualizar datos desde Drive' in card and 'Reenviar copia y comprobar' in card, card[:300])
         ctx.close()
 
         # 4. Con conflicto pendiente no se reenvía nada solo y se muestra el aviso

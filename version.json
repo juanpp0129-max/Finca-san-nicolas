@@ -1,12 +1,13 @@
 {
-  "versionCode": 202612067,
-  "versionName": "1.58.0",
-  "sha256": "79740e64b38e648637295a70d6b3148cb55533dba09f72f055f8f2015f3f2867",
-  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_58_0.apk",
+  "versionCode": 202612068,
+  "versionName": "1.59.0",
+  "sha256": "999002ffb75304b37f2c062d4b45c0a50ef84ced41f2194378fb39a44ad64e49",
+  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_59_0.apk",
   "notes": [
-    "La copia a Drive vuelve a enviarse sola al abrir la app y al volver del segundo plano, aunque no hayas guardado nada nuevo.",
-    "Después de cada envío la app comprueba que la copia quedó en Drive: la tarjeta «Sincronización con Drive» muestra «Última copia confirmada en Drive» con día y hora, o el aviso claro de qué falló (archivo sin conectar, cambios pendientes, error o copia que no cambió).",
-    "Botones nuevos en la tarjeta: «Reenviar copia y comprobar» y «Elegir otro archivo de Drive» (o «Elegir el archivo que ya está en Drive» si está desconectado) para reconectar; «Desconectar» ahora pide confirmación.",
-    "Los registros de la finca no cambian: todo lo de la 1.57 sigue igual (sin la recuperación automática antigua) y se conservan el lector de QR y exportar PDF."
+    "Botón nuevo «Actualizar datos desde Drive» en la tarjeta «Sincronización con Drive»: lee el archivo conectado de Drive, muestra una vista previa de lo que cambia (registro por registro, antes → después, existencias y compensaciones entre lotes) y, tras confirmar, deja los datos aplicados. Se guarda una copia para deshacer el cambio.",
+    "Botón «Elegir archivo de correcciones en Drive» para elegir la primera vez el archivo Finca_San_Nicolas_datos.json de la carpeta «Finca San Nicolás» (allí Spark publica las correcciones). Si no aplicas lo elegido, la app desconecta Drive para no reemplazar ese archivo con los datos del celular; después basta con pulsar «Actualizar datos desde Drive».",
+    "Inventario avisa de un «Cuadre desfasado de existencias» cuando un cambio posterior en los registros deja un pesaje sin coincidir con el saldo calculado, con el botón «Recalcular diferencias de los cuadres» (lo pesado no cambia y la diferencia se corrige). Así se corrige el cuadre de engorde del 21 dic 4 p. m., que había quedado en −635 g en vez de +39,365 kg tras borrarse la compra duplicada del 26 dic, y la existencia del 30 dic vuelve a cuadrar (113,751 kg).",
+    "En Inventario → Abastecimiento, tarjeta «Cuánto falta por lote para terminar la etapa»: por lote, cuánto alimento le falta para terminar su etapa, lo que cubre el inventario, lo que habría que comprar de tu bolsillo (con valor aproximado y la fecha de compra; al comprarlo se elige «Lote que financia» para acreditarlo a ese lote) y el costo acumulado del lote a la fecha; y por producto, existencias, consumo previsto de los lotes y lo que sobra o falta.",
+    "Se conserva todo lo de la 1.58 (reenvío al abrir, copia confirmada en Drive, «Reenviar copia y comprobar» y «Elegir otro archivo de Drive») y los registros de la finca no cambian al actualizar."
   ]
 }
