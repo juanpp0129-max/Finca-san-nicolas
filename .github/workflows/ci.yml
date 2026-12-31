@@ -83,3 +83,6 @@ jobs:
 
       - name: Suite sin recover148 (1.57)
         run: python3 qa/test_v157_sin_recover148.py --assets /tmp/build-a/assets --apk /tmp/build-a/Finca.apk
+
+      - name: Suite arreglo de sincronización con Drive
+        run: python3 qa/test_fix_drive_sync.py --assets /tmp/build-a/assets
