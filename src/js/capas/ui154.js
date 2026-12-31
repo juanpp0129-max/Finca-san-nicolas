@@ -19,9 +19,10 @@
  window.P2_ESQUEMA154=154;
 
  const NOTAS154=[
-  'Se quitó del arranque la recuperación automática antigua de la corrección de la 1.48: la app ya no lleva dentro los datos de esa corrección ni las huellas fijas que la buscaban.',
-  'Los registros guardados, la copia de Drive y los datos de la finca no cambian: la aplicación arranca igual con los datos actuales.',
-  'Se conserva la revisión manual de la copia de Drive y todo lo de la 1.56: lector de QR sin conexión y exportar PDF.'
+  'La copia a Drive vuelve a enviarse sola al abrir la app y al volver del segundo plano, aunque no hayas guardado nada nuevo.',
+  'Después de cada envío la app comprueba que la copia quedó en Drive: la tarjeta «Sincronización con Drive» muestra «Última copia confirmada en Drive» con día y hora, o el aviso claro de qué falló (archivo sin conectar, cambios pendientes, error o copia que no cambió).',
+  'Botones nuevos en la tarjeta: «Reenviar copia y comprobar» y «Elegir otro archivo de Drive» (o «Elegir el archivo que ya está en Drive» si está desconectado) para reconectar; «Desconectar» ahora pide confirmación.',
+  'Los registros de la finca no cambian: todo lo de la 1.57 sigue igual (sin la recuperación automática antigua) y se conservan el lector de QR y exportar PDF.'
  ];
  window.P2_NOTAS154=NOTAS154;
 

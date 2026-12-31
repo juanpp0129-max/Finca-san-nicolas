@@ -1,101 +1,50 @@
-# 1.57.0 — fuera recover148 (corrección antigua incrustada) del código y del arranque
+# 1.58.0 — arreglo de la sincronización con Drive (la copia vuelve a llegar y la tarjeta lo muestra)
 
-**Base:** `main` en `35db64b` (1.56.0 publicada, `versionCode 202612065`, merge `b8e4efd`).
-**Rama:** `codex/v157-sin-recover148`, mergeada a `main`.
+**Base:** `main` en `ae2772b` (1.57.0 publicada, `versionCode 202612066`).
+**Rama:** `codex/fix-drive-sync` (c4e8bc4, cabeza 7a55973; informe y capturas en
+`fix-drive-sync/`), mergeada a `main` en `3de4982`.
 **Sin tocar:** la tabla `ROSS_MIXTA_2022`, los horarios, los cálculos de manejo, los
-datos de la finca (localStorage del teléfono o Drive) ni la carpeta privada de firma.
+datos de la finca (localStorage del teléfono o Drive), la parte nativa del APK ni la
+carpeta privada de firma. El arreglo es **solo JavaScript** de la app.
 
-## 1. Qué cambió
+## 1. Qué se arregló y por qué
 
-### 1.1 Código y arranque
+El archivo de Drive que usa la app, `Finca_San_Nicolas_datos.json` (en «Mi unidad»),
+no cambiaba desde el 26 de diciembre a las 6:38 a. m. (78 movimientos) mientras el
+teléfono tenía 98 movimientos hasta el 30 de diciembre. El teléfono guardaba bien en
+su base local y llamaba a la sincronización al guardar, pero el lado nativo no escribió
+(archivo desvinculado, con cambios pendientes o permiso SAF perdido) y **la app no lo
+mostraba en ninguna parte**: la tarjeta «Sincronización con Drive» seguía diciendo
+«Conectado». Además, la 1.57.0 quitó el envío automático al abrir la app (lo hacía
+`recover148` en la 1.54–1.56), así que el parón se notaba todavía más.
 
-- **`src/js/nucleo/arranque.js`**: se quitó `await recover148();`. El arranque
-  pasa de `db=p2MigrarEsquema154(db)` a `autoFeedToday()` sin recuperación
-  automática antigua.
-- **`src/js/vistas/respaldo.js`**: se borraron `fingerprint148()`,
-  `localFingerprint148()` y `recover148()` (48 líneas): la huella SHA-256, las
-  huellas fijas `816de9ef…` / `d1b3cf7a…`, el paquete AES-GCM base64 incrustado,
-  el reemplazo de 9 movimientos, las 3 notas `correctionLog`, el
-  `feedControls146` incrustado y la marca `_received148`.
-- **Flujo de Drive que queda**: `applyDriveSync()` sigue siendo la revisión
-  **manual** de la copia de Drive («Revisar corrección recibida»): lee el archivo
-  conectado, pide confirmación, importa con `importData`, llama a
-  `acknowledgeDriveSync()` y vuelve a encolar la sincronización si los registros
-  cambiaron. Se le quitó solo el modo `automatic` (que no tenía llamadas), la
-  comparación contra las huellas de la 1.48 y la escritura de `_received148`.
-  Se conservan `driveSyncCard()`, `readDriveSyncAsync146()`, `queueDriveSync()`,
-  `driveSyncConnected()`, `keepLocalDriveData()`, `connectDriveSync()` y
-  `disconnectDriveSync()`. El guardado normal sigue encolando la sincronización
-  en `txCommit136()`.
-- **`_received148`**: no lo usaba nada más; no queda ninguna referencia en `src/`
-  ni en los assets. En algún teléfono puede quedar la clave vieja en
-  `localStorage`, es inofensiva y no se lee.
+El detalle de la investigación está en `fix-drive-sync/INFORME.md` (incluye la tabla de
+envío al abrir/guardar de las versiones 1.53–1.57 y la revisión del dex y de
+`DriveSync`).
 
-### 1.2 Material viejo fuera del runtime
+### Qué hace ahora la 1.58.0
 
-- `v157/recover148_antiguo.js`: guarda, documentado y **sin cargar**, el código
-  antiguo tal cual (`fingerprint148`, `localFingerprint148`, `recover148`), con
-  la nota de qué era, sus huellas, y **cómo se usaría** si una copia vieja de la
-  finca (huella `816de9ef…`) necesitara la corrección: guardar una copia, abrir
-  la app con esa copia cargada, pegar el archivo en la consola y llamar a
-  `recover148()`. `build_apk.py` no copia esa carpeta a los assets. Mismo criterio
-  que `correcciones_finca_133_135.js` de P2-3.
+- **Reenvío automático al abrir** (0,9 s después de arrancar, si Drive está conectado,
+  inicializado y sin conflicto) y **al volver del segundo plano**, aunque no haya
+  registros nuevos.
+- **Comprobación de cada envío**: 3,5 s después la app lee el archivo de Drive
+  (`readDriveSyncAsync`) y compara su contenido con la copia enviada; guarda el
+  resultado en `localStorage` (`avicola_san_nicolas_v1_drivesync`).
+- **La tarjeta lo muestra**:
+  - «Última copia confirmada en Drive: dd/mm hh:mm» cuando quedó comprobada;
+  - aviso claro de qué falló: archivo sin conectar, cambios pendientes, «La última
+    actualización no llegó al archivo de Drive…» o el error concreto.
+- **Botones nuevos**: «Reenviar copia y comprobar» y «Elegir otro archivo de Drive»
+  (conectado) o «Elegir el archivo que ya está en Drive» (desconectado) para reconectar
+  con `repairDriveSyncAsync` y dejar el archivo conectado con los registros del
+  celular; «Desconectar» ahora pide confirmación con la hoja de la app y limpia el
+  estado guardado.
 
-### 1.3 Versión y notas
-
-- `src/js/capas/ui154.js`: `NOTAS154` con las novedades de la 1.57.0.
-- `src/js/capas/ui156.js`: `P156_VERSION = '1.57.0'` (metadatos del productor PDF).
-- `version.json`: `versionName 1.57.0`, `versionCode 202612066`, `sha256`
-  `29729f77…27a7`, `apkUrl` al APK de la raíz y `notes`.
-- `.github/workflows/ci.yml`: nuevo paso `Suite sin recover148 (1.57)`.
-- `qa/test_v157_sin_recover148.py`: suite nueva (20 comprobaciones en CI).
-- `qa/test_p2_154.py`: la comprobación de novedades lee `window.P2_NOTAS154` en
-  vez de buscar un texto fijo de la 1.56 (sigue siendo 65/65).
-- `README.md` actualizado a la 1.57.0.
-- En la raíz solo queda `Finca_San_Nicolas_Android_1_57_0.apk`; el 1.56.0 se subió
-  al Release `v1.56.0`.
+Archivos cambiados: `src/js/nucleo/arranque.js` y `src/js/vistas/respaldo.js`.
 
 ## 2. Qué se probó
 
-### 2.1 La corrección de la 1.48 ya está aplicada en los datos
-
-Con dos copias reales de Drive:
-
-| Copia | SHA-256 canónico | Estado |
-|---|---|---|
-| `respaldo-avicola-2026-12-22.json` | `816de9ef…e0a5` | estado viejo exacto que activaba `recover148` |
-| `Respaldo_antes_de_corregir_26dic2026_corte_22dic_0752.json` | `d1b3cf7a…d91ef` | estado corregido por la 1.48 |
-
-- Se descifró el paquete incrustado con la copia vieja: 9 movimientos (compra del
-  16 dic del lote 2, raciones del 20–22 dic y dos conciliaciones del 21 dic),
-  3 notas (`feed-product`, `package-opening-correction`, `confirmed-prior-meal`
-  del `2026-12-22T12:52:25.814Z`) y el control de iniciación en engorde del
-  Lot-002 (`control-1.46.1`, 20–24 dic).
-- Aplicarlo sobre la copia vieja da exactamente la huella `d1b3cf7a…`, la misma
-  del respaldo corregido del 26 dic en Drive.
-- En los datos actuales (`data_latest.json`, 26 dic) están las 3 notas y los
-  movimientos corregidos; los cambios posteriores (compra duplicada eliminada,
-  conciliaciones, raciones) están en su propio historial. El control del Lot-002
-  conserva período y origen (cerrado el 25 dic).
-
-### 2.2 Arranque antes y después (copia en estado viejo real)
-
-Con `respaldo-avicola-2026-12-22.json` (huella `816de9ef…`) y el reloj fijado al
-22 dic 2026, en Chromium 390×844:
-
-| | 1.56.0 (antes) | 1.57.0 (después) |
-|---|---|---|
-| Errores JavaScript | 0 | 0 |
-| Huella tras arrancar | `d1b3cf7a…` (se corrigió sola) | `816de9ef…` (intacta) |
-| marca `_received148` | `1` | no existe |
-| `correctionLog` | 29 → 32 notas | 29 (sin cambios) |
-| `feedControls146` Lot-002 | añadido | vacío, sin control |
-
-Con los datos actuales y con datos vacíos la 1.57.0 arranca sin errores
-JavaScript y deja los datos guardados **intactos**; tampoco crea `_received148`.
-Capturas y detalle en `v157/capturas/` y `v157/evidencia-antes-despues.md`.
-
-### 2.3 Suites (sobre los assets del APK firmado 1.57.0)
+### 2.1 Suites sobre los assets del APK firmado 1.58.0
 
 | Suite | Resultado |
 |---|---|
@@ -106,54 +55,64 @@ Capturas y detalle en `v157/capturas/` y `v157/evidencia-antes-despues.md`.
 | `qa/test_p2_154.py` | **65/65** |
 | `qa/test_dialogos155.py` | **47/47** |
 | `qa/test_v156_qr_pdf.py` | **50/50** |
-| `qa/test_v157_sin_recover148.py` (**nueva**) | **20/20** (23/23 con copias reales) |
+| `qa/test_v157_sin_recover148.py` | **20/20** |
+| `qa/test_fix_drive_sync.py` (**nueva**) | **32/32** |
 
-`qa/test_v157_sin_recover148.py` comprueba:
+`qa/test_fix_drive_sync.py` (Chromium/Playwright, puente `FincaAndroid` falso, datos
+sintéticos) cubre: envío al abrir aunque no haya registros nuevos, guardado +
+comprobación, aviso claro cuando la copia no llegó, conflicto (no envía solo y avisa),
+reconexión eligiendo el archivo existente, confirmación al desconectar, vuelta del
+segundo plano y comprobaciones estáticas (no se añadió `confirm` nativo, no vuelve
+`recover148`). Se añadió como paso en `.github/workflows/ci.yml`.
 
-- Los assets construidos y el APK **no contienen** `recover148`, `_received148`,
-  `fingerprint148`, `localFingerprint148`, `816de9ef`, `d1b3cf7a`, el prefijo
-  del paquete cifrado, `Finca|1.46.9|` ni `No coincide la corrección`, y no
-  incluyen `v157/recover148_antiguo.js`.
-- El flujo manual de Drive sigue presente (`applyDriveSync()`, `driveSyncCard()`,
-  `readDriveSyncAsync146()`, `keepLocalDriveData()`, `queueDriveSync()`) y
-  `applyDriveSync` ya no recibe el modo automático.
-- Arranque sin errores JavaScript en los tres casos: datos vacíos, datos actuales
-  y copia en estado viejo; en los dos últimos los datos guardados quedan idénticos
-  y no aparece `_received148`.
-- Con `--real-data` y `--old-data` (validación local, no en CI): la copia vieja
-  tiene huella `816de9ef…` y sigue igual tras arrancar; la copia actual ya trae
-  la corrección de la 1.48.
+No se tocaron los datos de la finca: los registros guardados en el teléfono y la copia
+de Drive no cambian con la actualización.
 
-### 2.4 Construcción y firma
+### 2.2 Construcción y firma
 
-- Dos builds sin firmar de 1.57.0 dan el mismo sha256
-  (`750a23ec15d8cf71aefaff83e7cbad7771a352f9974299eb7f462aaecf6e7f8b`, 407.588
-  bytes) y reconstruyen byte a byte las 26/26 entradas del APK firmado.
+- Dos builds sin firmar de 1.58.0 dan el mismo sha256
+  (`97a5197cd4326f88453b3f52457dabd92284766450448cff87dcbaaa31ac0298`, 409.110
+  bytes).
 - Dos builds firmados con la llave original dan el mismo sha256
-  (`29729f77624698fcf2da7aa6ab4161d98df8b1c02befc09b19ad77f2d55227a7`, 415.425
-  bytes), firma v2 verificada, certificado `054869c3…cb05`.
-- La llave y el txt de contraseñas se descargaron temporalmente de la carpeta
-  privada de Drive, se usaron solo en variables de entorno y se borraron; las
-  contraseñas no se guardaron en notas, commits, MEMORY ni mensajes.
+  (`79740e64b38e648637295a70d6b3148cb55533dba09f72f055f8f2015f3f2867`, 415.425
+  bytes), firma v2 verificada, certificado `054869c3…cb05` (el mismo de 1.46.9–1.57.0).
+- La llave y el txt de contraseñas se descargaron temporalmente de la carpeta privada
+  de Drive, se usaron solo en variables de entorno y se borraron; las contraseñas no se
+  guardaron en notas, commits, MEMORY ni mensajes.
+
+### 2.3 Capturas
+
+- `fix-drive-sync/capturas/` (de la rama): tarjeta con copia confirmada y con conflicto
+  pendiente, con datos reales del teléfono.
+- `v158/capturas/`: tarjeta en sus estados con el APK 1.58.0:
+  «1.58 - tarjeta de Drive con copia confirmada.png» (y pantalla completa) y
+  «1.58 - tarjeta de Drive con aviso de copia no confirmada.png» (y pantalla completa).
 
 ## 3. Publicación
 
-- `version.json`: `versionName 1.57.0`, `versionCode 202612066`, `sha256
-  29729f77…27a7`, `apkUrl` a
-  `https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_57_0.apk`
-  y `notes` con las novedades.
-- `Finca_San_Nicolas_Android_1_57_0.apk` en la raíz de `main`; 1.56.0 en el
-  Release `v1.56.0`.
-- **Actualizador comprobado:** con los assets de la 1.56.0 reales y `main`
-  publicado, «Buscar actualizaciones» muestra «Nueva versión 1.57.0» con las
-  notas y los botones «Instalar» / «Ahora no», sin errores JavaScript. Captura
-  en `v157/capturas/Verificación - el actualizador de la 1.56.0 ofrece la 1.57.0.png`.
-- CI de `main` en verde: construye dos veces desde `src/`, verifica la
-  equivalencia byte a byte con el APK publicado y corre las 8 suites.
+- `version.json`: `versionName 1.58.0`, `versionCode 202612067`, `sha256
+  79740e64…2867`, `apkUrl` a
+  `https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_58_0.apk`
+  y `notes` con las novedades en español.
+- `src/js/capas/ui154.js`: `NOTAS154` con las novedades de la 1.58.0.
+- `src/js/capas/ui156.js`: `P156_VERSION = '1.58.0'` (metadatos del PDF).
+- En la raíz de `main` queda solo `Finca_San_Nicolas_Android_1_58_0.apk`; el 1.57.0
+  pasó al Release `v1.57.0`.
+- **Actualizador comprobado** con los assets reales de la 1.57.0 y `main` publicado:
+  «Buscar actualizaciones» muestra «Nueva versión 1.58.0» con las notas y los botones
+  «Instalar» / «Ahora no», y la descarga del APK coincide en sha256 con `version.json`.
+  Captura en
+  `v158/capturas/Verificación - el actualizador de la 1.57.0 ofrece la 1.58.0.png`.
+- CI de `main` en verde: construye dos veces desde `src/`, verifica la equivalencia
+  byte a byte con el APK publicado y corre las 9 suites.
 
 ## 4. Qué queda
 
-- **Paso de Juan:** Drive con dos teléfonos y la llave fuera de Drive (segundo
-  custodio); no son cambios de esta versión.
-- Instalar la 1.57.0 en el teléfono desde Configuración → Respaldos → «Buscar
-  actualizaciones» y probar el arranque con sus datos (no cambia ningún registro).
+- **Paso de Juan:** instalar la 1.58.0 desde Configuración → Respaldos → «Buscar
+  actualizaciones» y, en la tarjeta «Sincronización con Drive», usar «Elegir otro
+  archivo de Drive» (o «Elegir el archivo que ya está en Drive») y/o «Conservar datos
+  del celular» para volver a conectar `Finca_San_Nicolas_datos.json` y subir los
+  registros del teléfono. En su Drive ya quedó una copia buena del 30 dic
+  (`Finca_San_Nicolas_datos_copia_30dic2026.json`); esta versión no toca Drive.
+- Siguen pendientes de antes: Drive con dos teléfonos y la llave fuera de Drive
+  (segundo custodio).
