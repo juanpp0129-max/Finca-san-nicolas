@@ -6,7 +6,7 @@
 
 Cambio **solo visual, estético e interactivo**. No se tocó ningún cálculo, dato, texto semántico ni nombre de acción: las cuentas, los textos de negocio y los botones son los mismos; cambia cómo se ven y cómo responden al tocar.
 
-Además, a pedido de Juan (mismo día), va en esta entrega una **corrección de la ración de alimento**: la tabla ya no sube después del día 42. Se queda en la cantidad de ese día (212 g por ave al día) hasta el final de la tabla (día 45) y la extensión después del día 45 usa esa misma cantidad. Antes los días 43, 44 y 45 traían 215, 218 y 221 g y la extensión usaba 221 g; por eso el lote 1 marcaba 5,5 kg al día en vez de 5,3 kg.
+Además, a pedido de Juan (mismo día), va en esta entrega una **corrección de la ración de alimento**: la tabla ya no sube después del día 42. Se queda en la cantidad de ese día (212 g por ave al día) hasta el final de la tabla (día 45) y la extensión después del día 45 usa esa misma cantidad. Antes los días 43, 44 y 45 traían 215, 218 y 221 g y la extensión usaba 221 g; con el tope, el lote 1 (39 aves) queda en 8,27 kg al día.
 
 ## Qué se hizo
 
