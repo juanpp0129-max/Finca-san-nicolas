@@ -19,11 +19,11 @@
  window.P2_ESQUEMA154=154;
 
  const NOTAS154=[
-  "Nueva apariencia: tarjetas blancas de esquinas amplias, cabecera clara y un solo verde de marca en todas las acciones; textos más legibles, pestañas en control segmentado y estados en tono suave. Se conservan los mismos datos, cuentas, textos y botones.",
-  "«Actualizar datos desde Drive»: si el archivo conectado ya no se puede leer (borrado, sin permiso, vacío, error de red o cualquier otro mensaje), la app abre de inmediato el selector de archivo para elegir la corrección en vez de quedarse solo con la alerta; si cancelas el selector no se cambia nada.",
-  "El selector de correcciones acepta cualquier archivo cuyo nombre empiece por Finca_San_Nicolas_datos (tolera « (1)», sufijos, etc.), como los que Drive renombra al duplicar el archivo.",
-  "Al aplicar la corrección, la app deja conectado el archivo elegido y escribe de inmediato el estado actual en ese archivo (para que Spark lo pueda leer); la tarjeta de Drive muestra la última copia confirmada. Si el archivo elegido no trae cambios respecto al celular, la conexión se mantiene y la app avisa claro que ya son los mismos datos.",
-  "Se conserva todo lo de la 1.59: vista previa antes/después, deshacer, «Elegir archivo de correcciones en Drive», «Recalcular diferencias de los cuadres» y la tarjeta «Cuánto falta por lote para terminar la etapa»."
+  "Nueva apariencia en toda la aplicación: tema oscuro con fondo #070C0A, tarjetas #111A15, acento lima #B9F24B, tipografía Manrope (sin conexión) e iconos SVG propios; barra inferior flotante con píldora activa, botones en píldora y tarjetas héroe con la cifra grande. Todas las pantallas, pestañas, formularios, diálogos y menús usan el mismo sistema. Se conservan los mismos datos, cuentas, textos y botones.",
+  "Modo claro además del oscuro, para usarla al sol: botón de sol/luna en la barra superior; el modo elegido se recuerda en el teléfono. El oscuro es el principal.",
+  "Gráficos nuevos que responden al tocar: en Inicio y Finanzas las barras de ventas, gastos y balance de los últimos 6 meses muestran el dato del mes que eliges; en Alimento, el consumo diario de los últimos 7 días. Las barras se dibujan al abrir y las cifras grandes del héroe suben al aparecer.",
+  "Estados vacíos con un botón para empezar la acción que corresponde (registrar venta, cliente, compra, gasto o consumo, crear lote), transiciones suaves entre pantallas, esqueleto al cargar y respuesta al tocar en botones y tarjetas.",
+  "Se conserva todo lo de la 1.60: «Actualizar datos desde Drive» con selector automático, nombres con « (1)», corrección aplicada y reescrita, vista previa, deshacer y las tarjetas de inventario y falta por lote."
  ];
 
  window.P2_NOTAS154=NOTAS154;

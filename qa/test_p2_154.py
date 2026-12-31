@@ -440,12 +440,12 @@ def main():
             cab = page.evaluate("""()=>{const m=document.querySelector('meta[name=theme-color]');const h=document.querySelector('.app-topbar');
               return {meta:m?m.content:'', bg:getComputedStyle(h).backgroundColor, brand:document.querySelector('.brand').innerText.replace(/\\s+/g,' ').trim(),
                 logo:!!document.querySelector('.brand-rooster svg'), title:document.title};}""")
-            # 1.60: cabecera blanca, fondo claro y acento verde #0f7a4d; el
-            # manifiesto y el theme-color acompañan al nuevo sistema visual.
+            # 1.61: tema oscuro principal (#070c0a), cabecera integrada al fondo
+            # y acento lima #B9F24B; el manifiesto y el theme-color acompañan.
             body_bg = page.evaluate("()=>getComputedStyle(document.body).backgroundColor")
-            check('P2-4 Manifiesto coherente con la cabecera blanca y el fondo 1.60',
-                  man.get('theme_color') == '#0f7a4d' and man.get('background_color') == '#f1f4f2'
-                  and cab['meta'] == '#0f7a4d' and cab['bg'] == 'rgb(255, 255, 255)' and body_bg == 'rgb(241, 244, 242)',
+            check('P2-4 Manifiesto coherente con el tema oscuro y el fondo 1.61',
+                  man.get('theme_color') == '#070c0a' and man.get('background_color') == '#070c0a'
+                  and cab['meta'] == '#070c0a' and cab['bg'] == 'rgba(0, 0, 0, 0)' and body_bg == 'rgb(7, 12, 10)',
                   {'man': man.get('theme_color'), 'manbg': man.get('background_color'), 'meta': cab['meta'], 'bg': cab['bg'], 'body': body_bg})
             check('P2-4 Logo propio en la cabecera y en el manifiesto', cab['logo'] and '🐓' not in icon_svg and '<path' in icon_svg and any(i.get('src') == 'icon-512.png' and i.get('sizes') == '512x512' and 'maskable' in i.get('purpose', '') for i in man.get('icons', [])), man.get('icons'))
             from PIL import Image

@@ -1,13 +1,13 @@
 {
-  "versionCode": 202612069,
-  "versionName": "1.60.0",
+  "versionCode": 202612070,
+  "versionName": "1.61.0",
   "sha256": "e6f94b5f6dff982ea3ec8d6ca5559dacbbfd1441f4c27aa6637dbb6f865b9a2d",
-  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_60_0.apk",
+  "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_61_0.apk",
   "notes": [
-    "Nueva apariencia: tarjetas blancas de esquinas amplias, cabecera clara y un solo verde de marca en todas las acciones; textos más legibles, pestañas en control segmentado y estados en tono suave. Se conservan los mismos datos, cuentas, textos y botones.",
-    "«Actualizar datos desde Drive»: si el archivo conectado ya no se puede leer (borrado, sin permiso, vacío, error de red o cualquier otro mensaje), la app abre de inmediato el selector de archivo para elegir la corrección en vez de quedarse solo con la alerta; si cancelas el selector no se cambia nada.",
-    "El selector de correcciones acepta cualquier archivo cuyo nombre empiece por Finca_San_Nicolas_datos (tolera « (1)», sufijos, etc.), como los que Drive renombra al duplicar el archivo.",
-    "Al aplicar la corrección, la app deja conectado el archivo elegido y escribe de inmediato el estado actual en ese archivo (para que Spark lo pueda leer); la tarjeta de Drive muestra la última copia confirmada. Si el archivo elegido no trae cambios respecto al celular, la conexión se mantiene y la app avisa claro que ya son los mismos datos.",
-    "Se conserva todo lo de la 1.59: vista previa antes/después, deshacer, «Elegir archivo de correcciones en Drive», «Recalcular diferencias de los cuadres» y la tarjeta «Cuánto falta por lote para terminar la etapa»."
+    "Nueva apariencia en toda la aplicación: tema oscuro (fondo #070C0A, tarjetas #111A15, acento lima #B9F24B), tipografía Manrope sin conexión, iconos SVG propios y barra inferior flotante con píldora activa. Todas las pantallas, pestañas, formularios, diálogos y menús usan el mismo sistema visual, con botones en píldora y tarjetas héroe de cifra grande.",
+    "Modo claro además del oscuro, para usarla al sol: botón de sol/luna en la barra superior y el modo elegido se recuerda. El oscuro es el principal.",
+    "Gráficos nuevos que responden al tocar: barras de ventas, gastos y balance de los últimos 6 meses en Inicio y Finanzas (toca un mes y ves su dato) y consumo diario de los últimos 7 días en Alimento; las barras se dibujan al abrir y las cifras del héroe suben.",
+    "Estados vacíos con un botón para empezar, transiciones suaves entre pantallas, esqueleto al cargar y respuesta al tocar en botones y tarjetas.",
+    "Se conserva todo lo de la 1.60: «Actualizar datos desde Drive» con selector automático, nombres con « (1)», corrección aplicada y reescrita, vista previa, deshacer y las tarjetas de inventario y falta por lote. No cambian cálculos, datos ni nombres de acciones."
   ]
 }
