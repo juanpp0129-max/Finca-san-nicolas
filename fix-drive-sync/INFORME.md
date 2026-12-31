@@ -186,3 +186,10 @@ reescrita por fuera de la app (formato distinto). No permite concluir con seguri
 versión corrió en el teléfono; lo seguro es que la sincronización no funciona en el
 teléfono desde el 26 de diciembre y que el arreglo de código cubre también los casos
 de la 1.57.0.
+
+## Capturas
+
+- `capturas/1.57+arreglo - tarjeta con copia confirmada.png` (reloj real y datos reales
+  del teléfono): tarjeta «Sincronización con Drive» tras la comprobación.
+- `capturas/1.57+arreglo - tarjeta con conflicto pendiente.png` (reloj de prueba):
+  mismo estado con cambios pendientes en el archivo.
