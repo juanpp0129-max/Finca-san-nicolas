@@ -342,19 +342,37 @@
  /* ================================================================== */
  /* Estados vacíos con botón para empezar                               */
  /* ================================================================== */
+ function p161AbrirFormulario(){
+  const v = document.getElementById('view'); if(!v) return;
+  let f = v.querySelector('form[data-action]');
+  if(!f) return;
+  let el = f.parentElement;
+  while(el){ if(el.tagName === 'DETAILS') el.open = true; el = el.parentElement; }
+  f.scrollIntoView?.({block:'start'});
+  const campo = f.querySelector('input:not([type=hidden]),select,textarea');
+  if(campo) try{ campo.focus({preventScroll:true}); }catch(e){}
+ }
  function p161AccionVacio(pg){
   if(pg === 'inicio') return ['Crear lote', 'go(\'lotes\')'];
+  if(pg === 'lotes') return ['Crear el primer lote', 'goForm(\'lotes\',\'lot\')'];
   if(pg === 'ventas') return ['Registrar venta', 'goForm(\'ventas\',\'venta\')'];
   if(pg === 'clientes') return ['Agregar cliente', 'goForm(\'clientes\',\'cliente\')'];
   if(pg === 'inventario') return ['Registrar compra', 'goForm(\'inventario\',\'compra\')'];
   if(pg === 'consumos') return ['Registrar consumo', 'goForm(\'consumos\',\'alimentacion\')'];
+  if(pg === 'beneficio') return ['Registrar beneficio', 'goForm(\'beneficio\',\'beneficio-grupo\')'];
   if(pg === 'finanzas') return ['Registrar gasto', 'goForm(\'finanzas\',\'compra-mixta\')'];
+  if(pg === 'tratamientos') return ['Registrar aplicación', 'p161AbrirFormulario()'];
   return null;
  }
+ window.p161AbrirFormulario = p161AbrirFormulario;
  function p161Vacios(v, pg){
   const acc = p161AccionVacio(pg);
   if(!acc) return;
-  const vacios = v.querySelectorAll('.empty, .empty-dash, .f49-empty');
+  let vacios = [...v.querySelectorAll('.empty, .empty-dash, .f49-empty')];
+  v.querySelectorAll('p.hint, .hint').forEach(h=>{
+   const t = (h.textContent || '').trim();
+   if(/^Todavía no hay/i.test(t) && !vacios.includes(h)) vacios.push(h);
+  });
   vacios.forEach(el=>{
    if(el.querySelector('button, a, .btn, .f61-empezar')) return;
    const b = document.createElement('button');
