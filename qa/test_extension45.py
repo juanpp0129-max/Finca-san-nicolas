@@ -5,7 +5,7 @@ Prepara los assets (por defecto construyendo desde src/ con la versión de
 version.json en un directorio temporal; o usa --assets), los sirve por HTTP local y ejecuta
 escenarios con Chromium/Playwright y datos sintéticos (nunca datos privados):
   - Inicio/engorde 1–45 sin cambios y cruce del día 45 (botón Seguir).
-  - Varios días extra: 221 g/ave/día en dos comidas (6:00 y 17:00), descuento diario.
+  - Varios días extra: 212 g/ave/día en dos comidas (6:00 y 17:00), descuento diario.
   - Apagado del interruptor: deja de programar y no altera historia.
   - Iniciación física durante engorde después del día 45, período vencido y persistencia.
   - Sustitución: descuento físico de iniciación, costo a precio de inicio, cubre engorde.
@@ -126,14 +126,14 @@ def run_scenarios(url, evidence):
         check('1.1 Carga inicial de día 45 sin errores', not load_errors, load_errors[:3])
         check('1.2 Día 45 con 40 aves y existencias', info['age'] == 45 and info['alive'] == 40 and info['stock'][1] > 0, info)
         table = page.evaluate("(()=>{const d21=db.moves.find(m=>m.type==='alimentacion'&&m.lot==='L1'&&m.date==='2026-12-01');const d22=db.moves.find(m=>m.type==='alimentacion'&&m.lot==='L1'&&m.date==='2026-12-02');return {feed45:feed(45),feed46:feed(46),h22:feedHours(22),h46:feedHours(46),h21:feedHours(21),d21:d21&&{item:d21.item,g:d21.mealRecords['0'].grams},d22:d22&&{item:d22.item,g:d22.mealRecords['0'].grams}};})()")
-        check('1.2b Tabla y horarios intactos (día 21 inicio 4 comidas, día 22 engorde 2, tope 221 g)',
-              table == {'feed45': 221, 'feed46': 221, 'h22': [6, 17], 'h46': [6, 17], 'h21': [6, 11, 15, 19],
+        check('1.2b Tabla y horarios intactos (día 21 inicio 4 comidas, día 22 engorde 2, tope 212 g)',
+              table == {'feed45': 212, 'feed46': 212, 'h22': [6, 17], 'h46': [6, 17], 'h21': [6, 11, 15, 19],
                         'd21': {'item': 'inicio', 'g': 1070}, 'd22': {'item': 'engorde', 'g': 2260}}, table)
         go_guide(page)
         panel = page.locator('[data-f45-ext]')
         check('1.3 Panel "Seguir después del día 45" visible en día 45', panel.count() == 1)
         txt = panel.inner_text() if panel.count() else ''
-        check('1.4 Panel cita 221 g/ave/día y botón Seguir', '221 g por ave al día' in txt and 'Seguir con la ración del día 45' in txt and '6:00 a. m.' in txt and '5:00 p. m.' in txt, txt[:300])
+        check('1.4 Panel cita 212 g/ave/día y botón Seguir', '212 g por ave al día' in txt and 'Seguir con la ración del día 42' in txt and '6:00 a. m.' in txt and '5:00 p. m.' in txt, txt[:300])
         box = panel.locator('button').bounding_box() if panel.count() else None
         overflow = page.evaluate("document.documentElement.scrollWidth>window.innerWidth+1")
         check('1.4b Panel y botón caben en pantalla, botón táctil alto (>=44 px)',
@@ -165,30 +165,30 @@ def run_scenarios(url, evidence):
         page.wait_for_timeout(250)
         d45 = moves_of(page, 'L1', '2026-12-25')
         check('1.11 Día 45 completo mantiene la tabla normal (dos comidas, engorde)',
-              len(d45) == 1 and sorted(d45[0]['mealRecords'].keys()) == ['0', '1'] and all(r['grams'] == 4420 and r['item'] == 'engorde' for r in d45[0]['mealRecords'].values()), d45)
+              len(d45) == 1 and sorted(d45[0]['mealRecords'].keys()) == ['0', '1'] and all(r['grams'] == 4240 and r['item'] == 'engorde' for r in d45[0]['mealRecords'].values()), d45)
         check('1.12 Día 45 no usa la extensión antes del día 46', not moves_of(page, 'L1', '2026-12-26'))
         base_stock_day45 = stock_pair(page)
         history_day45 = page.evaluate("JSON.stringify(db.moves)")
-        check('1.13 Solo se sumó la comida normal de las 17:00 del día 45 (4.42 kg)',
-              close_enough(before_stock[1] - base_stock_day45[1], 4.42), [before_stock, base_stock_day45])
+        check('1.13 Solo se sumó la comida normal de las 17:00 del día 45 (4.24 kg)',
+              close_enough(before_stock[1] - base_stock_day45[1], 4.24), [before_stock, base_stock_day45])
 
         # Día 46 06:30 Bogotá = 11:30 UTC
         set_time(page, '2026-12-26T11:30:00Z')
         page.evaluate("autoFeedToday();render()")
         page.wait_for_timeout(200)
         d46 = moves_of(page, 'L1', '2026-12-26')
-        check('1.14 Día 46 6:00 se descuenta automáticamente', len(d46) == 1 and sorted(d46[0]['mealRecords'].keys()) == ['0'] and d46[0]['mealRecords']['0']['grams'] == 4420 and d46[0]['mealRecords']['0']['hour'] == 6 and d46[0]['item'] == 'engorde', d46)
-        check('1.15 Cantidad = 221 g × 40 aves / 2 comidas (4420 g)', d46 and d46[0]['qty'] == 4.42, d46[0]['qty'] if d46 else None)
+        check('1.14 Día 46 6:00 se descuenta automáticamente', len(d46) == 1 and sorted(d46[0]['mealRecords'].keys()) == ['0'] and d46[0]['mealRecords']['0']['grams'] == 4240 and d46[0]['mealRecords']['0']['hour'] == 6 and d46[0]['item'] == 'engorde', d46)
+        check('1.15 Cantidad = 212 g × 40 aves / 2 comidas (4240 g)', d46 and d46[0]['qty'] == 4.24, d46[0]['qty'] if d46 else None)
         stock_after_rect = stock_pair(page)
-        check('1.16 Inventario de engorde descontado 4.42 kg a las 6:00', close_enough(base_stock_day45[1] - stock_after_rect[1], 4.42), [base_stock_day45, stock_after_rect])
+        check('1.16 Inventario de engorde descontado 4.24 kg a las 6:00', close_enough(base_stock_day45[1] - stock_after_rect[1], 4.24), [base_stock_day45, stock_after_rect])
 
         # Día 46 18:30 Bogotá = 23:30 UTC
         set_time(page, '2026-12-26T23:30:00Z')
         page.evaluate("autoFeedToday();render()")
         page.wait_for_timeout(200)
         d46 = moves_of(page, 'L1', '2026-12-26')
-        check('1.17 Día 46 17:00 se agrega a la misma ración diaria', len(d46) == 1 and sorted(d46[0]['mealRecords'].keys()) == ['0', '1'] and d46[0]['mealRecords']['1']['hour'] == 17 and d46[0]['mealRecords']['1']['grams'] == 4420 and d46[0]['qty'] == 8.84, d46)
-        check('1.18 Inventario descontado día completo del día 46 (8.84 kg)', close_enough(base_stock_day45[1] - stock_pair(page)[1], 8.84))
+        check('1.17 Día 46 17:00 se agrega a la misma ración diaria', len(d46) == 1 and sorted(d46[0]['mealRecords'].keys()) == ['0', '1'] and d46[0]['mealRecords']['1']['hour'] == 17 and d46[0]['mealRecords']['1']['grams'] == 4240 and d46[0]['qty'] == 8.48, d46)
+        check('1.18 Inventario descontado día completo del día 46 (8.48 kg)', close_enough(base_stock_day45[1] - stock_pair(page)[1], 8.48))
         check('1.19 Historia hasta el día 45 sin cambios',
               page.evaluate("JSON.stringify(db.moves.filter(m=>m.date<='2026-12-25'))") == history_day45)
         check('1.20 Dos comidas diarias del día 46 a las 6 y 17', [r['hour'] for r in d46[0]['mealRecords'].values()] == [6, 17])
@@ -198,17 +198,17 @@ def run_scenarios(url, evidence):
         page.evaluate("autoFeedToday();render()")
         page.wait_for_timeout(400)
         extra = page.evaluate("""(()=>{const out={};for(const d of ['2026-12-26','2026-12-27','2026-12-28','2026-12-29','2026-12-30']){const m=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date===d);out[d]=m?{keys:Object.keys(m.mealRecords).sort(),grams:Object.values(m.mealRecords).map(r=>r.grams),hours:Object.values(m.mealRecords).map(r=>r.hour),item:m.item}:null;}return out})()""")
-        check('1.21 Días 46–50 con dos comidas de 4420 g cada uno',
-              all(extra[d] and extra[d]['keys'] == ['0', '1'] and extra[d]['grams'] == [4420, 4420] and extra[d]['hours'] == [6, 17] and extra[d]['item'] == 'engorde' for d in extra), extra)
-        check('1.22 Inventario descontado día tras día (5 días × 8.84 kg = 44.2 kg)',
-              close_enough(base_stock_day45[1] - stock_pair(page)[1], 44.2), [base_stock_day45, stock_pair(page)])
+        check('1.21 Días 46–50 con dos comidas de 4240 g cada uno',
+              all(extra[d] and extra[d]['keys'] == ['0', '1'] and extra[d]['grams'] == [4240, 4240] and extra[d]['hours'] == [6, 17] and extra[d]['item'] == 'engorde' for d in extra), extra)
+        check('1.22 Inventario descontado día tras día (5 días × 8.48 kg = 42.4 kg)',
+              close_enough(base_stock_day45[1] - stock_pair(page)[1], 42.4), [base_stock_day45, stock_pair(page)])
         extra_ok = page.evaluate("""(()=>{const l=db.lots[0];const f=supplyForecast();const next=scheduledNext(l,days(l.birth));return {limit:guideLimit(l),needEngorde:f.lots['L1']?.engorde?.need||0,next:next?{hour:next.hour,grams:next.grams,item:next.item}:null,pending:projectedMeals().filter(m=>m.lot==='L1'&&Date.parse(m.at)>Date.now()).length};})()""")
-        check('1.23 Proyección incluye día siguiente y siguiente ración', extra_ok['limit'] >= 51 and extra_ok['needEngorde'] > 0 and extra_ok['next'] and extra_ok['next']['grams'] == 4420 and extra_ok['next']['hour'] == 6, extra_ok)
+        check('1.23 Proyección incluye día siguiente y siguiente ración', extra_ok['limit'] >= 51 and extra_ok['needEngorde'] > 0 and extra_ok['next'] and extra_ok['next']['grams'] == 4240 and extra_ok['next']['hour'] == 6, extra_ok)
 
         # Edición d>45 con extensión activa, después de verificar los días completos
         res = page.evaluate("(async()=>{try{await confirmMeal({lot:'L1',day:'2026-12-26',slot:0,grams:4500});const m=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date==='2026-12-26');return {ok:true,g:m.mealRecords['0'].grams,qty:m.qty};}catch(e){return {ok:false,err:e.message};}})()")
         check('1.24 confirmMeal acepta ajuste día 46 con extensión activa', res.get('ok') and res.get('g') == 4500, res)
-        res2 = page.evaluate("(async()=>{try{return {ok:await registerMealFromLedger136({lot:'L1',day:'2026-12-26',slotHour:'17',qty:'4.42',item:'engorde'})};}catch(e){return {ok:false,err:e.message};}})()")
+        res2 = page.evaluate("(async()=>{try{return {ok:await registerMealFromLedger136({lot:'L1',day:'2026-12-26',slotHour:'17',qty:'4.24',item:'engorde'})};}catch(e){return {ok:false,err:e.message};}})()")
         check('1.25 Formulario normal de ración acepta día 46 con extensión activa', res2.get('ok') is True, res2)
         check('1.26 Historia hasta el día 45 sigue sin cambios',
               page.evaluate("JSON.stringify(db.moves.filter(m=>m.date<='2026-12-25'))") == history_day45)
@@ -279,18 +279,18 @@ def run_scenarios(url, evidence):
         d47 = moves_of(page, 'L2', '2026-12-27')
         m47 = d47[0] if d47 else None
         r17 = m47['mealRecords'].get('1') if m47 else None
-        check('2.6 Día 47 17:00 descontado como iniciación (sustitución activa)', r17 and r17['item'] == 'inicio' and r17['grams'] == 4420, m47)
+        check('2.6 Día 47 17:00 descontado como iniciación (sustitución activa)', r17 and r17['item'] == 'inicio' and r17['grams'] == 4240, m47)
         check('2.7 Ración diaria sigue declarada como engorde', m47 and m47['item'] == 'engorde')
         stock_now2 = stock_pair(page)
         check('2.8 Descuento físico de 17:00 va a iniciación y no a engorde',
-              close_enough(stock_before17[0] - stock_now2[0], 4.42, 1e-3) and close_enough(stock_before17[1] - stock_now2[1], 0, 1e-3), [stock_before17, stock_now2])
+              close_enough(stock_before17[0] - stock_now2[0], 4.24, 1e-3) and close_enough(stock_before17[1] - stock_now2[1], 0, 1e-3), [stock_before17, stock_now2])
         ledger = page.evaluate("""(()=>{const m=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L2'&&x.date==='2026-12-27');const rows=feedCostLedger().filter(x=>x.moveId===m.id);return rows.map(r=>({item:r.item,grams:r.grams,cents:r.cents}));})()""")
-        led17 = [r for r in ledger if r['grams'] == 4420 and r['item'] == 'inicio']
+        led17 = [r for r in ledger if r['grams'] == 4240 and r['item'] == 'inicio']
         check('2.9 Costo de la ración en sustitución usa inicio a precio de inicio (1000 COP/kg)',
-              led17 and led17[0]['cents'] == 442000, ledger)
+              led17 and led17[0]['cents'] == 424000, ledger)
         stage_ok = page.evaluate("""(()=>{const l=db.lots[0],f=supplyForecast();const future=(f.stageMeals||[]).filter(m=>m.lot==='L2'&&m.stage==='engorde'&&m.item==='inicio'&&Date.parse(m.at)>Date.now());return {subGrams:substituteGrams(l),futureSub:future.reduce((n,m)=>n+m.grams,0),stageEngRemaining:stageRemaining(l,'engorde',f),inicioNeed:f.lots['L2']?.inicio?.need||0};})()""")
         check('2.10 Sustitución cubre la necesidad de engorde y se proyecta como inicio físico',
-              stage_ok['subGrams'] >= 4420 and stage_ok['futureSub'] > 0 and stage_ok['stageEngRemaining'] > 0 and stage_ok['inicioNeed'] > 0, stage_ok)
+              stage_ok['subGrams'] >= 4240 and stage_ok['futureSub'] > 0 and stage_ok['stageEngRemaining'] > 0 and stage_ok['inicioNeed'] > 0, stage_ok)
         page.screenshot(path=str(evidence / 'dia47_sustitucion.png'), full_page=True)
         # Desactivar iniciación en engorde pero mantener extensión: próximas raciones vuelven a engorde
         go_guide(page)
@@ -305,7 +305,7 @@ def run_scenarios(url, evidence):
         page.wait_for_timeout(300)
         d48 = moves_of(page, 'L2', '2026-12-28')
         check('2.12 Sin sustitución, día 48 usa engorde físico', d48 and all(r['item'] == 'engorde' for r in d48[0]['mealRecords'].values()) and len(d48[0]['mealRecords']) == 2, d48)
-        check('2.13 Día 48 mantiene dos comidas de 4420 g', d48 and all(r['grams'] == 4420 for r in d48[0]['mealRecords'].values()))
+        check('2.13 Día 48 mantiene dos comidas de 4240 g', d48 and all(r['grams'] == 4240 for r in d48[0]['mealRecords'].values()))
         ctx.close()
 
         # ------------------------------------------------------------------
@@ -361,7 +361,7 @@ def run_scenarios(url, evidence):
         page.wait_for_timeout(500)
         d46b = moves_of(page, 'L3', '2027-01-13')
         check('3.10 Extensión con sustitución descuenta inicio en día 46',
-              d46b and len(d46b[0]['mealRecords']) == 2 and all(r['item'] == 'inicio' and r['grams'] == 4420 for r in d46b[0]['mealRecords'].values()), d46b)
+              d46b and len(d46b[0]['mealRecords']) == 2 and all(r['item'] == 'inicio' and r['grams'] == 4240 for r in d46b[0]['mealRecords'].values()), d46b)
         ctx.close()
 
         # ------------------------------------------------------------------
@@ -370,9 +370,9 @@ def run_scenarios(url, evidence):
         data4 = make_data('2026-11-10', lot_id='L4', lot_name='Lote de prueba D')
         ctx, page = boot_fixed(browser, url, data4, '2026-12-27T23:30:00Z')  # día 47 18:30
         page.wait_for_timeout(800)
-        r1 = page.evaluate("(async()=>{try{return {ok:true,r:await registerMealFromLedger136({lot:'L4',day:'2026-12-27',slotHour:'6',qty:'4.42',item:'engorde'})};}catch(e){return {ok:false,err:e.message};}})()")
+        r1 = page.evaluate("(async()=>{try{return {ok:true,r:await registerMealFromLedger136({lot:'L4',day:'2026-12-27',slotHour:'6',qty:'4.24',item:'engorde'})};}catch(e){return {ok:false,err:e.message};}})()")
         check('4.1 Sin extensión, formulario de ración rechaza día 47', r1.get('ok') is False and 'Fuera de la tabla' in r1.get('err', ''), r1)
-        r2 = page.evaluate("(async()=>{try{return {ok:true,r:await registerMealFromLedger136({lot:'L4',day:'2026-12-27',item:'engorde',qty:'8.84'})};}catch(e){return {ok:false,err:e.message};}})()")
+        r2 = page.evaluate("(async()=>{try{return {ok:true,r:await registerMealFromLedger136({lot:'L4',day:'2026-12-27',item:'engorde',qty:'8.48'})};}catch(e){return {ok:false,err:e.message};}})()")
         check('4.2 Sin extensión, total excepcional del día sigue disponible', r2.get('ok') is True and r2.get('r') is False, r2)
         r3 = page.evaluate("(async()=>{try{await confirmMeal({lot:'L4',day:'2026-12-27',slot:0,grams:100});return {ok:true};}catch(e){return {ok:false,err:e.message};}})()")
         check('4.3 Sin extensión, confirmMeal rechaza día 47', r3.get('ok') is False and 'Revisa cantidad y horario' in r3.get('err', ''), r3)

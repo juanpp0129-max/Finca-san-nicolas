@@ -128,7 +128,7 @@ def run_scenarios(url, evidence):
         check('A1 Día 48 sin extensión: sin registros después del día 45', base['age'] == 48 and base['before'] == 0 and base['last'] == '2026-12-25', base)
         go_guide(page)
         panel = page.locator('[data-f45-ext]')
-        check('A2 Panel «Seguir después del día 45» visible', panel.count() == 1 and 'Seguir con la ración del día 45' in panel.inner_text())
+        check('A2 Panel «Seguir después del día 45» visible', panel.count() == 1 and 'Seguir con la ración del día 42' in panel.inner_text())
         page.screenshot(path=str(evidence / 'extension46_dia48_antes.png'), full_page=True)
         panel.locator('button').click()
         page.wait_for_timeout(600)
@@ -141,7 +141,7 @@ def run_scenarios(url, evidence):
         check('A5 No inventa raciones de los días 46 y 47', '2026-12-26' not in dates and '2026-12-27' not in dates, dates[-6:])
         d48 = page.evaluate("(()=>{const m=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date==='2026-12-28');return m?{keys:Object.keys(m.mealRecords).sort(),g:Object.values(m.mealRecords).map(r=>r.grams),item:m.item}:null})()")
         check('A6 El día 48 (hoy) sí descuenta la ración de las 6:00 (sin cambios frente a 1.54)',
-              d48 and d48['keys'] == ['0'] and d48['g'] == [4420] and d48['item'] == 'engorde', d48)
+              d48 and d48['keys'] == ['0'] and d48['g'] == [4240] and d48['item'] == 'engorde', d48)
         panel_txt = page.locator('[data-f45-ext]').inner_text()
         check('A7 Panel: ACTIVA y «Cuenta desde el día 46 (26/12/2026)»', 'ACTIVA' in panel_txt and 'Cuenta desde el día 46 (26/12/2026)' in panel_txt, panel_txt[:260])
         check('A8 Panel: «sin registro» explicado', 'sin registro' in panel_txt)
@@ -157,13 +157,13 @@ def run_scenarios(url, evidence):
             reserveEng:(f.reserves||[]).filter(r=>r.lot===l.id&&r.item==='engorde').reduce((n,r)=>n+r.grams,0),
             lotNeed:f.lots[l.id]?.engorde?.need||0,budgetNeed:f.budget.lots[l.id]?.engorde?.need||0,
             budgetDeficit:f.budget.lots[l.id]?.engorde?.deficit||0}})()""")
-        check('A11 Consumo de la etapa: pendiente pasado cuenta los días 46 y 47 (17680 g)', est['pastEng'] == 17680 and est['pastIni'] == 0, est)
+        check('A11 Consumo de la etapa: pendiente pasado cuenta los días 46 y 47 (16960 g)', est['pastEng'] == 16960 and est['pastIni'] == 0, est)
         check('A12 Proyección: la reserva cuenta los días 46 y 47 desde el día 46',
-              est['reserveEng'] == 17680 and est['budgetNeed'] - est['lotNeed'] == 17680, est)
+              est['reserveEng'] == 16960 and est['budgetNeed'] - est['lotNeed'] == 16960, est)
         check('A13 after45MaxAge recorre hasta hoy+1 y la próxima ración es la de hoy 17:00',
-              est['maxAge'] == 49 and est['guide'] >= 49 and est['next'] and est['next']['hour'] == 17 and est['next']['grams'] == 4420, est)
+              est['maxAge'] == 49 and est['guide'] >= 49 and est['next'] and est['next']['hour'] == 17 and est['next']['grams'] == 4240, est)
         stage = page.evaluate("""(()=>{const l=db.lots[0];const s=stageData145(l,'engorde',supplyForecast());return {past:s.past,total:s.logged+s.future+s.past}})()""")
-        check('A14 «Pendiente de registrar · pasado» y consumo total en Alimentación incluyen 46–47', stage['past'] == 17680 and stage['total'] > stage['past'], stage)
+        check('A14 «Pendiente de registrar · pasado» y consumo total en Alimentación incluyen 46–47', stage['past'] == 16960 and stage['total'] > stage['past'], stage)
         gaps = page.evaluate("(()=>feedGaps().filter(r=>r[0]<'2026-12-28').map(r=>r[0]))()")
         check('A15 Consumos: los días 46 y 47 aparecen como raciones vencidas pendientes de registro',
               gaps.count('2026-12-26') == 1 and gaps.count('2026-12-27') == 1, gaps)
@@ -174,8 +174,8 @@ def run_scenarios(url, evidence):
         page.wait_for_timeout(450)
         open_details(page)
         cons = normtxt(page.evaluate("document.getElementById('view').innerText"))
-        check('A17 Consumos del lote: pendiente de registrar 17 kg y 680 g y demanda total 30 kg y 940 g',
-              'Pendiente de registrar · raciones pasadas 17 kg y 680 g' in cons and 'Demanda total del producto · lote 30 kg y 940 g' in cons, cons[-900:])
+        check('A17 Consumos del lote: pendiente por registrar 16 kg y 960 g y demanda total 29 kg y 680 g',
+              'Consumos pasados por conciliar 16 kg y 960 g' in cons and 'Demanda total del producto · lote 29 kg y 680 g' in cons, cons[-900:])
         page.screenshot(path=str(evidence / 'extension46_dia48_consumo.png'), full_page=True)
         go_guide(page)
         page.screenshot(path=str(evidence / 'extension46_dia48_despues.png'), full_page=True)
@@ -185,7 +185,7 @@ def run_scenarios(url, evidence):
         page.wait_for_timeout(350)
         late = page.evaluate("""(()=>{const l=db.lots[0];const m48=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date==='2026-12-28');const m49=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date==='2026-12-29');return {d48:m48?Object.keys(m48.mealRecords).sort():null,d49:m49?Object.keys(m49.mealRecords).sort():null,past:stagePendingPast(l,'engorde'),no46:!db.moves.some(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date==='2026-12-26'),no47:!db.moves.some(x=>x.type==='alimentacion'&&x.lot==='L1'&&x.date==='2026-12-27')}})()""")
         check('A18 Al día siguiente se suman las comidas 17:00 del 48 y 6:00 del 49; los días 46–47 siguen sin registro',
-              late['d48'] == ['0', '1'] and late['d49'] == ['0'] and late['no46'] and late['no47'] and late['past'] == 17680, late)
+              late['d48'] == ['0', '1'] and late['d49'] == ['0'] and late['no46'] and late['no47'] and late['past'] == 16960, late)
         ctx.close()
 
         # ------------------------------------------------------------------
@@ -200,14 +200,14 @@ def run_scenarios(url, evidence):
         est_a2 = page.evaluate("""(()=>{const l=db.lots[0],f=supplyForecast();return {stock:stock('engorde'),
           reserve:(f.reserves||[]).filter(r=>r.lot===l.id&&r.item==='engorde').reduce((n,r)=>n+r.grams,0),
           lotNeed:f.lots[l.id]?.engorde?.need||0,need:f.budget.lots[l.id]?.engorde?.need||0,deficit:f.budget.lots[l.id]?.engorde?.deficit||0}})()""")
-        check('A2-1 Con poco saldo: el por abastecer suma la reserva de los días 46–47 (29 kg y 800 g)',
-              est_a2['reserve'] == 17680 and est_a2['need'] == 30940 and est_a2['deficit'] == 29800, est_a2)
+        check('A2-1 Con poco saldo: el por abastecer suma la reserva de los días 46–47 (27 kg y 640 g)',
+              est_a2['reserve'] == 16960 and est_a2['need'] == 29680 and est_a2['deficit'] == 27640, est_a2)
         page.evaluate("goTab('consumos','')")
         page.wait_for_timeout(450)
         open_details(page)
         cons_a2 = normtxt(page.evaluate("document.getElementById('view').innerText"))
-        check('A2-2 Consumos: «Por abastecer · este producto y lote 29 kg y 800 g» y pasados por conciliar 17 kg y 680 g',
-              'Consumos pasados por conciliar 17 kg y 680 g' in cons_a2 and 'Por abastecer · este producto y lote 29 kg y 800 g' in cons_a2, cons_a2[-900:])
+        check('A2-2 Consumos: «Por abastecer · este producto y lote 27 kg y 640 g» y pasados por conciliar 16 kg y 960 g',
+              'Consumos pasados por conciliar 16 kg y 960 g' in cons_a2 and 'Por abastecer · este producto y lote 27 kg y 640 g' in cons_a2, cons_a2[-900:])
         page.screenshot(path=str(evidence / 'extension46_dia48_saldo.png'), full_page=True)
         ctx.close()
 
@@ -228,7 +228,7 @@ def run_scenarios(url, evidence):
               all(x not in dates_b for x in ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27']), dates_b[-4:])
         est_b = page.evaluate("""(()=>{const l=db.lots[0],f=supplyForecast();return {past:stagePendingPast(l,'engorde'),
           reserve:(f.reserves||[]).filter(r=>r.lot===l.id&&r.item==='engorde').reduce((n,r)=>n+r.grams,0),maxAge:after45MaxAge(l)}})()""")
-        check('B4 Día 50: pendiente pasado y reserva = 4 días (46–49) × 8840 g = 35360 g', est_b['past'] == 35360 and est_b['reserve'] == 35360 and est_b['maxAge'] == 51, est_b)
+        check('B4 Día 50: pendiente pasado y reserva = 4 días (46–49) × 8480 g = 33920 g', est_b['past'] == 33920 and est_b['reserve'] == 33920 and est_b['maxAge'] == 51, est_b)
         open_details(page)
         chart_b = page.evaluate("""(()=>{const rows=[...document.querySelectorAll('[data-p1-feed-chart] .p1-fc-row')];const r={};for(const row of rows){r[row.querySelector('.p1-fc-day').textContent]=row.querySelector('.p1-fc-val').textContent.trim();}return r;})()""")
         check('B5 Gráfica día 50: 46–49 «sin registro» y 50 con gramos',
@@ -250,8 +250,8 @@ def run_scenarios(url, evidence):
         check('C2 Día 46: período desde el día 46 00:00 Bogotá (igual que antes)', len(per_c) == 1 and per_c[0]['startAt'] == '2026-12-26T05:00:00.000Z' and 'endAt' not in per_c[0], per_c)
         act_c = page.evaluate("""(()=>{const m=db.moves.find(x=>x.type==='alimentacion'&&x.lot==='L3'&&x.date==='2026-12-26');return {keys:m?Object.keys(m.mealRecords).sort():null,g:m?Object.values(m.mealRecords).map(r=>r.grams):null,item:m?m.item:null,
           past:stagePendingPast(db.lots[0],'engorde'),maxAge:after45MaxAge(db.lots[0]),next:scheduledNext(db.lots[0],46)}})()""")
-        check('C3 Día 46 mismo día: la ración de las 6:00 se descuenta igual que en 1.54 (4420 g engorde)',
-              act_c['keys'] == ['0'] and act_c['g'] == [4420] and act_c['item'] == 'engorde', act_c)
+        check('C3 Día 46 mismo día: la ración de las 6:00 se descuenta igual que en 1.54 (4240 g engorde)',
+              act_c['keys'] == ['0'] and act_c['g'] == [4240] and act_c['item'] == 'engorde', act_c)
         check('C4 Día 46 mismo día: sin pendientes pasados; maxAge 47 y próxima 17:00',
               act_c['past'] == 0 and act_c['maxAge'] == 47 and act_c['next'] and act_c['next']['hour'] == 17, act_c)
         check('C5 Día 46 mismo día: panel ACTIVA', 'ACTIVA' in page.locator('[data-f45-ext]').inner_text())
@@ -300,8 +300,8 @@ def run_scenarios(url, evidence):
           no46:!db.moves.some(m=>m.type==='alimentacion'&&m.lot==='L5'&&m.date==='2026-12-26'),no47:!db.moves.some(m=>m.type==='alimentacion'&&m.lot==='L5'&&m.date==='2026-12-27')}})()""")
         check('E1 Apagar cierra el período que arrancó el día 46 y no programa más raciones',
               e['closed'] and e['start'] == '2026-12-26T05:00:00.000Z' and e['open'] is False and e['noFuture'], e)
-        check('E2 Lo contado desde el día 46 se conserva al apagar (17680 g pendientes; días 46–47 sin registro)',
-              e['past'] == 17680 and e['no46'] and e['no47'], e)
+        check('E2 Lo contado desde el día 46 se conserva al apagar (16960 g pendientes; días 46–47 sin registro)',
+              e['past'] == 16960 and e['no46'] and e['no47'], e)
         check('E3 after45MaxAge incluye los días cubiertos por el período cerrado', e['maxAge'] >= 49, e)
         ctx.close()
 
