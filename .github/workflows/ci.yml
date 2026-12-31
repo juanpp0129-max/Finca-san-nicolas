@@ -89,3 +89,9 @@ jobs:
 
       - name: Suite correcciones desde Drive y cuadres desfasados (1.59)
         run: python3 qa/test_drive_corregir_159.py --assets /tmp/build-a/assets
+
+      - name: Suite actualizar desde Drive sin quedar trabada (1.60)
+        run: python3 qa/test_drive_corregir_160.py --assets /tmp/build-a/assets
+
+      - name: Suite modernización visual a 320/360/412 px (1.60)
+        run: python3 qa/test_visual_160.py --assets /tmp/build-a/assets

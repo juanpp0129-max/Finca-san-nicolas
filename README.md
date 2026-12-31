@@ -21,15 +21,15 @@ Aplicación de manejo de la finca (crianza de pollos): lotes, alimentación, cos
   - `build/axml.py`: cambia `versionName` y `versionCode` en `AndroidManifest.xml` binario.
   - `build/base/Finca_San_Nicolas_base.apk`: APK base fijo con la parte nativa de 1.54.0 (`AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `classes2.dex`); no lleva assets.
   - `build/tools/apksig.jar`, `FirmarApk.java`, `VerificarApk.java`: firma v2 opcional con la llave original.
-- `qa/`: suites de Chromium/Playwright con datos sintéticos: `test_humo.py` (11), `test_extension45.py` (65), `test_extension46.py` (38), `test_p1_153.py` (33), `test_p2_154.py` (65), `test_dialogos155.py` (47), `test_v156_qr_pdf.py` (50), `test_v157_sin_recover148.py` (20), `test_fix_drive_sync.py` (32, arreglo de la sincronización con Drive) y `test_drive_corregir_159.py` (60, correcciones desde Drive, cuadres desfasados y falta por lote).
+- `qa/`: suites de Chromium/Playwright con datos sintéticos: `test_humo.py` (11), `test_extension45.py` (65), `test_extension46.py` (38), `test_p1_153.py` (33), `test_p2_154.py` (65), `test_dialogos155.py` (47), `test_v156_qr_pdf.py` (50), `test_v157_sin_recover148.py` (20), `test_fix_drive_sync.py` (32, arreglo de la sincronización con Drive) y `test_drive_corregir_159.py` (60, correcciones desde Drive, cuadres desfasados y falta por lote), `test_drive_corregir_160.py` (75, actualizar desde Drive sin quedar trabada: selector automático, nombres con « (1)», conexión y reescritura al aplicar) y `test_visual_160.py` (118, modernización visual a 320/360/412 px: sin desborde, letra mínima 12 px, objetivos de 44 px, un solo acento y cálculos intactos).
 - `.github/workflows/ci.yml`: construye desde `src/` dos veces (comprueba sha256), verifica equivalencia con el APK publicado en `main` y corre todas las suites en push y PR.
-- `Finca_San_Nicolas_Android_1_59_0.apk` + `version.json`: versión publicada actual, la que lee el actualizador (`apkUrl` en la raíz de `main`). Los APK anteriores están en GitHub Releases (un tag `vX.Y.Z` por versión).
+- `Finca_San_Nicolas_Android_1_60_0.apk` + `version.json`: versión publicada actual, la que lee el actualizador (`apkUrl` en la raíz de `main`). Los APK anteriores están en GitHub Releases (un tag `vX.Y.Z` por versión).
 
 ## Cómo se construye
 
 ```bash
-python3 build/build_apk.py --version 1.59.0 --version-code 202612068 --sign \
-  --out dist/Finca_San_Nicolas_Android_1_59_0.apk --assets-dir /tmp/build-assets
+python3 build/build_apk.py --version 1.60.0 --version-code 202612069 --sign \
+  --out dist/Finca_San_Nicolas_Android_1_60_0.apk --assets-dir /tmp/build-assets
 ```
 
 - `--version` es la versión entrante (`X.Y.Z`); sella la etiqueta visible (`Android X.Y.Z`), la constante de versión de la capa P2 y el nombre de caché de `sw.js`.
@@ -44,7 +44,7 @@ Para probar localmente:
 ```bash
 python3 -m pip install playwright pillow
 python3 -m playwright install chromium
-python3 build/build_apk.py --version 1.59.0 --version-code 202612068 --out /tmp/rebuild.apk --assets-dir /tmp/rebuild-assets
+python3 build/build_apk.py --version 1.60.0 --version-code 202612069 --out /tmp/rebuild.apk --assets-dir /tmp/rebuild-assets
 python3 qa/test_humo.py --assets /tmp/rebuild-assets
 python3 qa/test_extension45.py --assets /tmp/rebuild-assets
 python3 qa/test_p1_153.py --assets /tmp/rebuild-assets
@@ -52,6 +52,8 @@ python3 qa/test_p2_154.py --assets /tmp/rebuild-assets --apk /tmp/rebuild.apk
 python3 qa/test_v157_sin_recover148.py --assets /tmp/rebuild-assets --apk /tmp/rebuild.apk
 python3 qa/test_fix_drive_sync.py --assets /tmp/rebuild-assets
 python3 qa/test_drive_corregir_159.py --assets /tmp/rebuild-assets
+python3 qa/test_drive_corregir_160.py --assets /tmp/rebuild-assets
+python3 qa/test_visual_160.py --assets /tmp/rebuild-assets
 ```
 
 ## Publicar una versión nueva

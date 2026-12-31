@@ -19,12 +19,13 @@
  window.P2_ESQUEMA154=154;
 
  const NOTAS154=[
-  'Botón nuevo «Actualizar datos desde Drive» en la tarjeta «Sincronización con Drive»: lee el archivo conectado de Drive, muestra una vista previa de lo que cambia (registro por registro, antes → después, existencias y compensaciones entre lotes) y, tras confirmar, deja los datos aplicados. Se guarda una copia para deshacer el cambio.',
-  'Botón «Elegir archivo de correcciones en Drive» para elegir la primera vez el archivo Finca_San_Nicolas_datos.json de la carpeta «Finca San Nicolás» (allí Spark publica las correcciones). Si no aplicas lo elegido, la app desconecta Drive para no reemplazar ese archivo con los datos del celular; después basta con pulsar «Actualizar datos desde Drive».',
-  'Inventario avisa de un «Cuadre desfasado de existencias» cuando un cambio posterior en los registros deja un pesaje sin coincidir con el saldo calculado, con el botón «Recalcular diferencias de los cuadres» (lo pesado no cambia y la diferencia se corrige). Así se corrige el cuadre de engorde del 21 dic 4 p. m., que había quedado en −635 g en vez de +39,365 kg tras borrarse la compra duplicada del 26 dic, y la existencia del 30 dic vuelve a cuadrar (113,751 kg).',
-  'En Inventario → Abastecimiento, tarjeta «Cuánto falta por lote para terminar la etapa»: por lote, cuánto alimento le falta para terminar su etapa, lo que cubre el inventario, lo que habría que comprar de tu bolsillo (con valor aproximado y la fecha de compra; al comprarlo se elige «Lote que financia» para acreditarlo a ese lote) y el costo acumulado del lote a la fecha; y por producto, existencias, consumo previsto de los lotes y lo que sobra o falta.',
-  'Se conserva todo lo de la 1.58 (reenvío al abrir, copia confirmada en Drive, «Reenviar copia y comprobar» y «Elegir otro archivo de Drive») y los registros de la finca no cambian al actualizar.'
+  "Nueva apariencia: tarjetas blancas de esquinas amplias, cabecera clara y un solo verde de marca en todas las acciones; textos más legibles, pestañas en control segmentado y estados en tono suave. Se conservan los mismos datos, cuentas, textos y botones.",
+  "«Actualizar datos desde Drive»: si el archivo conectado ya no se puede leer (borrado, sin permiso, vacío, error de red o cualquier otro mensaje), la app abre de inmediato el selector de archivo para elegir la corrección en vez de quedarse solo con la alerta; si cancelas el selector no se cambia nada.",
+  "El selector de correcciones acepta cualquier archivo cuyo nombre empiece por Finca_San_Nicolas_datos (tolera « (1)», sufijos, etc.), como los que Drive renombra al duplicar el archivo.",
+  "Al aplicar la corrección, la app deja conectado el archivo elegido y escribe de inmediato el estado actual en ese archivo (para que Spark lo pueda leer); la tarjeta de Drive muestra la última copia confirmada. Si el archivo elegido no trae cambios respecto al celular, la conexión se mantiene y la app avisa claro que ya son los mismos datos.",
+  "Se conserva todo lo de la 1.59: vista previa antes/después, deshacer, «Elegir archivo de correcciones en Drive», «Recalcular diferencias de los cuadres» y la tarjeta «Cuánto falta por lote para terminar la etapa»."
  ];
+
  window.P2_NOTAS154=NOTAS154;
 
  /* ------------------------------------------------------------------ */

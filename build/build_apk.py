@@ -18,7 +18,10 @@ salen de `src/` y el icono de la app sale de `src/icon-192.png`.
 Desde 1.56.0 la base lleva un parche de 2 bytes en `classes.dex`
 (`build/parche_exportar_156.py`) para que `FincaAndroid.exportFile` acepte
 cualquier extensión y pueda guardar el PDF y el CSV; sin permisos nuevos ni
-métodos nuevos.
+métodos nuevos. Desde 1.60.0 `classes2.dex` (DriveSync) acepta cualquier
+archivo cuyo nombre empiece por `Finca_San_Nicolas_datos` (startsWith en vez de
+equals), para tolerar « (1)» y sufijos que añade Drive; sin permisos nuevos
+(`build/parche_nombre_drive_160.py`).
 
 Firma (opcional, --sign): lee la llave de las variables de entorno, nunca de
 argumentos ni del repositorio:
@@ -48,7 +51,7 @@ sys.path.insert(0, str(HERE))
 from axml import patch_manifest  # noqa: E402
 
 BASE_APK = HERE / 'base' / 'Finca_San_Nicolas_base.apk'
-BASE_SHA256 = 'eec2fb64a5c0b13e6b2b4d813ffa533d573735f96fbb2fbd0c3a47285e4e3196'
+BASE_SHA256 = 'df82318962813f39963bdc2228770faa711e86ab38e238cf46a6c17d29746382'
 APKSIG_JAR = HERE / 'tools' / 'apksig.jar'
 FIRMAR_JAVA = HERE / 'tools' / 'FirmarApk.java'
 VERIFICAR_JAVA = HERE / 'tools' / 'VerificarApk.java'

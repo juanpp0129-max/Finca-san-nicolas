@@ -49,16 +49,16 @@ function driveStatus146(){try{const s=JSON.parse(localStorage.getItem(DRIVE_STAT
 function setDriveStatus146(s){try{if(s)localStorage.setItem(DRIVE_STATUS_KEY,JSON.stringify(s));else localStorage.removeItem(DRIVE_STATUS_KEY)}catch(e){}}
 function driveCanonical146(x){return Array.isArray(x)?x.map(driveCanonical146):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,driveCanonical146(x[k])])):x}
 async function driveDataKey146(text){try{const o=JSON.parse(text),data=o&&typeof o==='object'&&Object.hasOwn(o,'data')?o.data:o,raw=JSON.stringify(driveCanonical146(data));if(window.crypto&&window.crypto.subtle){const bytes=new TextEncoder().encode(raw),dig=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(dig),n=>n.toString(16).padStart(2,'0')).join('')}return 'len:'+raw.length}catch(e){return null}}
-function scheduleDriveVerify146(payload){clearTimeout(driveVerifyTimer146);driveVerifyTimer146=setTimeout(()=>driveVerify146(payload),3500)}
+let driveRenderTimer146=null;function driveRenderCuandoLibre146(intentos=15){clearTimeout(driveRenderTimer146);if(typeof page==='undefined'||page!=='respaldo'||driveSyncApplying)return;if(!document.querySelector('dialog[open],form[data-dirty="1"]')){try{render()}catch(e){}return}if(intentos>0)driveRenderTimer146=setTimeout(()=>driveRenderCuandoLibre146(intentos-1),350)}function scheduleDriveVerify146(payload,delay=3500){clearTimeout(driveVerifyTimer146);driveVerifyTimer146=setTimeout(()=>driveVerify146(payload),delay)}
 async function driveVerify146(payload){let s;const at=new Date().toISOString();try{if(!window.FincaAndroid||!FincaAndroid.isDriveSyncConnected?.())s={ok:false,reason:'sinConexion',at};else if(FincaAndroid.hasDriveSyncConflict?.())s={ok:false,reason:'conflicto',at};else{const want=await driveDataKey146(payload),raw=await readDriveSyncAsync146(),got=await driveDataKey146(raw);s=want&&got&&want===got?{ok:true,at}:{ok:false,reason:'sinCambios',at}}}catch(e){s={ok:false,reason:'error',detail:String(e&&e.message||e),at}}
-setDriveStatus146(s);if(typeof page!=='undefined'&&page==='respaldo'&&!driveSyncApplying&&!document.querySelector('dialog[open],form[data-dirty="1"]')){try{render()}catch(e){}}}
+setDriveStatus146(s);if(typeof page!=='undefined'&&page==='respaldo'&&!driveSyncApplying){if(!document.querySelector('dialog[open],form[data-dirty="1"]')){try{render()}catch(e){}}else driveRenderCuandoLibre146()}}
 function queueDriveSync(delay=1200){if(!window.FincaAndroid||typeof FincaAndroid.syncDriveData!=='function'||loadError136||driveSyncApplying)return;clearTimeout(driveSyncTimer);driveSyncTimer=setTimeout(()=>{try{const payload=driveSyncPayload();FincaAndroid.syncDriveData(payload);scheduleDriveVerify146(payload)}catch(e){console.error('No se pudo iniciar la sincronización con Drive',e)}},delay)}
 function connectDriveSync(){if(!window.FincaAndroid)return alert('La copia en Drive solo funciona en la app del celular.');if(loadError136)return alert('No se pudo leer los datos guardados y no se cambió nada. Descarga los datos originales o recupera tu última copia.');try{setDriveStatus146(null);FincaAndroid.connectDriveSync(driveSyncPayload())}catch(e){alert('No se pudo conectar Drive: '+e.message)}}
 function driveSyncConnected(){queueDriveSync(100);render()}
 async function disconnectDriveSync(){if(!window.FincaAndroid)return;if(typeof p2Confirmar154==='function'&&!(await p2Confirmar154('¿Desconectar Drive? La app dejará de actualizar el archivo al guardar; tus registros siguen en el celular.')))return;FincaAndroid.disconnectDriveSync();setDriveStatus146(null);render()}
 async function driveReconnectSync(){if(!window.FincaAndroid)return;if(typeof FincaAndroid.repairDriveSyncAsync!=='function')return alert('Esta versión de la aplicación no incluye la reconexión de Drive.');try{await readDriveSyncAsync146(true)}catch(e){return alert('No se pudo leer el archivo elegido: '+(e&&e.message||e))}if(!FincaAndroid.isDriveSyncConnected())return alert('No se eligió el archivo de Drive.');if(typeof p2Confirmar154==='function'&&!(await p2Confirmar154('El archivo elegido en Drive se reemplazará con los registros de este celular y quedará conectado. ¿Continuar?')))return;try{const payload=driveSyncPayload();FincaAndroid.keepLocalDriveSync(payload);setDriveStatus146(null);scheduleDriveVerify146(payload);render()}catch(e){alert('No se pudo reconectar Drive: '+(e&&e.message||e))}}
 async function driveCheckNow146(){if(!window.FincaAndroid||typeof FincaAndroid.syncDriveData!=='function')return alert('La copia en Drive solo funciona en la app del celular.');if(!FincaAndroid.isDriveSyncConnected?.())return alert('Primero conecta el archivo de Drive');if(loadError136)return alert('No se pudo leer los datos guardados y no se cambió nada.');try{const payload=driveSyncPayload();FincaAndroid.syncDriveData(payload);scheduleDriveVerify146(payload)}catch(e){alert('No se pudo comprobar Drive: '+(e&&e.message||e))}}
-async function applyDriveSync(){if(driveSyncApplying)return;clearTimeout(driveSyncTimer);if(!window.FincaAndroid||!FincaAndroid.isDriveSyncConnected())return alert('Primero conecta el archivo de Drive');const before=localStorage.getItem(KEY);let changed=false;driveSyncApplying=true;try{let raw;try{raw=await readDriveSyncAsync146()}catch(e){const message=String(e?.message||e);if(!/FileNotFoundException|perdió el permiso/.test(message))throw e;raw=await readDriveSyncAsync146(true)}if(!raw.trim())throw Error('El archivo conectado no contiene datos.');
+async function applyDriveSync(){if(driveSyncApplying)return;clearTimeout(driveSyncTimer);if(!window.FincaAndroid||!FincaAndroid.isDriveSyncConnected())return alert('Primero conecta el archivo de Drive');const before=localStorage.getItem(KEY);let changed=false;driveSyncApplying=true;try{let raw;try{raw=await readDriveSyncAsync146();if(!raw.trim())throw Error('vacío');}catch(e){raw=await readDriveSyncAsync146(true)}if(!raw.trim())throw Error('El archivo conectado no contiene datos.');
 const file=new File([raw],'Finca_San_Nicolas_datos.json',{type:'application/json'});if(before!==localStorage.getItem(KEY))throw Error('Los registros cambiaron durante la lectura. Revisa la corrección de nuevo.');
 if(!await importData({target:{files:[file]}},async()=>{if(await readDriveSyncAsync146()!==raw)throw Error('La copia en Drive cambió. Vuelve a revisar la versión más reciente.')}))return;
 FincaAndroid.acknowledgeDriveSync();setDriveStatus146(null);changed=localStorage.getItem(KEY)!==before}catch(e){alert('No se pudo sincronizar Drive: '+(e?.message||String(e)))}finally{driveSyncApplying=false;if(changed)queueDriveSync(100);else if(!loadError136)try{scheduleDriveVerify146(driveSyncPayload())}catch(e){}}}
@@ -179,14 +179,17 @@ function driveCorrPreview159(candidate){
  text+='\n\nSe guarda una copia para deshacer el cambio. ¿Aplicar los datos del archivo de Drive?';
  return {changed:true,text,lowers};
 }
+let driveCopia160=false;
+function driveEnviarYConfirmar160(delay=900){try{const payload=driveSyncPayload();FincaAndroid.syncDriveData(payload);scheduleDriveVerify146(payload,delay);driveCopia160=true;return true}catch(e){driveCopia160=false;return false}}
 async function revisarCorreccionDrive159(raw,baseline){
  let obj;try{obj=JSON.parse(raw);}catch(e){throw Error('El archivo de Drive no es un respaldo válido: no se pudo leer su contenido.');}
  const candidate=driveCorrCandidato159(obj);
  if(driveCorrIguales159(db,candidate)){
   if(window.FincaAndroid&&typeof FincaAndroid.acknowledgeDriveSync==='function')FincaAndroid.acknowledgeDriveSync();
   setDriveStatus146(null);
-  alert('Los datos del archivo de Drive ya son los mismos que tienes en el celular. No hay cambios que aplicar.');
-  try{scheduleDriveVerify146(driveSyncPayload())}catch(e){}
+  driveCopia160=false;
+  driveEnviarYConfirmar160();
+  alert('Los datos del archivo de Drive ya son los mismos que tienes en el celular. La app quedó conectada a ese archivo y le escribió el estado actual. No hay cambios que aplicar.');
   try{render()}catch(e){}
   return true;
  }
@@ -211,8 +214,10 @@ async function revisarCorreccionDrive159(raw,baseline){
   txAssert136(localStorage.getItem(KEY+'_proof138')!==null,'Falta espacio para deshacer la actualización.');
   if(window.FincaAndroid&&typeof FincaAndroid.acknowledgeDriveSync==='function')FincaAndroid.acknowledgeDriveSync();
   setDriveStatus146(null);
+  driveCopia160=false;
+  driveEnviarYConfirmar160();
   syncHomeIcon(false);render();
-  alert('Datos actualizados desde Drive. Puedes deshacerlo antes del siguiente cambio.');
+  alert('Datos actualizados desde Drive. El archivo quedó conectado y con el estado actual escrito. Puedes deshacerlo antes del siguiente cambio.');
   return true;
  }catch(err){
   if(committing){
@@ -227,33 +232,12 @@ async function revisarCorreccionDrive159(raw,baseline){
   throw err;
  }
 }
-async function actualizarDatosDrive159(){
- if(driveSyncApplying)return;
- if(!window.FincaAndroid)return alert('La copia en Drive solo funciona en la app del celular.');
- if(!FincaAndroid.isDriveSyncConnected?.())return await elegirArchivoCorrecciones159();
- clearTimeout(driveSyncTimer);
- if(loadError136)return alert('No se pudo leer los datos guardados y no se cambió nada.');
- const before=localStorage.getItem(KEY);
- driveSyncApplying=true;let ok=false;
+async function driveElegirYRevisar160(baseline,avisarCancelado){
+ let raw='',picked=false,ok=false;
  try{
-  let raw;
-  try{raw=await readDriveSyncAsync146();}catch(e){const msg=String(e&&e.message||e);if(!/FileNotFoundException|perdió el permiso/.test(msg))throw e;raw=await readDriveSyncAsync146(true);}
-  if(!raw.trim())throw Error('El archivo conectado no contiene datos.');
-  if(before!==localStorage.getItem(KEY))throw Error('Los registros cambiaron durante la lectura. Vuelve a intentar.');
-  ok=await revisarCorreccionDrive159(raw,before);
- }catch(e){alert('No se pudo actualizar desde Drive: '+(e&&e.message||e));}
- finally{driveSyncApplying=false;if(ok)queueDriveSync(100);else if(!loadError136){try{scheduleDriveVerify146(driveSyncPayload())}catch(e){}}}
-}
-async function elegirArchivoCorrecciones159(){
- if(driveSyncApplying)return;
- if(!window.FincaAndroid)return alert('La copia en Drive solo funciona en la app del celular.');
- if(typeof FincaAndroid.repairDriveSyncAsync!=='function')return alert('Esta versión de la aplicación no incluye elegir archivos de Drive.');
- clearTimeout(driveSyncTimer);
- const baseline=localStorage.getItem(KEY);
- driveSyncApplying=true;let raw='',picked=false,ok=false;
- try{
-  try{raw=await readDriveSyncAsync146(true);picked=!!FincaAndroid.isDriveSyncConnected?.();}catch(e){const msg=String(e&&e.message||e);if(!/No se seleccionó/.test(msg))alert('No se pudo leer el archivo elegido: '+msg);}
-  if(!picked)return;
+  try{raw=await readDriveSyncAsync146(true);picked=!!FincaAndroid.isDriveSyncConnected?.();}
+  catch(e){const msg=String(e&&e.message||e);if(/No se seleccionó/.test(msg)){if(avisarCancelado)alert('No se eligió archivo. No se cambió nada.');return {ok:false,cancelado:true};}throw e;}
+  if(!picked){if(avisarCancelado)alert('No se eligió archivo. No se cambió nada.');return {ok:false,cancelado:true};}
   if(!raw.trim())throw Error('El archivo elegido no contiene datos.');
   ok=await revisarCorreccionDrive159(raw,baseline);
   if(!ok){
@@ -261,9 +245,45 @@ async function elegirArchivoCorrecciones159(){
    setDriveStatus146(null);render();
    alert('No se aplicó la corrección. Drive quedó desconectado para no reemplazar el archivo elegido con los datos del celular.');
   }
+  return {ok,cancelado:false};
  }catch(e){
   alert('No se pudo usar el archivo elegido: '+(e&&e.message||e));
   if(picked){try{FincaAndroid.disconnectDriveSync();}catch(e2){}setDriveStatus146(null);try{render()}catch(e2){}}
- }finally{driveSyncApplying=false;if(ok)queueDriveSync(100);}
+  return {ok:false,cancelado:false};
+ }
 }
-function driveSyncCard(){if(!window.FincaAndroid||typeof FincaAndroid.isDriveSyncConnected!=='function')return '';const connected=FincaAndroid.isDriveSyncConnected(),conflict=connected&&FincaAndroid.hasDriveSyncConflict(),st=driveStatus146(),fmt=t=>{try{return new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',dateStyle:'short',timeStyle:'short'}).format(new Date(t))}catch(e){return ''}};let msg,extra='';if(conflict){msg='Drive tiene cambios pendientes. La app los protegió y no los reemplazó. Pulsa «Actualizar datos desde Drive» para revisar la corrección o conserva los registros del celular.'}else if(connected){msg='Conectado. La app actualiza el mismo archivo cuando guarda registros.';if(st&&st.ok)extra='<p class="hint">Última copia confirmada en Drive: '+safe(fmt(st.at))+'</p>';else if(st&&!st.ok)extra='<p class="status-warn">'+(st.reason==='sinConexion'?'El archivo de Drive no está conectado.':st.reason==='conflicto'?'El archivo de Drive tiene cambios pendientes.':st.reason==='sinCambios'?'La última actualización no llegó al archivo de Drive. Pulsa «Actualizar datos desde Drive» para revisar la corrección o conserva los datos del celular.':'No se pudo confirmar la última copia en Drive: '+safe(st.detail||'sin detalle')+'.')+'</p>'}else msg='Conecta una vez y elige Google Drive para mantener un solo archivo actualizado.';const actions=connected?'<button class="btn" type="button" onclick="actualizarDatosDrive159()">Actualizar datos desde Drive</button>'+(conflict?'<button class="btn secondary" type="button" onclick="keepLocalDriveData()">Conservar datos del celular</button>':'')+'<button class="btn secondary" type="button" onclick="elegirArchivoCorrecciones159()">Elegir archivo de correcciones en Drive</button><button class="btn secondary" type="button" onclick="driveCheckNow146()">Reenviar copia y comprobar</button><button class="btn secondary" type="button" onclick="driveReconnectSync()">Elegir otro archivo de Drive</button><button class="btn secondary" type="button" onclick="disconnectDriveSync()">Desconectar</button>':'<button class="btn" type="button" onclick="connectDriveSync()">Conectar Drive</button><button class="btn secondary" type="button" onclick="actualizarDatosDrive159()">Actualizar datos desde Drive</button><button class="btn secondary" type="button" onclick="driveReconnectSync()">Elegir el archivo que ya está en Drive</button>';return `<div class="card section"><h2>Sincronización con Drive</h2><p>${msg}</p>${extra}<div class="actions">${actions}</div><p class="hint">Se conserva tu base local. La app solo escribe en el archivo que selecciones. Para cargar una corrección preparada por Spark, el archivo de correcciones es Finca_San_Nicolas_datos.json dentro de la carpeta «Finca San Nicolás» de Drive: la primera vez elígelo con «Elegir archivo de correcciones en Drive»; después basta con «Actualizar datos desde Drive».</p></div>`}
+async function actualizarDatosDrive159(){
+ if(driveSyncApplying)return;
+ if(!window.FincaAndroid)return alert('La copia en Drive solo funciona en la app del celular.');
+ if(!FincaAndroid.isDriveSyncConnected?.())return await elegirArchivoCorrecciones159();
+ clearTimeout(driveSyncTimer);
+ if(loadError136)return alert('No se pudo leer los datos guardados y no se cambió nada.');
+ const before=localStorage.getItem(KEY);
+ driveSyncApplying=true;let ok=false,saltarVerificar=false;
+ try{
+  let raw='',fallo='';
+  try{raw=await readDriveSyncAsync146();if(!raw.trim())fallo='El archivo conectado no contiene datos.';}
+  catch(e){fallo=String(e&&e.message||e)||'No se pudo leer el archivo de Drive.';}
+  if(fallo){
+   /* 1.60.0 · ante cualquier fallo al leer el archivo conectado (borrado, sin permiso, vacío, red u otro)
+      se abre de una el selector de correcciones; si se cancela, no se cambia nada. */
+   const r=await driveElegirYRevisar160(before,true);
+   ok=r.ok;saltarVerificar=true;
+   return;
+  }
+  if(before!==localStorage.getItem(KEY))throw Error('Los registros cambiaron durante la lectura. Vuelve a intentar.');
+  ok=await revisarCorreccionDrive159(raw,before);
+ }catch(e){alert('No se pudo actualizar desde Drive: '+(e&&e.message||e));}
+ finally{driveSyncApplying=false;if(ok){if(!driveCopia160)queueDriveSync(100);}else if(!loadError136&&!saltarVerificar){try{scheduleDriveVerify146(driveSyncPayload())}catch(e){}}}
+}
+async function elegirArchivoCorrecciones159(){
+ if(driveSyncApplying)return;
+ if(!window.FincaAndroid)return alert('La copia en Drive solo funciona en la app del celular.');
+ if(typeof FincaAndroid.repairDriveSyncAsync!=='function')return alert('Esta versión de la aplicación no incluye elegir archivos de Drive.');
+ clearTimeout(driveSyncTimer);
+ const baseline=localStorage.getItem(KEY);
+ driveSyncApplying=true;let ok=false;
+ try{const r=await driveElegirYRevisar160(baseline,false);ok=r.ok;}
+ finally{driveSyncApplying=false;if(ok&&!driveCopia160)queueDriveSync(100);}
+}
+function driveSyncCard(){if(!window.FincaAndroid||typeof FincaAndroid.isDriveSyncConnected!=='function')return '';const connected=FincaAndroid.isDriveSyncConnected(),conflict=connected&&FincaAndroid.hasDriveSyncConflict(),st=driveStatus146(),fmt=t=>{try{return new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',dateStyle:'short',timeStyle:'short'}).format(new Date(t))}catch(e){return ''}};let msg,extra='';if(conflict){msg='Drive tiene cambios pendientes. La app los protegió y no los reemplazó. Pulsa «Actualizar datos desde Drive» para revisar la corrección o conserva los registros del celular.'}else if(connected){msg='Conectado. La app actualiza el mismo archivo cuando guarda registros.';if(st&&st.ok)extra='<p class="hint">Última copia confirmada en Drive: '+safe(fmt(st.at))+'</p>';else if(st&&!st.ok)extra='<p class="status-warn">'+(st.reason==='sinConexion'?'El archivo de Drive no está conectado.':st.reason==='conflicto'?'El archivo de Drive tiene cambios pendientes.':st.reason==='sinCambios'?'La última actualización no llegó al archivo de Drive. Pulsa «Actualizar datos desde Drive» para revisar la corrección o conserva los datos del celular.':'No se pudo confirmar la última copia en Drive: '+safe(st.detail||'sin detalle')+'.')+'</p>'}else msg='Conecta una vez y elige Google Drive para mantener un solo archivo actualizado.';const actions=connected?'<button class="btn" type="button" onclick="actualizarDatosDrive159()">Actualizar datos desde Drive</button>'+(conflict?'<button class="btn secondary" type="button" onclick="keepLocalDriveData()">Conservar datos del celular</button>':'')+'<button class="btn secondary" type="button" onclick="elegirArchivoCorrecciones159()">Elegir archivo de correcciones en Drive</button><button class="btn secondary" type="button" onclick="driveCheckNow146()">Reenviar copia y comprobar</button><button class="btn secondary" type="button" onclick="driveReconnectSync()">Elegir otro archivo de Drive</button><button class="btn secondary" type="button" onclick="disconnectDriveSync()">Desconectar</button>':'<button class="btn" type="button" onclick="connectDriveSync()">Conectar Drive</button><button class="btn secondary" type="button" onclick="actualizarDatosDrive159()">Actualizar datos desde Drive</button><button class="btn secondary" type="button" onclick="driveReconnectSync()">Elegir el archivo que ya está en Drive</button>';return `<div class="card section"><h2>Sincronización con Drive</h2><p>${msg}</p>${extra}<div class="actions">${actions}</div><p class="hint">Se conserva tu base local. La app solo escribe en el archivo que selecciones. Para cargar una corrección preparada por Spark, el archivo de correcciones es Finca_San_Nicolas_datos.json dentro de la carpeta «Finca San Nicolás» de Drive: la primera vez elígelo con «Elegir archivo de correcciones en Drive»; después basta con «Actualizar datos desde Drive». Se acepta cualquier archivo cuyo nombre empiece por Finca_San_Nicolas_datos (por ejemplo «Finca_San_Nicolas_datos(1).json»).</p></div>`}
