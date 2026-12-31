@@ -57,7 +57,33 @@ async function removeDuplicateFeed(btn){const m=db.moves.find(x=>x.id===btn.data
 function duplicateFeedPanel(){const rows=db.moves.filter(m=>duplicateFeedEntries(m).length);return rows.length?sectionR2('Posibles compras repetidas',rows.map(m=>`<div class="record-card"><b>${feedName(m.item)} · ${feedWeight(m.qty)} · ${money(m.cost)}</b><p>${displayDate(m.date)} · ${m.receivedAt?dateTimeCO(m.receivedAt):'Sin hora'}</p>${editBtn('move',m.id)} <button class="btn secondary" data-id="${safe(m.id)}" onclick="removeDuplicateFeed(this)">Eliminar si es duplicada</button></div>`).join('')):'';}
 async function correctCountProduct(btn){const m=db.moves.find(x=>x.id===btn.dataset.id);if(!m||m.type!=='conciliacion'||m.confirmedMeal)return;const dest=m.item==='inicio'?'engorde':'inicio';if(!(await p2Confirmar154('Cambiar este pesaje de '+feedName(m.item)+' a '+feedName(dest)+' ('+gramText(m.physicalGrams)+'). Se recalcularán los saldos sin crear una compra. ¿Confirmas?')))return;packageMutation(()=>{cashLocked(m.date);const t=Date.parse(m.countedAt);if(db.moves.some(x=>x!==m&&x.type==='conciliacion'&&!x.confirmedMeal&&x.item===dest&&Date.parse(x.countedAt)===t))throw Error('Ya existe un pesaje del producto en esa fecha y hora.');if(m.physicalGrams<closedStockAt(dest,t))throw Error('El pesaje es inferior a los bultos cerrados.');const old=structuredClone(m);m.item=dest;recomputeReconciliations();(db.correctionLog??=[]).push({kind:'stock-count-product',at:new Date().toISOString(),before:old,after:structuredClone(m)});});}
 function recomputeReconciliations(){for(const m of db.moves.filter(x=>x.type==='conciliacion').sort((a,b)=>Date.parse(a.countedAt)-Date.parse(b.countedAt))){const t=Date.parse(m.countedAt);const prior=stockAt(m.item,t,m.id);if(m.confirmedMeal){const [lid,day,slot]=m.confirmedMeal.split('|'),r=existingLog(lid,day)?.mealRecords?.[slot];if(!r)continue;if(closedStockAt(m.item,t)>0&&prior-closedStockAt(m.item,t)<r.grams)throw Error('Corrige primero la apertura del bulto para reconstruir esta ración.');const gap=Math.max(0,r.grams-prior);m.physicalGrams=prior+gap;if(m.physicalGrams<0)throw Error('No se puede reconstruir la diferencia histórica sin revisar existencias.');}const delta=m.physicalGrams-prior;m.priorGrams=prior;m.direction=delta<0?-1:1;m.qty=Math.abs(delta)/1000;}}
-function stockCountHistory(){const rows=db.moves.filter(m=>m.type==='conciliacion');return rows.length?sectionR2('Reajustes físicos',table(['Fecha y hora','Alimento','Saldo pesado','Diferencia','Acción'],rows.slice().reverse().map(m=>[dateTimeCO(m.countedAt),feedName(m.item),m.confirmedMeal?'Ración confirmada (no pesaje)':gramText(m.physicalGrams),(m.direction>0?'+':'−')+feedWeight(m.qty),m.confirmedMeal?'—':`<button class="btn secondary" data-id="${safe(m.id)}" onclick="correctCountProduct(this)">Corregir producto</button>`]))):'';}
+function cuadresDesfasados159(){
+ const out=[];
+ for(const m of db.moves.filter(x=>x.type==='conciliacion'&&!x.confirmedMeal)){
+  const at=Date.parse(m.countedAt);if(!Number.isFinite(at))continue;
+  const prior=stockAt(m.item,at,m.id);
+  if(Math.round(prior*1000)!==Math.round(Number(m.priorGrams)*1000))out.push({move:m,actual:prior,recorded:Number(m.priorGrams),expected:Number(m.physicalGrams)-prior});
+ }
+ return out;
+}
+function stockCountStale159(){
+ const rows=cuadresDesfasados159();if(!rows.length)return '';
+ return '<section class="card section" data-cuadres-desfasados159><h2>Cuadre desfasado de existencias</h2><p class="status-warn">Un cambio posterior en los registros dejó este cuadre sin coincidir con el saldo calculado: la app sumó una diferencia distinta a la real.</p>'+rows.map(r=>'<p><b>'+safe(feedName(r.move.item))+' · '+safe(dateTimeCO(r.move.countedAt))+'</b><br>Saldo previo guardado: '+gramText(Math.round(r.recorded))+' · saldo con los datos actuales: '+gramText(Math.round(r.actual))+'<br>Diferencia guardada: '+(r.move.direction>0?'+':'−')+feedWeight(r.move.qty)+' · debería ser '+(r.expected>=0?'+':'−')+feedWeight(Math.abs(r.expected)/1000)+'</p>').join('')+'<div class="actions"><button class="btn" type="button" onclick="recalcularCuadres159()">Recalcular diferencias de los cuadres</button></div><p class="hint">Lo pesado en cada cuadre no cambia; se corrige solo la diferencia para que el saldo vuelva a cuadrar.</p></section>';
+}
+async function recalcularCuadres159(){
+ const rows=cuadresDesfasados159();if(!rows.length)return alert('Los cuadres ya coinciden con el saldo calculado.');
+ const lines=rows.map(r=>'• '+feedName(r.move.item)+' · '+dateTimeCO(r.move.countedAt)+': la app sumó '+(r.move.direction>0?'+':'−')+feedWeight(r.move.qty)+' y debe sumar '+(r.expected>=0?'+':'−')+feedWeight(Math.abs(r.expected)/1000));
+ if(!(await p2Confirmar154('Se recalcularán las diferencias de estos cuadres para que coincidan con el saldo actual. Lo pesado en cada cuadre no cambia.\n'+lines.join('\n')+'\n¿Recalcular?','Recalcular cuadres')))return;
+ const before=structuredClone(db),raw=localStorage.getItem(KEY),prev=rows.map(r=>structuredClone(r.move));
+ try{
+  recomputeReconciliations();
+  const next=rows.map((r,k)=>{const m=db.moves.find(x=>x.id===r.move.id);return {id:m.id,item:m.item,countedAt:m.countedAt,before:{priorGrams:prev[k].priorGrams,qty:prev[k].qty,direction:prev[k].direction},after:{priorGrams:m.priorGrams,qty:m.qty,direction:m.direction}};});
+  (db.correctionLog??=[]).push({kind:'stock-count-recalc',at:new Date().toISOString(),reason:'Diferencias de cuadres desfasados recalculadas con el saldo actual',changes:next});
+  txCommit136();
+ }catch(e){db=before;try{if(raw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,raw);}catch(e2){}return alert('No se pudieron recalcular los cuadres: '+e.message);}
+ render();alert('Cuadres recalculados con el saldo actual.');
+}
+function stockCountHistory(){const rows=db.moves.filter(m=>m.type==='conciliacion');return stockCountStale159()+(rows.length?sectionR2('Reajustes físicos',table(['Fecha y hora','Alimento','Saldo pesado','Diferencia','Acción'],rows.slice().reverse().map(m=>[dateTimeCO(m.countedAt),feedName(m.item),m.confirmedMeal?'Ración confirmada (no pesaje)':gramText(m.physicalGrams),(m.direction>0?'+':'−')+feedWeight(m.qty),m.confirmedMeal?'—':`<button class="btn secondary" data-id="${safe(m.id)}" onclick="correctCountProduct(this)">Corregir producto</button>`]))):'');}
 function costStockEvents(m){if(m.type==='compra'&&m.packageInfo){const p=m.packageInfo;return p.opened.map((t,i)=>({m,qty:p.grams/1000,at:Date.parse(t),packageIndex:i}));}return stockEvents(m);}
 function feedCostLedger(override=null){
  const supplies={inicio:[],engorde:[],bolsa_grande:[],bolsa_visceras:[]}, entries=[];
@@ -136,4 +162,35 @@ function feedWeight(n){
  if(kilos||!grams)parts.push(num(kilos)+'\u00a0kg');
  if(grams)parts.push(num(grams)+'\u00a0g');
  return (n<0?'−':'')+parts.join(' y ');
+}
+
+function precioUltimoAlimento159(item){
+ const m=db.moves.filter(x=>x.type==='compra'&&x.item===item&&Number(x.qty)>0&&x.cost!=null).sort((a,b)=>receiptTimestamp(b)-receiptTimestamp(a))[0];
+ return m?Number(m.cost)/Number(m.qty):null;
+}
+function faltaEtapaLotes159(f){
+ if(!f)f=supplyForecast();
+ const items=['inicio','engorde'],activos=db.lots.filter(l=>alive(l)>0);
+ const bloques=activos.map(l=>{
+  const age=days(l.birth),lim=guideLimit(l),target=lotTarget(l),ext=lim>Math.max(42,target);
+  const future=items.reduce((n,it)=>n+(f.lots[l.id]?.[it]?.need||0),0);
+  const cubierto=items.reduce((n,it)=>n+(f.lots[l.id]?.[it]?.covered||0),0);
+  const falta=items.reduce((n,it)=>n+(f.lots[l.id]?.[it]?.deficit||0),0);
+  const detalle=items.filter(it=>f.lots[l.id]?.[it]?.need).map(it=>feedName(it)+' '+gramText(f.lots[l.id][it].need));
+  const faltaDetalle=items.filter(it=>(f.lots[l.id]?.[it]?.deficit||0)>0).map(it=>{const g=Math.round(f.lots[l.id][it].deficit),pr=precioUltimoAlimento159(it);return feedName(it)+' '+gramText(g)+(pr!=null?' (≈ '+money(g/1000*pr)+' al último precio)':'');});
+  const primera=items.map(it=>f.lots[l.id]?.[it]?.firstShortage).filter(Boolean)[0];
+  const limite=items.map(it=>f.lots[l.id]?.[it]?.limit).filter(Boolean)[0];
+  const estado=age>Math.max(42,target)?(ext?'Engorde · extensión hasta el día '+lim:'Engorde · día '+age+' (meta superada)') : age<22?'Iniciación · día '+age+' de 21':'Engorde · día '+age+' de '+lim;
+  const termina=ext?'La extensión del día 45 está abierta: la app proyecta hasta el '+(lim===age?'día '+lim:displayDate(dayAt(l,lim))):'Termina la etapa el '+displayDate(dayAt(l,lim));
+  const costo=lotCostDetail(l),costoAlim=Object.entries(costo.items).filter(([k])=>['inicio','engorde'].includes(k)).reduce((n,[,v])=>n+v,0);
+  return '<div class="falta-lote159" data-lote="'+safe(l.id)+'"><h3>'+safe(l.name)+' · '+safe(estado)+'</h3><p class="minor">'+safe(termina)+'</p>'+
+   rowsR2([['Le falta para terminar la etapa',gramText(Math.round(future))],['Cubierto por el inventario',gramText(Math.round(cubierto))],['Por comprar (de tu bolsillo, para el '+safe(l.name)+')',falta?redQty(Math.round(falta)):'Nada por ahora'],['Costo acumulado a la fecha',money(costo.total/100)+(costo.estimated?' (estimado)':'')],['Alimento consumido por el lote',money(costoAlim/100)]])+
+   (detalle.length?'<p class="minor">Consumo previsto: '+safe(detalle.join(' + '))+'</p>':'')+
+   (faltaDetalle.length?'<p class="minor">Por comprar: '+safe(faltaDetalle.join(' · '))+'</p>':'')+
+   (falta&&limite?'<p class="status-warn">Comprar antes de '+safe(dateTimeCO(limite))+(primera?' · primera ración sin cubrir: '+safe(dateTimeCO(primera.at)):'')+'. Al comprarlo elige «Lote que financia»: '+safe(l.name)+' para que el gasto quede acreditado a este lote.</p>':'')+
+   '</div>';
+ }).join('');
+ const stockProd=items.map(it=>({it,stock:Math.round((f.products[it]?.stock||0)),need:Math.round((f.products[it]?.need||0)),deficit:Math.round((f.products[it]?.deficit||0)),excess:Math.round((f.products[it]?.excess||0)),limit:f.products[it]?.limit,first:f.products[it]?.firstShortage}));
+ const resumen=stockProd.filter(x=>x.stock||x.need).map(x=>{const pr=precioUltimoAlimento159(x.it);return rowsR2([['Existencias de '+feedName(x.it),gramText(x.stock)],['Consumo previsto de los lotes hasta su meta',gramText(x.need)],x.deficit?['Por comprar (de tu bolsillo)',gramText(x.deficit)+(pr!=null?' · ≈ '+money(x.deficit/1000*pr)+' al último precio':''),]:['Alcanza el inventario','Sí · sobra '+gramText(Math.max(0,x.excess))],...(x.deficit&&x.limit?[['Comprar antes de',dateTimeCO(x.limit)]]:[])]);}).join('');
+ return '<section class="card section" data-falta-etapa159><h2>Cuánto falta por lote para terminar la etapa</h2><p class="hint">Cuenta lo que ya está en el inventario de la finca (incluidos los bultos cerrados). El alimento se comparte entre lotes; cada lote lleva su propio costo acumulado y lo que deba al otro lote queda en Compensaciones entre lotes.</p>'+bloques+resumen+'</section>';
 }
