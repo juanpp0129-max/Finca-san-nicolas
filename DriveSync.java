@@ -81,8 +81,9 @@ public final class DriveSync {
             return;
         }
         Uri uri = result.getData();
-        if (repairing && !"Finca_San_Nicolas_datos.json".equals(displayName(activity, uri))) {
-            finishPendingRead("Selecciona el archivo Finca_San_Nicolas_datos.json.");
+        String pickedName = displayName(activity, uri);
+        if (repairing && (pickedName == null || !pickedName.startsWith("Finca_San_Nicolas_datos"))) {
+            finishPendingRead("Selecciona un archivo Finca_San_Nicolas_datos (por ejemplo Finca_San_Nicolas_datos.json).");
             return;
         }
         int flags = result.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
