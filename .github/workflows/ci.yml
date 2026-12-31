@@ -95,3 +95,6 @@ jobs:
 
       - name: Suite modernización visual a 320/360/412 px (1.60)
         run: python3 qa/test_visual_160.py --assets /tmp/build-a/assets
+
+      - name: Suite rediseño visual en toda la app (1.61)
+        run: python3 qa/test_visual_161.py --assets /tmp/build-a/assets

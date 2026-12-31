@@ -127,11 +127,11 @@ def ensamblar_assets(version: str, destino: Path) -> dict:
     archivos['index.html'] = render_index(version)
     archivos['sw.js'] = render_sw(version)
     archivos['manifest.webmanifest'] = (SRC / 'manifest.webmanifest').read_bytes()
-    for n in ('icon.svg', 'icon-192.png', 'icon-512.png', 'LEEME.txt', 'QR-LICENSE.txt', 'jsQR-LICENSE.txt'):
+    for n in ('icon.svg', 'icon-192.png', 'icon-512.png', 'LEEME.txt', 'QR-LICENSE.txt', 'jsQR-LICENSE.txt', 'Manrope.woff2'):
         archivos[n] = (SRC / n).read_bytes()
     for n in ('qr.js', 'abastecimiento.js', 'jsQR.js'):
         archivos[n] = (SRC / 'js' / 'lib' / n).read_bytes()
-    for n in ('ui146.js', 'ui152.js', 'ui153.js', 'ui156.js'):
+    for n in ('ui146.js', 'ui152.js', 'ui153.js', 'ui156.js', 'ui161.js'):
         archivos[n] = (SRC / 'js' / 'capas' / n).read_bytes()
     archivos['ui154.js'] = render_ui154(version)
     for p in sorted((SRC / 'assets').glob('*')):

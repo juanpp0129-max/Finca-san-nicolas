@@ -105,8 +105,8 @@ def run(url, width, data, browser, evidence=None):
       const b=document.body, tb=document.querySelector('.app-topbar'), c=getComputedStyle(b), t=getComputedStyle(tb);
       return {cls:b.className, bg:c.backgroundColor, tbBg:t.backgroundColor, tbRadius:t.borderRadius, page:b.dataset.page};
     }""")
-    check(f'{width}: capa 1.60 activa y fondo nuevo', 'f60' in base['cls'] and base['bg'] == 'rgb(241, 244, 242)', base)
-    check(f'{width}: barra superior blanca redondeada', base['tbBg'] == 'rgb(255, 255, 255)' and base['tbRadius'].startswith('20px'), base)
+    check(f'{width}: capa 1.61 activa y fondo oscuro principal', 'f61' in base['cls'] and base['bg'] == 'rgb(7, 12, 10)', base)
+    check(f'{width}: barra superior integrada al fondo', base['tbBg'] == 'rgba(0, 0, 0, 0)' and base['tbRadius'] == '0px', base)
 
     overflow = []
     for v in VIEWS:
@@ -121,10 +121,10 @@ def run(url, width, data, browser, evidence=None):
             .filter(e=>e.offsetParent!==null && e.type!=='hidden' && e.type!=='checkbox' && e.type!=='radio');
           const lowTargets=targets.filter(e=>{const r=e.getBoundingClientRect(); return r.height>0 && r.height<43.5;}).slice(0,4).map(e=>[e.textContent.trim().slice(0,20)||e.tagName, Math.round(e.getBoundingClientRect().height)]);
           const cards=[...document.querySelectorAll('#view .card, #view .lot-card, #view .dash-panel, #view .f49-section, #view .section-card')]
-            .map(e=>getComputedStyle(e)).find(cs=>cs.backgroundColor==='rgb(255, 255, 255)' && cs.borderRadius==='20px');
+            .map(e=>getComputedStyle(e)).find(cs=>cs.backgroundImage.includes('rgb(17, 26, 21)') && cs.borderRadius==='22px');
           const cs=cards||null;
           return {page:document.body.dataset.page, sw:document.documentElement.scrollWidth, w:window.innerWidth,
-            smallCount:small.length, tiny, lowTargets, cardBg:cs?cs.backgroundColor:null, cardRadius:cs?cs.borderRadius:null,
+            smallCount:small.length, tiny, lowTargets, cardBg:cs?(cs.backgroundImage?'oscura':null):null, cardRadius:cs?cs.borderRadius:null,
             cardShadow:cs?cs.boxShadow:null, text:(view.innerText||'').trim().length};
         }""")
         if info['page'] != v or info['text'] < 10:
@@ -133,8 +133,8 @@ def run(url, width, data, browser, evidence=None):
             overflow.append((v, info['sw'], info['w']))
         check(f'{width}/{v}: sin textos menores de 12 px', info['smallCount'] == 0, info['tiny'])
         check(f'{width}/{v}: objetivos táctiles de 44 px o más', not info['lowTargets'], info['lowTargets'])
-        check(f'{width}/{v}: tarjeta blanca de 20 px con sombra suave',
-              info['cardBg'] == 'rgb(255, 255, 255)' and info['cardRadius'] == '20px' and 'rgba' in (info['cardShadow'] or ''), info)
+        check(f'{width}/{v}: tarjeta oscura de 22 px con el sistema 1.61',
+              info['cardBg'] == 'oscura' and info['cardRadius'] == '22px', info)
         if evidence is not None and width == 360 and v in ('inicio', 'lotes', 'inventario', 'finanzas', 'respaldo'):
             page.screenshot(path=str(evidence / f'1.60 - {v} a 360 px.png'))
     check(f'{width}: sin desborde horizontal en las 9 vistas', not overflow, overflow)
@@ -147,13 +147,13 @@ def run(url, width, data, browser, evidence=None):
         accents[v] = page.evaluate("""()=>{
           const b=[...document.querySelectorAll('#view .btn')].find(e=>e.offsetParent!==null && !e.classList.contains('secondary'));
           const c=b?getComputedStyle(b):null;
-          return {bg:c?c.backgroundColor:null, r:c?c.borderRadius:null, minH:b?Math.round(b.getBoundingClientRect().height):null};
+          return {bg:c?(c.backgroundImage+'').includes('rgb(210, 255, 110)')?'lima':c.backgroundColor:null, r:c?c.borderRadius:null, minH:b?Math.round(b.getBoundingClientRect().height):null};
         }""")
     same = {v: a['bg'] for v, a in accents.items() if a['bg']}
-    check(f'{width}: botón principal con el mismo verde en todos los módulos',
-          len(set(same.values())) == 1 and list(set(same.values()))[0] == 'rgb(15, 122, 77)', accents)
-    check(f'{width}: botón principal redondeado y de 48 px o más',
-          all(a['r'].startswith('14px') and (a['minH'] or 0) >= 47.5 for a in accents.values() if a['bg']), accents)
+    check(f'{width}: botón principal con el mismo acento lima en todos los módulos',
+          len(set(same.values())) == 1 and list(set(same.values()))[0] == 'lima', accents)
+    check(f'{width}: botón principal en píldora y de 48 px o más',
+          all(a['r'] == '999px' and (a['minH'] or 0) >= 47.5 for a in accents.values() if a['bg']), accents)
 
     # Colores de estado con su semántica (grave = rojo tenue, aviso = ámbar, correcto = verde)
     page.evaluate("()=>goTab('guia','')")
@@ -163,8 +163,8 @@ def run(url, width, data, browser, evidence=None):
       const ok=document.querySelector('#view .f48-state-ok');
       return {danger:g?getComputedStyle(g).backgroundColor:null, ok:ok?getComputedStyle(ok).backgroundColor:null};
     }""")
-    check(f'{width}: aviso grave en fondo rojo tenue', sem['danger'] in (None, 'rgb(253, 235, 235)'), sem)
-    check(f'{width}: estado correcto en fondo verde tenue', sem['ok'] in (None, 'rgb(225, 242, 232)'), sem)
+    check(f'{width}: aviso grave en fondo coral tenue', sem['danger'] in (None, 'rgba(255, 110, 110, 0.12)'), sem)
+    check(f'{width}: estado correcto en fondo menta tenue', sem['ok'] in (None, 'rgba(62, 224, 161, 0.13)'), sem)
 
     # Foco visible al tabular
     page.evaluate("()=>goTab('inicio','')")
