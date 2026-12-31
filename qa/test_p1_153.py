@@ -206,9 +206,9 @@ def main():
             page.evaluate("()=>goTab('guia','')")
             page.wait_for_timeout(700)
             guia48 = page.evaluate("()=>document.querySelector('#view').innerText")
-            check('P1-1 Aviso del día 45 con texto nuevo', 'Van 48 días y la tabla llega hasta el día 45. Sigue con la ración del día 45 o anota la cantidad que les diste.' in guia48)
+            check('P1-1 Aviso del día 45 con texto nuevo', 'Van 48 días y la tabla llega hasta el día 45. Sigue con la ración del día 42 o anota la cantidad que les diste.' in guia48)
             check('P1-1 Botón "Registrar ración de hoy" y sin texto viejo', 'Registrar ración de hoy' in guia48 and 'Ajustar suministro excepcional' not in guia48 and 'no se inventa una dosis posterior' not in guia48)
-            check('P1-2/45 Botón de extensión intacto', 'Seguir con la ración del día 45' in guia48 and page.locator('[data-f45-ext]').count() == 1)
+            check('P1-2/45 Botón de extensión intacto', 'Seguir con la ración del día 42' in guia48 and page.locator('[data-f45-ext]').count() == 1)
             ctx.close()
 
             # ---------------------------------------------------------- P1-4b costo por libra contra venta

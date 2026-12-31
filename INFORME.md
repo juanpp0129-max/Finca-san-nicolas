@@ -2,9 +2,11 @@
 
 **Fecha:** 31 de diciembre de 2026
 **Versión:** 1.61.0 · versionCode 202612070 · rama `codex/1-61-rediseno` → `main`
-**APK firmado:** `Finca_San_Nicolas_Android_1_61_0.apk` (468.800 B) · sha256 `1d0cfdf19781f411fda00e7cb5e1ccc6b21688b36259d3ca7fbefdc3b2889fb1` · certificado `054869c3…cb05` (misma llave de siempre)
+**APK firmado:** `Finca_San_Nicolas_Android_1_61_0.apk` (468.800 B) · sha256 `c40c0deb524dfe3027f03b6d33b36b18b9cd6ecf7e06d66cc4cb5e1ff33062f2` · certificado `054869c3…cb05` (misma llave de siempre)
 
 Cambio **solo visual, estético e interactivo**. No se tocó ningún cálculo, dato, texto semántico ni nombre de acción: las cuentas, los textos de negocio y los botones son los mismos; cambia cómo se ven y cómo responden al tocar.
+
+Además, a pedido de Juan (mismo día), va en esta entrega una **corrección de la ración de alimento**: la tabla ya no sube después del día 42. Se queda en la cantidad de ese día (212 g por ave al día) hasta el final de la tabla (día 45) y la extensión después del día 45 usa esa misma cantidad. Antes los días 43, 44 y 45 traían 215, 218 y 221 g y la extensión usaba 221 g; por eso el lote 1 marcaba 5,5 kg al día en vez de 5,3 kg.
 
 ## Qué se hizo
 
@@ -37,9 +39,16 @@ Inicio · Lotes (incluidos pliegues, ficha, mortalidad, traslados, producción y
 2. **Estados vacíos con un botón para empezar.** Los estados vacíos (Tratamientos, Beneficio, Lotes, Inicio…) muestran un botón que abre el formulario o la pantalla que corresponde (acciones que ya existían; no se renombró ninguna). En la pantalla de bienvenida de primer uso no se añadió nada: ya tenía sus dos botones.
 3. **Modo claro además del oscuro.** Botón de sol/luna en la barra superior; el modo elegido se guarda en el teléfono y se recuerda al abrir. El **oscuro es el principal**.
 
+## Corrección de la ración después del día 42
+
+- `src/js/motor/estado.js`: la tabla de alimentación se lee hasta el día 42 (antes hasta el 45), así que desde el día 42 la ración queda en **212 g por ave al día** y no sigue subiendo.
+- `src/js/capas/ui152.js` y `src/js/vistas/paneles-principales.js`: la extensión después del día 45 usa «la ración del día 42» (212 g) y el botón y los avisos lo dicen así.
+- `src/js/vistas/configuracion.js`: el manual de uso aclara que la ración no sube después del día 42.
+- Pruebas actualizadas al nuevo tope: `test_extension45.py`, `test_extension46.py`, `test_p1_153.py`, `test_p2_154.py` (212 g × 40 aves / 2 comidas = 4240 g; 8,48 kg al día).
+
 ## Qué NO cambió
 
-- Cálculos, validaciones, datos guardados, formato de los archivos JSON, Drive, actualizador, QR/PDF, exportaciones y horarios: intactos.
+- Cálculos, validaciones, datos guardados, formato de los archivos JSON, Drive, actualizador, QR/PDF, exportaciones y horarios: intactos (la única corrección es la ración del día 42 descrita arriba).
 - Textos semánticos de negocio y nombres de acciones: los mismos.
 - Flujos y confirmaciones (hojas y diálogos): los mismos.
 - La única adaptación de pruebas anteriores fue la **comprobación de marca/color** de `test_visual_160.py` y de `test_p2_154.py` (fondo, cabecera, acento y estado), porque el sistema visual cambió en la 1.61; el resto de sus comprobaciones (desbordes, letra, táctiles, cálculos, estados) sigue igual.

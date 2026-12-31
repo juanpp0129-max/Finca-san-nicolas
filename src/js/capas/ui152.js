@@ -87,11 +87,11 @@ function after45ValidSlot(l,day,d,slotHour){
   const active=isOn&&startAt<=Date.now();
   const sub=substitutionAt(l,Date.now());
   const status=isOn
-   ?(active?'ACTIVA · '+feed(45)+' g por ave al día · 2 comidas ('+timeLabel(6)+' y '+timeLabel(17)+')':'Activada · empieza '+displayDate(dayAt(l,46)))
+   ?(active?'ACTIVA · '+feed(42)+' g por ave al día · 2 comidas ('+timeLabel(6)+' y '+timeLabel(17)+')':'Activada · empieza '+displayDate(dayAt(l,46)))
    :'Desactivada · sin ración programada después del día 45';
   const physical=sub?'Iniciación (sustitución activa)':'Engorde';
   const desde=isOn&&active?`<small class="f45-desde" data-f45-desde>Cuenta desde el día 46 (${displayDate(dayAt(l,46))}). Los días sin ración registrada se muestran como «sin registro».</small>`:'';
-  return `<div class="f45-ext${isOn?' is-on':''}" data-f45-ext data-lot="${safe(l.id)}"><h4>Seguir después del día 45</h4><span class="f45-lot-label">${safe(l.name)} · Día ${d}</span><p class="minor">Cada día extra usa la misma ración del día 45: <b>${feed(45)} g por ave al día</b>, en dos comidas (${timeLabel(6)} y ${timeLabel(17)}), y se descuenta del inventario día tras día. La tabla y los horarios no cambian. Se mantiene hasta que la apagues o beneficies el lote.</p><div class="f45-status ${isOn?'is-on':''}"><b>${status}</b>${isOn?`<span>Producto físico descontado: ${physical}</span>`:''}</div>${desde}<div class="actions f45-actions"><button type="button" class="btn ${isOn?'secondary':''}" onclick="f45ToggleExtension(this.closest('[data-f45-ext]').dataset.lot,${!isOn})">${isOn?'Detener extensión':'Seguir con la ración del día 45'}</button></div></div>`;
+  return `<div class="f45-ext${isOn?' is-on':''}" data-f45-ext data-lot="${safe(l.id)}"><h4>Seguir después del día 45</h4><span class="f45-lot-label">${safe(l.name)} · Día ${d}</span><p class="minor">Cada día extra usa la misma ración del día 42: <b>${feed(42)} g por ave al día</b>, en dos comidas (${timeLabel(6)} y ${timeLabel(17)}), y se descuenta del inventario día tras día. La tabla y los horarios no cambian. Se mantiene hasta que la apagues o beneficies el lote.</p><div class="f45-status ${isOn?'is-on':''}"><b>${status}</b>${isOn?`<span>Producto físico descontado: ${physical}</span>`:''}</div>${desde}<div class="actions f45-actions"><button type="button" class="btn ${isOn?'secondary':''}" onclick="f45ToggleExtension(this.closest('[data-f45-ext]').dataset.lot,${!isOn})">${isOn?'Detener extensión':'Seguir con la ración del día 42'}</button></div></div>`;
  };
  window.after45Panel=after45PanelImpl;
 
@@ -126,7 +126,7 @@ function after45ValidSlot(l,day,d,slotHour){
    save();
    autoFeedToday();
    render();
-   toast141(on?'Extensión activada · sigue con la ración del día 45 hasta que la apagues':'Extensión después del día 45 detenida');
+   toast141(on?'Extensión activada · sigue con la ración del día 42 hasta que la apagues':'Extensión después del día 45 detenida');
   }catch(e){
    db=before;
    if(raw===null)localStorage.removeItem(KEY);
@@ -138,7 +138,7 @@ function after45ValidSlot(l,day,d,slotHour){
  window.after45Toggle=after45Toggle;
  if(typeof after45GuideCard==='function'){
   after45GuideCard=function(l){
-   return sectionR2(safe(l.name),after45Panel(l)+'<p class="status-warn">Van '+days(l.birth)+' días y la tabla llega hasta el día 45. Sigue con la ración del día 45 o anota la cantidad que les diste.</p>'+substitutionPanel(l)+'<button class="btn" onclick="goForm(\'consumos\',\'alimentacion\')">Registrar ración de hoy</button>','f48-guide-lot');
+   return sectionR2(safe(l.name),after45Panel(l)+'<p class="status-warn">Van '+days(l.birth)+' días y la tabla llega hasta el día 45. Sigue con la ración del día 42 o anota la cantidad que les diste.</p>'+substitutionPanel(l)+'<button class="btn" onclick="goForm(\'consumos\',\'alimentacion\')">Registrar ración de hoy</button>','f48-guide-lot');
   };
  }
 
@@ -232,7 +232,7 @@ function after45ValidSlot(l,day,d,slotHour){
  dashboardFeeding143=function(l){
   const d=days(l.birth),n=scheduledNext(l,d),stage=feedStage(d),sub=substitutionAt(l,Date.now()),special=(d===21||sub)&&d<45;
   const ext=after45ActiveToday(l),armed=after45Open(l);
-  const hint=d>=45?`<small class="f45-dash-hint">${ext?'Extensión activa · ración del día 45':armed?'Extensión activada · empieza mañana':'Día '+d+': toca para seguir con la ración del día 45 o ajustar suministro'}</small>`:'';
+  const hint=d>=45?`<small class="f45-dash-hint">${ext?'Extensión activa · ración del día 42':armed?'Extensión activada · empieza mañana':'Día '+d+': toca para seguir con la ración del día 42 o ajustar suministro'}</small>`:'';
   const title=stage==='inicio'?'Iniciación':'Engorde';
   return `<span class="next-feed feeding143"><span class="feeding143-grid"><span class="feeding143-left"><b>${safe(l.name)}</b><small>${title} · ${l.arrival===date()?'Desde la recepción':'Total del día'}</small><strong>${(d<=45||ext)?gramText(mealTotal(l,d)):'Registrar la ración de hoy'}</strong><small>${safe(feedName(sub&&stage==='engorde'?'inicio':stage))}${sub?' · Cubre la etapa de engorde':''}</small>${hint}</span><span class="feeding143-right"><small>${n?(n.day===date()?'Próxima hoy':'Mañana'):'No hay más raciones hoy'}</small>${n?`<b>${timeLabel(n.hour)}</b><strong>${gramText(n.grams)}</strong><small>Corral ${safe(l.corral||'—')}</small>${n.item!==(sub?'inicio':stage)?`<small>${safe(feedName(n.item))}</small>`:''}`:''}</span></span>${special?`<small class="feeding143-tomorrow">Mañana: ${feedHours(d+1).map((h,i)=>timeLabel(h)+' · '+gramText(slotGrams(l,dayAt(l,d+1),d+1,i))).join(' / ')}<br>${safe(rationProductLabel(l,dayAt(l,d+1),d+1,0))}</small>`:''}</span>`;
  };

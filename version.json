@@ -1,13 +1,14 @@
 {
   "versionCode": 202612070,
   "versionName": "1.61.0",
-  "sha256": "1d0cfdf19781f411fda00e7cb5e1ccc6b21688b36259d3ca7fbefdc3b2889fb1",
+  "sha256": "c40c0deb524dfe3027f03b6d33b36b18b9cd6ecf7e06d66cc4cb5e1ff33062f2",
   "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_61_0.apk",
   "notes": [
     "Nueva apariencia en toda la aplicación: tema oscuro (fondo #070C0A, tarjetas #111A15, acento lima #B9F24B), tipografía Manrope sin conexión, iconos SVG propios y barra inferior flotante con píldora activa. Todas las pantallas, pestañas, formularios, diálogos y menús usan el mismo sistema visual, con botones en píldora y tarjetas héroe de cifra grande.",
     "Modo claro además del oscuro, para usarla al sol: botón de sol/luna en la barra superior y el modo elegido se recuerda. El oscuro es el principal.",
     "Gráficos nuevos que responden al tocar: barras de ventas, gastos y balance de los últimos 6 meses en Inicio y Finanzas (toca un mes y ves su dato) y consumo diario de los últimos 7 días en Alimento; las barras se dibujan al abrir y las cifras del héroe suben.",
     "Estados vacíos con un botón para empezar, transiciones suaves entre pantallas, esqueleto al cargar y respuesta al tocar en botones y tarjetas.",
-    "Se conserva todo lo de la 1.60: «Actualizar datos desde Drive» con selector automático, nombres con « (1)», corrección aplicada y reescrita, vista previa, deshacer y las tarjetas de inventario y falta por lote. No cambian cálculos, datos ni nombres de acciones."
+    "Se conserva todo lo de la 1.60: «Actualizar datos desde Drive» con selector automático, nombres con « (1)», corrección aplicada y reescrita, vista previa, deshacer y las tarjetas de inventario y falta por lote. Se conservan los cálculos, datos y nombres de acciones tal como estaban, salvo la corrección de la ración del día 42 que va abajo.",
+    "Alimento: la ración ya no sube después del día 42. Se queda en la cantidad de ese día (212 g por ave al día) hasta el final de la tabla (día 45), y la extensión después del día 45 usa esa misma cantidad. Antes la tabla seguía subiendo hasta 221 g y por eso el lote 1 marcaba 5,5 kg al día en vez de 5,3 kg."
   ]
 }

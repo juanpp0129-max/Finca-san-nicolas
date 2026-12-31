@@ -320,7 +320,7 @@ def main():
                 f45:document.querySelectorAll('[data-f45-ext]').length, f45btn:document.querySelectorAll('[data-f45-ext] button').length};}""")
             page.wait_for_timeout(200)
             check('P2-2 Un solo control de sustitución por lote (sin panel viejo)', guia['subs'] == 2 and 'Registro avanzado de sustitución' not in guia['txt'] and 'Finalizar sustitución e iniciar engorde' not in guia['txt'], guia['subs'])
-            check('P2-2 Botón de la extensión del día 45 intacto', guia['f45'] == 1 and guia['f45btn'] == 1 and 'Seguir con la ración del día 45' in guia['txt'])
+            check('P2-2 Botón de la extensión del día 45 intacto', guia['f45'] == 1 and guia['f45btn'] == 1 and 'Seguir con la ración del día 42' in guia['txt'])
             page.screenshot(path=str(evidence / 'p2-154-guia.png'), full_page=True)
             # convertir el registro viejo de L1 al encender el control único
             before_legacy = page.evaluate("JSON.stringify(db.feedSubstitutions)")
