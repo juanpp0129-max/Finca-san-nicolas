@@ -375,6 +375,7 @@
   });
   vacios.forEach(el=>{
    if(el.querySelector('button, a, .btn, .f61-empezar')) return;
+   if(el.closest('[data-p2-welcome], .p2-bienvenida')) return;
    const b = document.createElement('button');
    b.type = 'button'; b.className = 'btn f61-empezar';
    b.textContent = acc[0];

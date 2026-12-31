@@ -1,167 +1,107 @@
-# 1.60.0 — modernización visual y recuperación automática de Drive
+# Finca San Nicolás 1.61.0 — rediseño moderno en toda la aplicación
 
-**Base:** `main` en `d0beca9` (1.59.0 publicada, `versionCode 202612068`).
-**Rama:** `codex/1-60-modernizacion`.
-**Sin tocar:** cálculos, datos, reglas del negocio, textos semánticos, nombres de
-acciones, tabla `ROSS_MIXTA_2022`, horarios ni la llave de firma. La presentación
-cambia en CSS y en la clase `f60` del `<body>`; el arreglo de Drive es JavaScript
-en `src/js/vistas/respaldo.js` y un parche nativo de una cadena en `classes2.dex`.
+**Fecha:** 31 de diciembre de 2026
+**Versión:** 1.61.0 · versionCode 202612070 · rama `codex/1-61-rediseno` → `main`
+**APK firmado:** `Finca_San_Nicolas_Android_1_61_0.apk` (468.800 B) · sha256 `1d0cfdf19781f411fda00e7cb5e1ccc6b21688b36259d3ca7fbefdc3b2889fb1` · certificado `054869c3…cb05` (misma llave de siempre)
 
----
+Cambio **solo visual, estético e interactivo**. No se tocó ningún cálculo, dato, texto semántico ni nombre de acción: las cuentas, los textos de negocio y los botones son los mismos; cambia cómo se ven y cómo responden al tocar.
 
-## 1. Qué perfil revisó qué
+## Qué se hizo
 
-| Perfil | Qué revisó | Resultado |
-|---|---|---|
-| **UI/UX** | recorrido real de Inicio, Alimentación, Inventario, Lotes, Finanzas, Ventas, Clientes, Sanidad y Configuración/Respaldos a 320/360/412 px; jerarquía, pasos, orden de las vistas, estados vacíos, pestañas | cabecera única, un solo acento, fichas de cifras en tono suave, pestañas en control segmentado, estado vacío con caja propia; ningún paso nuevo ni dato perdido |
-| **Diseño gráfico y marca** | paleta, tipografía, iconografía, color de tema y manifiesto | paleta clara nueva (#F1F4F2 fondo, #FFFFFF superficie, #14231B tinta, #59695F secundario, #E5EAE6 líneas), un acento verde #0F7A4D, estados en tono suave; `theme_color #0F7A4D` y `background_color #F1F4F2` en el manifiesto; logo e iconos intactos |
-| **Frontend** | capa CSS `f60` al final de `src/css/estilos.css` y la clase `f60` en `src/index.html` | solo presentación: no se tocó ningún módulo de `src/js/motor`, `vistas` (salvo `respaldo.js`, parte del arreglo de Drive) ni `nucleo` |
-| **QA** | suite nueva `qa/test_visual_160.py` a 320/360/412 px + las 11 suites anteriores sobre el APK firmado | 118/118 visuales; ver sección 5 |
-| **DevOps y seguridad** | base fija del APK (parche `startsWith` en `classes2.dex`, sin permisos ni métodos nuevos), build reproducible, firma con la misma llave, CI, publicación | APK firmado con el mismo certificado `054869c3…cb05`, dos builds idénticos, CI verde con las dos suites nuevas, `versionCode 202612069` |
+Se aplicó a **toda la aplicación** el sistema visual aprobado en la tarea #16 (maquetas de Inicio, Finanzas y Alimento):
 
----
+- Fondo oscuro `#070C0A`, tarjetas `#111A15` con borde sutil, acento lima `#B9F24B`, semánticos ámbar/coral/menta/azul.
+- Tipografía **Manrope** local y sin conexión (`Manrope.woff2`, 24 KB, pesos 400–800, cifras tabulares).
+- **Iconos SVG propios** en lugar de emojis y símbolos (🐓 🔔 📦 ⚖ 💵 💠 🛒 👥 ✎ ✓ ✚, etc.).
+- **Barra inferior flotante** con píldora activa, barra superior compacta con botón de modo claro/oscuro, botones tipo **píldora**, tarjetas de 22 px y **héroes** con cifra grande.
+- Pestañas segmentadas, campos oscuros, tablas, pliegues, chips, avisos y hojas con el mismo lenguaje.
 
-## 2. Diagnóstico visual (la 1.59.0, antes)
+### Pantallas y pestañas cubiertas
 
-Recorrido con los assets reales de la 1.59.0 en Chromium a 360 px con datos
-sintéticos (nunca datos de la finca), anotando lo que se ve:
+Inicio · Lotes (incluidos pliegues, ficha, mortalidad, traslados, producción y acciones) · Alimentación (Alimento) · Manejo ambiental · Consumos · Inventario · Beneficio · Ventas (venta, cartera, despachos) · Clientes · **Finanzas en todas sus pestañas** (Compras y gastos, Caja, Nequi, Efectivo, Obligaciones, Rentabilidad, Compensaciones, Saldos iniciales, Historial) · Sanidad/Tratamientos · Configuración y Respaldos (incluida la tarjeta de Drive, ubicación, perfil, tabla de alimentación e instrucciones) · formularios, listas, diálogos/hojas y menú lateral.
 
-- **Cabecera de color distinta por módulo:** verde bosque rellenó en Inicio y
-  Configuración/Respaldos, oliva en Lotes, ámbar en Inventario, azul en Ventas,
-  morado en Clientes, petróleo en Finanzas; en interiores además una línea de
-  color de 3 px arriba de una tarjeta blanca. Se leía como varias mini-apps.
-- **Botones primarios de color por módulo:** marrón en Inventario, azul marino en
-  Ventas y Finanzas, verde en Inicio. La misma acción («Registrar…», «Nuevo…»)
-  cambiaba de color según la pantalla.
-- **Tarjetas con borde de 1 px y radios 12–14 px, anidadas:** en Lotes, una
-  tarjeta dentro de otra dentro de otra (bloques con borde #DBE7EE); en Finanzas,
-  «Compras de alimento» con tarjeta interna. Cuatro niveles de contenedor.
-- **Fichas de cifras con degradados saturados en Inicio** (verde, azul, morado,
-  coral) que pesaban más que el número. En interiores, celdas de métricas
-  transparentes con raya inferior y etiquetas de 12 px en gris azulado (#62798C).
-- **Tipografía:** títulos de sección de 18–19 px en negrita sobre naranja/azul;
-  subtítulos de 12 px; casi todo en 680–730 de peso, sin jerarquía entre rótulo
-  y cifra.
-- **Dos estilos de pestañas:** botones cuadrados azul claro en unos módulos y
-  pestañas con subrayado en otros (1.49/1.51); en Inicio no hay.
-- **Campos** con borde marcado (#B7CADB) sobre blanco y altura 46 px.
-- **Respaldo/Configuración:** tres tarjetas con título de 19 px y un solo botón
-  cada una; el espacio vacío pesa más que el contenido.
-- **Estados vacíos** como texto gris suelto («Todavía no hay registros.»), sin
-  caja que indique que es un estado intencional.
-- **Navegación inferior** con icono relleno celeste (#DCEFE5) y pie de página
-  «Menú»; el cajón lateral con degradado verde/azul antiguo.
+### Interacciones (sin cambiar la lógica)
 
-## 3. Qué cambió en la 1.60.0 (sistema visual)
+- Transición suave al cambiar de pantalla y respuesta al tocar en botones, tarjetas y pliegues.
+- **Barras que se dibujan** al abrir los gráficos.
+- **Cifras del héroe que suben** al aparecer.
+- **Esqueleto** de carga al arrancar (se retira al pintar la vista).
+- Toast de la app con el estilo nuevo (mismo comportamiento; los «Deshacer» que ya existían siguen igual).
 
-Todo vive en la capa `/* Finca San Nicolás 1.60 */` al final de
-`src/css/estilos.css`, activada con `class="f48 f49 f60"` en `src/index.html`.
-Los textos, acciones y valores son los mismos; solo cambia cómo se ven.
+### Las tres mejoras que Juan aprobó
 
-- **Un solo acento de marca:** `--accent: #0F7A4D` en todos los módulos (antes
-  cada módulo repintaba acento, tinte y bordes). Se conservan los colores de
-  **estado** con su semántica: grave #FDEBEB/#9C2A32, atención #FDF3DA/#7A5000,
-  correcto #E1F2E8/#12693F, informativo #E7F1FA/#1C5A85.
-- **Cabecera única:** barra blanca radio 20 px con sombra suave (antes verde
-  rellena en Inicio, blanca con línea de color en interiores); el botón
-  «Contexto» pasa a píldora clara; el botón atrás a cuadro gris suave; el avatar
-  a círculo verde tenue. «Sección» sigue dentro de la barra, sin filas aparte.
-- **Tarjetas:** radio 20 px, borde #EDF1EE casi invisible y sombra
-  `0 10px 28px rgba(16,38,26,.055)`. Las tarjetas anidadas dejan de ser tarjetas:
-  bloque #F5F8F6 radio 16 sin borde ni sombra.
-- **Lotes:** los tres bloques del lote se separan con una línea fina; métricas en
-  fichas suaves; foto de 62 px con radio 16.
-- **Botones:** un único primario verde (radio 14, 48 px, sombra tenue);
-  secundario blanco con borde #DDE5DF; destructivo en rojo tenue. Pestañas como
-  control segmentado: fondo #E9EFEB, píldora blanca activa con texto verde.
-- **Campos:** relleno #F4F7F5, borde #DFE6E1, radio 14, 48 px; foco de 3 px verde.
-- **Cifras:** fichas #F4F8F5 radio 16 sin borde, valores en tinta con
-  `tabular-nums`; el bloque destacado «Costo acumulado» y la caja total en
-  degradado verde; en Inicio las seis fichas del resumen financiero pasan de
-  degradados saturados a tonos suaves por tema (verde, azul, morado, coral, ámbar).
-- **Inicio:** mosaico de módulos en tarjetas blancas con icono en caja verde
-  tenue; «Accesos rápidos» en fichas #F4F8F5; «Alimento para N días» con barra
-  verde y etiquetas en tinta.
-- **Navegación:** cajón verde oscuro con elemento activo en blanco al 13 %; barra
-  inferior translúcida con píldora verde tenue en el activo.
-- **Diálogos y avisos:** radio 24 y sombra profunda; toast verde casi negro.
-- **Estados vacíos:** caja punteada #D9E2DC sobre #F8FAF9.
-- **Marca:** `manifest.webmanifest` con `theme_color #0F7A4D` y
-  `background_color #F1F4F2`; `meta theme-color` igual. El logo y los iconos no
-  cambian.
-- **Pliegues y paneles suaves:** `details` en bloque #F5F8F6 radio 16 con
-  resumen de 52 px; el aviso grave sigue en rojo tenue y el de atención en ámbar.
+1. **Gráficos que responden al tocar.**
+   - Inicio: héroe «Balance del mes» con 6 barras verticales (últimos 6 meses); al tocar un mes se muestra **Ventas, Gastos y Balance** de ese mes.
+   - Finanzas: héroe con Ventas/Gastos del mes, barras agrupadas ventas/gastos de 6 meses tocables y **dona del reparto 35/35/20/10**.
+   - Alimento: héroe de existencias en kg y barras del **consumo diario de los últimos 7 días**; al tocar un día se muestra lo consumido.
+2. **Estados vacíos con un botón para empezar.** Los estados vacíos (Tratamientos, Beneficio, Lotes, Inicio…) muestran un botón que abre el formulario o la pantalla que corresponde (acciones que ya existían; no se renombró ninguna). En la pantalla de bienvenida de primer uso no se añadió nada: ya tenía sus dos botones.
+3. **Modo claro además del oscuro.** Botón de sol/luna en la barra superior; el modo elegido se guarda en el teléfono y se recuerda al abrir. El **oscuro es el principal**.
 
-Antes y después por pantalla: `v160/capturas/1.60 - antes y después - *.png`
-(Inicio, Alimentación, Inventario, Lotes, Finanzas, Ventas, Clientes,
-Configuración y respaldos) y capturas sueltas a 360 px de la 1.60.0.
+## Qué NO cambió
 
-## 4. Recuperación del arreglo de Drive (pausado de la 1.60.0)
+- Cálculos, validaciones, datos guardados, formato de los archivos JSON, Drive, actualizador, QR/PDF, exportaciones y horarios: intactos.
+- Textos semánticos de negocio y nombres de acciones: los mismos.
+- Flujos y confirmaciones (hojas y diálogos): los mismos.
+- La única adaptación de pruebas anteriores fue la **comprobación de marca/color** de `test_visual_160.py` y de `test_p2_154.py` (fondo, cabecera, acento y estado), porque el sistema visual cambió en la 1.61; el resto de sus comprobaciones (desbordes, letra, táctiles, cálculos, estados) sigue igual.
 
-1. **«Actualizar datos desde Drive» ya no se queda en la alerta.** Ante
-   cualquier fallo al leer el archivo conectado —borrado, sin permiso, vacío,
-   error de red o cualquier otro— la app abre de inmediato el selector de
-   archivo de correcciones (`driveElegirYRevisar160`); si se cancela el
-   selector, no se cambia nada (ni datos, ni conexión, ni envíos).
-2. **El selector acepta nombres con « (1)».** El nativo `DriveSync.onActivityResult`
-   (requestCode 4) cambia `equals("Finca_San_Nicolas_datos.json")` por
-   `startsWith("Finca_San_Nicolas_datos")`: parche de una cadena en
-   `classes2.dex` (base nueva `sha256 df823189…6382`, script
-   `build/parche_nombre_drive_160.py`), sin permisos, métodos ni entradas nuevas.
-   La tarjeta lo explica: «cualquier archivo cuyo nombre empiece por
-   Finca_San_Nicolas_datos (por ejemplo «Finca_San_Nicolas_datos(1).json»)».
-3. **Al aplicar, el archivo elegido queda conectado y se reescribe en el acto.**
-   `driveEnviarYConfirmar160` envía el estado actual en cuanto se aplica (sin
-   esperar a un guardado posterior) y la tarjeta muestra «Última copia
-   confirmada en Drive». Si el archivo no trae cambios respecto al celular, la
-   conexión se mantiene, se escribe el estado actual y el aviso dice claro «ya
-   son los mismos datos… La app quedó conectada a ese archivo y le escribió el
-   estado actual».
-4. **Se conserva todo lo de la 1.59.0:** vista previa antes/después registro por
-   registro, deshacer, «Elegir archivo de correcciones en Drive», «Recalcular
-   diferencias de los cuadres», «Conservar datos del celular», «Reenviar copia y
-   comprobar», «Elegir otro archivo de Drive», «Desconectar» con confirmación y
-   la tarjeta «Cuánto falta por lote para terminar la etapa».
+## QA
 
-## 5. Pruebas
+Suites ejecutadas sobre los assets del **APK firmado 1.61.0** (Chromium/Playwright):
 
-Suite nueva **`qa/test_visual_160.py` (118 comprobaciones, 320/360/412 px)**:
-capa 1.60 activa, fondo y barra nuevos, tarjetas blancas de 20 px con sombra,
-sin desborde horizontal en las 9 vistas, ningún texto menor de 12 px, objetivos
-táctiles de 44 px o más, mismo verde en el botón principal de todos los módulos,
-colores de estado con su semántica, foco visible al tabular, cifras esperadas de
-Inicio/Inventario/Lotes/Alimentación y ningún error JavaScript.
+| Suite | Resultado |
+|---|---|
+| `test_humo.py` | 11/11 |
+| `test_extension45.py` | 65/65 |
+| `test_extension46.py` | 38/38 |
+| `test_p1_153.py` | 33/33 |
+| `test_p2_154.py` | 65/65 |
+| `test_dialogos155.py` | 47/47 |
+| `test_v156_qr_pdf.py` | 50/50 |
+| `test_v157_sin_recover148.py` | 20/20 |
+| `test_fix_drive_sync.py` | 32/32 |
+| `test_drive_corregir_159.py` | 60/60 |
+| `test_drive_corregir_160.py` | 75/75 |
+| `test_visual_160.py` | 118/118 (solo cambia la comprobación de marca) |
+| **`test_visual_161.py` (nueva)** | **94/94** |
 
-Suites anteriores sobre los assets del **APK firmado 1.60.0** (todas verdes):
-humo 11/11 · extensión día 45 65/65 · extensión día 46 38/38 · P1 33/33 ·
-P2 65/65 · diálogos 47/47 · QR/PDF · v157 20/20 · Drive 1.58 (32/32) ·
-correcciones 1.59 (60/60) · **Drive 1.60 (`test_drive_corregir_160.py`) 75/75**.
+**Total: 708 comprobaciones en verde.**
 
-`test_p2_154.py` conserva todo su contenido; solo la comprobación de marca se
-adaptó a la nueva cabecera y al nuevo `theme_color` (1.60).
+### Qué comprueba la suite nueva `qa/test_visual_161.py`
 
-Cambios en el CI (`.github/workflows/ci.yml`): se añaden
-`test_drive_corregir_160.py` y `test_visual_160.py`.
+- Recorrido de **las 26 pantallas y pestañas** a 320, 360 y 412 px: sin desborde horizontal y **sin superficies claras** del tema anterior.
+- Tema oscuro por defecto (`#070C0A`), Manrope local cargada, esqueleto retirado.
+- Ningún texto visible < 12 px y objetivos táctiles ≥ 44 px en los 12 módulos.
+- **Contraste AA** real (4,5:1 / 3:1) en toda la app, en oscuro y en claro.
+- Sin emojis ni símbolos de icono en pantalla; iconos SVG propios.
+- Inicio, Finanzas y Alimento: héroe, número de barras, animación de dibujo y **tocar una barra muestra el dato del mes/día**; dona 35/35/20/10.
+- Botón de modo claro: cambia colores, se recuerda al recargar y vuelve al oscuro; sin desborde en claro.
+- Estados vacíos con botón para empezar y que el botón abre el formulario.
+- Transición entre pantallas y toast de la app.
+- **Cálculos idénticos** con los valores de prueba de la 1.60 (Caja total $2.000.000, Inventario 200/300 kg, Lotes 26 días/38/45 aves, próxima ración de Alimentación).
 
-## 6. Construcción, firma y publicación
+También se verificó que el APK se reconstruye **byte a byte igual** (dos builds firmadas seguidas dan el mismo sha256) y que la firma v2 valida con el certificado de siempre.
 
-- `python3 build/build_apk.py --version 1.60.0 --version-code 202612069 --sign`
-  con la llave original (certificado SHA-256 `054869c3…cb05`); dos builds
-  idénticos.
-- APK firmado: `Finca_San_Nicolas_Android_1_60_0.apk`
-  (sha256 `e6f94b5f6dff982ea3ec8d6ca5559dacbbfd1441f4c27aa6637dbb6f865b9a2d`,
-  427.713 bytes).
-- `version.json`: `versionName 1.60.0`, `versionCode 202612069`, `sha256`,
-  `apkUrl` en `main` y `notes` en español.
-- `src/js/capas/ui156.js` `P156_VERSION = '1.60.0'` y `NOTAS154` con las
-  novedades de la 1.60.0.
-- La 1.59.0 pasa al Release `v1.59.0`; en la raíz queda solo la 1.60.0.
+## Archivos
 
-## 7. Límites
+- `src/css/estilos.css`: capa `f61` al final (tokens oscuro/claro y componentes nuevos).
+- `src/js/capas/ui161.js` (nuevo): modo claro/oscuro, iconos SVG, gráficos tocables, cifras que suben, estados vacíos con botón, transición y esqueleto.
+- `src/index.html`: clases `f61`, esqueleto de carga, script `ui161.js`, `theme-color` `#070c0a`.
+- `src/manifest.webmanifest`: `theme_color`/`background_color` `#070c0a`.
+- `src/Manrope.woff2` (nuevo) y `build/build_apk.py` (lo incluye, junto con `ui161.js`).
+- `src/js/capas/ui154.js` (`NOTAS154` de 1.61) y `src/js/capas/ui156.js` (`P156_VERSION = 1.61.0`).
+- `qa/test_visual_161.py` (nueva), `qa/test_visual_160.py` y `qa/test_p2_154.py` (marca), `.github/workflows/ci.yml` (añade la suite nueva).
+- `version.json`: 1.61.0 / 202612070 / sha256 `1d0cfdf1…89fb1`.
+- `v161/capturas/`: capturas **antes/después** (Inicio, Finanzas, Alimento, Lotes, Ventas, Configuración, Ambiente, Clientes), modo claro y formulario.
 
-- La prueba en teléfono real (instalar la 1.60.0, abrir, actualizar) queda en
-  manos de Juan; el APK firmado está listo para instalar.
-- Los iconos y el logo no se rediseñaron (se piden «aprobados y sin símbolos
-  nuevos»); la modernización es de sistema visual y jerarquía.
-- Drive: el conector sigue sin poder sobrescribir archivos subidos por la app
-  (403); el flujo de la app es el que reescribe su propio archivo.
+## Publicación
+
+- Rama `codex/1-61-rediseno` → merge a `main`.
+- `Finca_San_Nicolas_Android_1_60_0.apk` pasó al **Release `v1.60.0`**; en la raíz queda solo la 1.61.0 con `version.json` (el actualizador OTA ya la ofrece).
+- CI de `main`: build doble reproducible, equivalencia con el APK publicado y las 13 suites.
+
+## Para Juan
+
+1. Instalar la 1.61.0 (desde el aviso de actualización de la app o el APK).
+2. Abrir la app: el **oscuro** es el principal; el botón de la luna/sol de arriba cambia al **modo claro** para usarla al sol.
+3. Tocar una barra de los gráficos de Inicio, Finanzas o Alimento para ver el dato de ese mes o día.
+4. Todo lo demás (ventas, compras, Drive, PDF, QR, cuentas) funciona igual que en la 1.60.

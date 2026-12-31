@@ -1,7 +1,7 @@
 {
   "versionCode": 202612070,
   "versionName": "1.61.0",
-  "sha256": "e6f94b5f6dff982ea3ec8d6ca5559dacbbfd1441f4c27aa6637dbb6f865b9a2d",
+  "sha256": "1d0cfdf19781f411fda00e7cb5e1ccc6b21688b36259d3ca7fbefdc3b2889fb1",
   "apkUrl": "https://raw.githubusercontent.com/juanpp0129-max/Finca-san-nicolas/main/Finca_San_Nicolas_Android_1_61_0.apk",
   "notes": [
     "Nueva apariencia en toda la aplicación: tema oscuro (fondo #070C0A, tarjetas #111A15, acento lima #B9F24B), tipografía Manrope sin conexión, iconos SVG propios y barra inferior flotante con píldora activa. Todas las pantallas, pestañas, formularios, diálogos y menús usan el mismo sistema visual, con botones en píldora y tarjetas héroe de cifra grande.",
